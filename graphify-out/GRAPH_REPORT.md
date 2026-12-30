@@ -1,13 +1,18 @@
 # Graph Report - mcp-3d  (2026-12-30)
 
 ## Corpus Check
-- 4 files · ~52,869 words
+- 4 files · ~62,967 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
 - 635 nodes · 1264 edges · 28 communities (22 shown, 6 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 33 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
+
+## Graph Freshness
+- Built from commit: `00257399`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - webgl-backgrounds.js

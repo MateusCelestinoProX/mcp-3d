@@ -7593,7 +7593,7 @@
       "node_kind": "heading",
       "norm_label": "estrutura",
       "source_file": "README.md",
-      "source_location": "L10"
+      "source_location": "L11"
     },
     {
       "id": "readme_execu\u00e7\u00e3o_local",
@@ -7605,7 +7605,7 @@
       "node_kind": "heading",
       "norm_label": "execucao local",
       "source_file": "README.md",
-      "source_location": "L24"
+      "source_location": "L26"
     },
     {
       "id": "readme_mcp_3d",
@@ -17725,7 +17725,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -17736,7 +17736,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L24",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -22206,5 +22206,6 @@
       "weight": 1.0
     }
   ],
-  "hyperedges": []
+  "hyperedges": [],
+  "built_at_commit": "00257399e9d75dec900ed215400967c5ff4a62a4"
 }

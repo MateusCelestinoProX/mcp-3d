@@ -239,7 +239,7 @@
         <div class="fl-item"><span class="fl-dot" style="background:#22d3ee"></span><span>Ciano: difusão de O₂ para dentro</span></div>
         <div class="fl-item"><span class="fl-dot" style="background:#facc15"></span><span>Âmbar: difusão de CO₂ para fora</span></div>
         <div class="fl-item"><span class="fl-dot" style="background:#f8fafc"></span><span>Branco: evaporação superficial (microgotas)</span></div>
-        <div class="fl-item"><span class="fl-dot" style="background:#bae6fd"></span><span>LED 6500K: 2.000–5.000 lux (12/12)</span></div>
+        <div class="fl-item"><span class="fl-dot" style="background:#bae6fd"></span><span>LED 6500K 12/12 (luz indireta basta; ref. 2–5k lux)</span></div>
         <div class="fl-note">Setas duplas nos 6 furos: troca passiva ocorre por difusão + convecção térmica (o sentido líquido varia conforme a temperatura interna vs. ambiente).</div>
       </div>
       <div class="tip" id="tip"><strong id="tip-title"></strong><span id="tip-desc"></span></div>
@@ -331,6 +331,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   const LINER_H = CASE_TOP;                  // 11,8 cm (rente ao topo do casing)
   const FAE_HOLE_R = 0.0225;                 // Ø 4,5 cm (1,75", faixa 3,8–5,1 cm)
   const FAE_DISC_R = 0.032;                  // Polyfill / disco filtrante sintético
+  const HYGRO_Y = 0.148;                     // Altura do bolo/cogumelos jovens (evita viés do topo)
   const FAE_LOW_Y = 0.165;                   // Borda inf.: 14,25 cm (vão 2,45 cm acima do casing)
   const FAE_HIGH_Y = 0.248;                  // Borda sup.: 27,05 cm (4,95 cm abaixo da tampa)
 
@@ -342,47 +343,49 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     },
     fruiting: {
       title: 'Fase: Frutificação (Pinning → Chapéus)',
-      body: '21–24,5 °C • UR 90–95% (pin) → 88–92% (chapéu) • CO₂ 500–800 ppm • LED 6500K 12/12 (2–5k lux)',
-      hud: 'Frutificação • 21–24,5 °C • CO₂ 500–800 ppm (<1.000) • Polyfill / filtro sintético • 2.000–5.000 lux',
+      body: '21–24,5 °C • UR 90–95% (pin) → 88–92% (chapéu) • CO₂ 500–800 ppm • Luz 6500K 12/12 (ambiente indireta basta)',
+      hud: 'Frutificação • 21–24,5 °C • CO₂ 500–800 ppm (<1.000; pin inicial: até 1.200–1.500 em algumas var.) • Polyfill firme embaixo / solto em cima',
     },
     harvest: {
       title: 'Fase: Pré-Colheita (Ponto Ideal)',
       body: 'UR 85–90% (firma chapéus) • Colha logo antes ou no rompimento do véu parcial. Chapéus planos = colheita tardia (esporos).',
-      hud: 'Pré-Colheita • UR 85–90% • Véu parcial intacto/rasgando • Reidratar 6–12 h entre flushes • Secar ~55–57 °C',
+      hud: 'Pré-Colheita • UR 85–90% • Reidratar 6–12 h e escorrer bem • Secagem: 35–46 °C (<49 °C) ou ~55–57 °C (diverge entre fontes)',
     },
   };
 
   const PARTS = [
-    { id: 1, title: 'Caixa PP Transparente 55L', price: 'R$ 60–90', desc: 'Monotub transparente (não leitoso) 56 × 38 × 32 cm para melhor passagem de luz. Tampa fechada sem vedação hermética.', cam: 'closed', pos: () => [-W/2, H*0.65, D/2] },
-    { id: 2, title: 'Tampa + LED 6500K (2–5k lux)', price: 'R$ 25–40', desc: 'Ciclo 12/12 (2.000–5.000 lux): funciona como gatilho de pinning e orienta o crescimento vertical dos cogumelos.', cam: 'iso34', pos: (ex) => [0, H + 0.030 + ex*0.24, 0], show: (s) => s.lid },
-    { id: 3, title: '6 Furos Ø 4,5 cm (Polyfill / Filtro)', price: 'R$ 12–22', desc: '4 baixos (y=16,5 cm; vão 2,45 cm acima do casing) + 2 altos (y=24,8 cm; 4,95 cm da tampa). Fita não respirável na colonização; polyfill ou disco filtrante sintético na frutificação (micropore é melhor em furos menores).', cam: 'fae', pos: () => [W/2 + 0.024, FAE_HIGH_Y + 0.008, 0.02] },
+    { id: 1, title: 'Caixa PP Transparente 55L', price: 'R$ 60–90', desc: 'Monotub transparente (não leitoso) 56 × 38 × 32 cm para melhor passagem de luz e leitura visual da condensação. Tampa com travas fechada sem vedação hermética (headspace livre: 20,2 cm).', cam: 'closed', pos: () => [-W/2, H*0.65, D/2] },
+    { id: 2, title: 'Tampa + LED 6500K (12/12)', price: 'R$ 25–40', desc: 'Ciclo 12/12 orienta o crescimento vertical e auxilia o pinning. Cogumelos não fazem fotossíntese: luz ambiente indireta já basta (2.000–5.000 lux é apenas ref. MycoHub).', cam: 'iso34', pos: (ex) => [0, H + 0.030 + ex*0.24, 0], show: (s) => s.lid },
+    { id: 3, title: '6 Furos Ø 4,5 cm (Polyfill / Filtro)', price: 'R$ 12–22', desc: '4 baixos (y=16,5 cm; vão 2,45 cm acima do casing) + 2 altos (y=24,8 cm; 4,95 cm da tampa). Rebarbar bordas (deburring). Fita não respirável na colonização; polyfill mais firme embaixo e mais solto em cima (ou disco sintético) na frutificação.', cam: 'fae', pos: () => [W/2 + 0.024, FAE_HIGH_Y + 0.008, 0.02] },
     { id: 4, title: 'Liner Preto (11,8 cm, aderido)', price: 'R$ 0–5', desc: 'Rente ao topo do casing: encolhe junto com o substrato para eliminar o microclima úmido na parede (principal anti-side-pin) e bloqueia luz lateral.', cam: 'cake', pos: () => [-W/2 + 0.030, LINER_H*0.62, D/2 - 0.018] },
-    { id: 5, title: 'Substrato Bulk CVG 10,2 cm (~4")', price: 'R$ 35–55', desc: 'Spawn:bulk 1:2–1:3 em field capacity (coco + vermiculita + gesso). Profundidade ótima (10–12,7 cm) retém umidade e gera frutos mais firmes.', cam: 'cake', pos: () => [-0.14, CAKE_BASE + CAKE_H*0.55, D/2 - 0.032] },
-    { id: 6, title: 'Casing Fino 0,8 cm (opcional)', price: 'R$ 8–12', desc: 'Camada fina (0,6–1,3 cm) opcional para reter microgotas uniformes. Casing espesso em bolo raso produz frutos mais moles.', cam: 'top', pos: (ex) => [0.16, CASE_TOP + 0.008 + ex*0.03, 0.12] },
+    { id: 5, title: 'Substrato Bulk CVG 10,2 cm (~21,7 L)', price: 'R$ 35–55', desc: 'Volume teórico ~21,7 L (56×38×10,2 cm, sem afunilamento): ~7,2 L spawn + 14,5 L CVG (1:2) ou 5,4 L + 16,3 L (1:3) em field capacity. Receita ref. (Bucket Tek): 650 g coco lavado (baixo sal) + ~1,9 L vermiculita média/grossa + 1 xíc. gesso agrícola (ou 1:1 vol. + 1–2 col. sopa gesso). Escorra qualquer água parada no fundo.', cam: 'cake', pos: () => [-0.14, CAKE_BASE + CAKE_H*0.55, D/2 - 0.032] },
+    { id: 6, title: 'Casing Fino 0,8 cm (opcional)', price: 'R$ 8–12', desc: 'Camada fina (0,6–1,3 cm) opcional para reter microgotas uniformes. Casing espesso em bolo raso produz frutos mais moles.', cam: 'top', pos: (ex) => [0.16, CASE_TOP + 0.008 + ex*0.04, 0.12] },
     { id: 7, title: 'Psilocybe cubensis (morfologia)', price: 'Inóculo R$ 35–55', desc: 'Estipes creme com anel (ânulo), lamelas marrom-arroxeadas e chapéus convexos dourado-âmbar. Colha logo antes/no rompimento do véu parcial (chapéus totalmente abertos indicam colheita tardia com queda de esporos).', cam: 'top', pos: (ex) => [0.0, CASE_TOP + 0.135 + ex*0.06, 0.0] },
-    { id: 8, title: 'Termo-Higrômetro (+ loop CO₂)', price: 'R$ 18–28', desc: 'Colonização: 24–27 °C / 80–90% UR. Frutificação: 21–24,5 °C / 90–95% (pin) → 88–92% (chapéu) → 85–90% (pré-colheita). Combine com observação morfológica ou sensor CO₂ NDIR.', cam: 'side', pos: () => [W/2 - 0.045, 0.195, -D/2 + 0.055] },
+    { id: 8, title: 'Termo-Higrômetro (altura do bolo)', price: 'R$ 18–28', desc: 'Posicionado em ~14,8 cm (nível dos cogumelos, evitando viés quente/úmido do topo). Calibre com teste do sal (75% UR / 6 h). Combine sempre com a leitura visual de condensação nas paredes e morfologia.', cam: 'side', pos: () => [W/2 - 0.045, HYGRO_Y, -D/2 + 0.055] },
   ];
 
   // Rótulos didáticos cientificamente corretos (posicionamento validado sem sobreposição)
   const LABELS = [
-    { text: 'O₂ ⇄ CO₂ (difusão + convecção)', cls: 'gas',  phaseOnly: 'fruiting', pos: () => [-W/2 - 0.16, FAE_HIGH_Y + 0.055, 0] },
-    { text: 'O₂ ⇄ CO₂ (difusão + convecção)', cls: 'gas',  phaseOnly: 'fruiting', pos: () => [ W/2 + 0.18, FAE_HIGH_Y + 0.095, -0.06] },
+    { text: 'O₂ ⇄ CO₂ (polyfill solto)', cls: 'gas',  phaseOnly: 'fruiting', pos: () => [-W/2 - 0.16, FAE_HIGH_Y + 0.055, 0] },
+    { text: 'O₂ ⇄ CO₂ (polyfill solto)', cls: 'gas',  phaseOnly: 'fruiting', pos: () => [ W/2 + 0.18, FAE_HIGH_Y + 0.095, -0.06] },
+    { text: 'Polyfill firme (baixos)', cls: 'gas', phaseOnly: 'fruiting', pos: () => [-0.145, FAE_LOW_Y + 0.045, -D/2 - 0.055] },
     { text: 'Furos vedados (fita não respirável)', cls: 'tape', phaseOnly: 'colonization', pos: () => [-W/2 - 0.16, FAE_HIGH_Y + 0.055, 0] },
     { text: 'Furos vedados (fita não respirável)', cls: 'tape', phaseOnly: 'colonization', pos: () => [ W/2 + 0.18, FAE_HIGH_Y + 0.095, -0.06] },
-    { text: 'Evaporação superficial ↑', cls: 'mist', phaseOnly: 'fruiting', pos: (ex) => [-0.15, CASE_TOP + 0.155 + ex*0.06, 0.04] },
+    { text: 'Evaporação + condensação ↑', cls: 'mist', phaseOnly: 'fruiting', pos: (ex) => [-0.15, CASE_TOP + 0.155 + ex*0.06, 0.04] },
     { text: 'Colher antes/no rasgar do véu', cls: 'warn', phaseOnly: 'harvest', pos: (ex) => [-0.13, CASE_TOP + 0.155 + ex*0.06, 0.04] },
-    { text: 'LED 6500K • 2–5k lux (12/12) ↓', cls: 'led', phaseHide: 'colonization', pos: (ex) => [0.0, H + 0.115 + ex*0.24, 0.0], show: (s) => s.lid },
+    { text: 'LED 6500K 12/12 (luz indireta basta) ↓', cls: 'led', phaseHide: 'colonization', pos: (ex) => [0.0, H + 0.115 + ex*0.24, 0.0], show: (s) => s.lid },
     { text: 'LED desligado na colonização', cls: 'tape', phaseOnly: 'colonization', pos: (ex) => [0.0, H + 0.115 + ex*0.24, 0.0], show: (s) => s.lid },
-    { text: 'Bulk CVG 10,2 cm', cls: 'mist', pos: (ex) => [0.02, CAKE_BASE + 0.025 + ex*0.04, D/2 + 0.055] },
+    { text: 'Bulk CVG 10,2 cm (~21,7 L)', cls: 'mist', pos: (ex) => [0.02, CAKE_BASE + 0.025 + ex*0.04, D/2 + 0.055] },
     { text: 'Liner 11,8 cm (encolhe c/ bolo)', cls: 'mist', pos: () => [-W/2 - 0.15, 0.035, D/2 + 0.04] },
   ];
 
   // Cotas dimensionais validadas (toggle "Medidas" — afastadas do pino 8!)
   const DIM_LABELS = [
-    { text: '32,0 cm (topo)',         pos: () => [W/2 + 0.125, H + 0.004, D/2 + 0.015] },
-    { text: '24,8 cm (furo alto)',    pos: () => [W/2 + 0.130, FAE_HIGH_Y - 0.004, D/2 + 0.015] },
-    { text: '16,5 cm (furo baixo)',   pos: () => [W/2 + 0.130, FAE_LOW_Y, D/2 + 0.015] },
-    { text: '11,8 cm (casing/liner)', pos: () => [W/2 + 0.135, CASE_TOP - 0.004, D/2 + 0.015] },
+    { text: '32,0 cm (topo)',            pos: () => [W/2 + 0.125, H + 0.004, D/2 + 0.015] },
+    { text: '24,8 cm (furo alto)',       pos: () => [W/2 + 0.130, FAE_HIGH_Y - 0.004, D/2 + 0.015] },
+    { text: '16,5 cm (furo baixo)',      pos: () => [W/2 + 0.130, FAE_LOW_Y + 0.008, D/2 + 0.015] },
+    { text: '11,8 cm (casing / vão 2,45)', pos: () => [W/2 + 0.145, CASE_TOP + 0.008, D/2 + 0.015] },
+    { text: '11,0 cm (topo bulk)',       pos: () => [W/2 + 0.135, CAKE_TOP - 0.022, D/2 + 0.015] },
   ];
 
   const partsGrid = document.getElementById('parts-grid');
@@ -501,7 +504,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   const C_STIPE=new Float32Array([0.91,0.87,0.79]), C_RING=new Float32Array([0.82,0.77,0.68]), C_GILL=new Float32Array([0.22,0.13,0.19]);
   const C_CAP=new Float32Array([0.74,0.46,0.18]), C_CAP_TOP=new Float32Array([0.58,0.32,0.11]);
   const C_HYGRO=new Float32Array([0.12,0.13,0.16]), C_HYGRO_SCR=new Float32Array([0.18,0.88,0.62]);
-  const C_POLY=new Float32Array([0.95,0.96,0.98]), C_TAPE=new Float32Array([0.42,0.46,0.52]), C_FAE_HOLE=new Float32Array([0.66,0.72,0.79]);
+  const C_POLY_LOOSE=new Float32Array([0.96,0.97,0.99]), C_POLY_TIGHT=new Float32Array([0.74,0.80,0.86]), C_TAPE=new Float32Array([0.42,0.46,0.52]), C_FAE_HOLE=new Float32Array([0.66,0.72,0.79]);
   const C_TAPE_SEAL=new Float32Array([0.30,0.34,0.40]);
   const C_PP=new Float32Array([0.84,0.92,0.98]), C_PP_RIM=new Float32Array([0.68,0.79,0.88]), C_LATCH=new Float32Array([0.20,0.24,0.28]);
   const C_LED_BAR=new Float32Array([0.86,0.89,0.92]), C_LED_ON=new Float32Array([0.82,0.96,1.0]), C_LED_OFF=new Float32Array([0.26,0.30,0.34]);
@@ -546,7 +549,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     const P=[], N=[], rx=W/2+0.025, rz=D/2+0.01;
     const pushLine=(a,b)=>{ P.push(a[0],a[1],a[2],b[0],b[1],b[2]); N.push(0,1,0,0,1,0); };
     pushLine([rx,0,rz],[rx,H,rz]);
-    for(const yy of [0, CASE_TOP, FAE_LOW_Y, FAE_HIGH_Y, H]) pushLine([rx-0.014,yy,rz],[rx+0.018,yy,rz]);
+    for(const yy of [0, CAKE_TOP, CASE_TOP, FAE_LOW_Y, FAE_HIGH_Y, H]) pushLine([rx-0.014,yy,rz],[rx+0.018,yy,rz]);
     return makeMesh(P,N,gl.LINES);
   };
   const singleBox=(w,h,d,cx=0,cy=0,cz=0)=>{const b=createBuf();addBox(b,w,h,d,cx,cy,cz);return makeMesh(b.P,b.N);};
@@ -559,7 +562,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   M.wireGrid = buildWireGrid();
   M.rulerLines = buildRulerLines();
   M.cake = singleBox(W-0.028, CAKE_H, D-0.028, 0, CAKE_BASE + CAKE_H/2, 0);
-  M.casing = singleBox(W-0.026, CASE_H, D-0.026, 0, CAKE_TOP + CASE_H/2, 0);
+  M.casing = singleBox(W-0.028, CASE_H, D-0.028, 0, CAKE_TOP + CASE_H/2, 0);
 
   const bLiner = createBuf();
   addBox(bLiner, W-0.018, 0.005, D-0.018, 0, 0.006, 0);
@@ -590,24 +593,44 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   M.ledBar = singleBox(0.320, 0.012, 0.024, 0, H+0.026, 0);
   M.ledGlow = singleBox(0.300, 0.004, 0.016, 0, H+0.018, 0);
 
-  M.hygroBody = singleBox(0.022, 0.046, 0.046, W/2-0.022, 0.210, -D/2+0.055);
-  M.hygroScr = singleBox(0.005, 0.028, 0.032, W/2-0.033, 0.213, -D/2+0.055);
+  M.hygroBody = singleBox(0.022, 0.046, 0.046, W/2-0.022, HYGRO_Y, -D/2+0.055);
+  M.hygroScr = singleBox(0.005, 0.028, 0.032, W/2-0.033, HYGRO_Y+0.003, -D/2+0.055);
 
-  const bFaeDiscS=createBuf(), bFaeHoleS=createBuf(), bFaeDiscF=createBuf(), bFaeHoleF=createBuf();
+  const bFaeDiscLow=createBuf(), bFaeDiscHigh=createBuf(), bFaeHoleS=createBuf(), bFaeDiscF=createBuf(), bFaeHoleF=createBuf();
   for (const fx of [-0.145, 0.145]) {
-    addCyl(bFaeDiscS, FAE_DISC_R, FAE_DISC_R, -0.004, 0.004, 20, true, fx, FAE_LOW_Y, -D/2-0.001, 'z');
-    addCyl(bFaeHoleS, FAE_HOLE_R, FAE_HOLE_R, -0.005, 0.005, 18, true, fx, FAE_LOW_Y, -D/2-0.001, 'z');
-    addCyl(bFaeDiscF, FAE_DISC_R, FAE_DISC_R, -0.004, 0.004, 20, true, fx, FAE_LOW_Y, D/2+0.001, 'z');
-    addCyl(bFaeHoleF, FAE_HOLE_R, FAE_HOLE_R, -0.005, 0.005, 18, true, fx, FAE_LOW_Y, D/2+0.001, 'z');
+    addCyl(bFaeDiscLow, FAE_DISC_R, FAE_DISC_R, -0.005, 0.005, 20, true, fx, FAE_LOW_Y, -D/2-0.001, 'z');
+    addCyl(bFaeHoleS, FAE_HOLE_R, FAE_HOLE_R, -0.006, 0.006, 18, true, fx, FAE_LOW_Y, -D/2-0.001, 'z');
+    addCyl(bFaeDiscF, FAE_DISC_R, FAE_DISC_R, -0.005, 0.005, 20, true, fx, FAE_LOW_Y, D/2+0.001, 'z');
+    addCyl(bFaeHoleF, FAE_HOLE_R, FAE_HOLE_R, -0.006, 0.006, 18, true, fx, FAE_LOW_Y, D/2+0.001, 'z');
   }
   for (const sx of [-W/2-0.001, W/2+0.001]) {
-    addCyl(bFaeDiscS, FAE_DISC_R, FAE_DISC_R, -0.004, 0.004, 20, true, sx, FAE_HIGH_Y, 0, 'x');
+    addCyl(bFaeDiscHigh, FAE_DISC_R*1.06, FAE_DISC_R*1.06, -0.0035, 0.0035, 20, true, sx, FAE_HIGH_Y, 0, 'x');
     addCyl(bFaeHoleS, FAE_HOLE_R, FAE_HOLE_R, -0.005, 0.005, 18, true, sx, FAE_HIGH_Y, 0, 'x');
   }
-  M.faeDiscStatic = makeMesh(bFaeDiscS.P, bFaeDiscS.N);
+  M.faeDiscLow = makeMesh(bFaeDiscLow.P, bFaeDiscLow.N);
+  M.faeDiscHigh = makeMesh(bFaeDiscHigh.P, bFaeDiscHigh.N);
   M.faeHoleStatic = makeMesh(bFaeHoleS.P, bFaeHoleS.N);
   M.faeDiscFront = makeMesh(bFaeDiscF.P, bFaeDiscF.N);
   M.faeHoleFront = makeMesh(bFaeHoleF.P, bFaeHoleF.N);
+
+  // Subtle condensation droplets on inner walls (visual moisture indicator)
+  let cs = 1337;
+  const crnd = () => (cs = (cs * 16807) % 2147483647, (cs - 1) / 2147483646);
+  const bCondS = createBuf(), bCondF = createBuf();
+  for (let i = 0; i < 42; i++) {
+    const r = 0.0022 + crnd() * 0.0026;
+    const y = CASE_TOP + 0.020 + crnd() * (H - CASE_TOP - 0.036);
+    if (i < 16) addSphere(bCondS, r, 3, 5, (crnd() - 0.5) * (W - 0.06), y, -D/2 + T + 0.002);
+    else if (i < 29) addSphere(bCondS, r, 3, 5, -W/2 + T + 0.002, y, (crnd() - 0.5) * (D - 0.06));
+    else addSphere(bCondS, r, 3, 5, W/2 - T - 0.002, y, (crnd() - 0.5) * (D - 0.06));
+  }
+  for (let i = 0; i < 14; i++) {
+    const r = 0.0022 + crnd() * 0.0024;
+    const y = CASE_TOP + 0.020 + crnd() * (H - CASE_TOP - 0.036);
+    addSphere(bCondF, r, 3, 5, (crnd() - 0.5) * (W - 0.06), y, D/2 - T - 0.002);
+  }
+  M.condStatic = makeMesh(bCondS.P, bCondS.N);
+  M.condFront = makeMesh(bCondF.P, bCondF.N);
 
   // Merged 18 Cubensis mushrooms (5 batched static meshes)
   let s = 42;
@@ -853,14 +876,16 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
       draw(M.mushCapTops, mMush, C_CAP_TOP, 42, 0.32, 0, 1, ledOn);
     }
 
-    // Thermo-hygrometer + 6 holes (sealed non-breathable tape in colonization vs polyfill/filter discs in fruiting!)
+    // Thermo-hygrometer + 6 holes (sealed non-breathable tape in colonization vs tight-low/loose-high polyfill in fruiting!)
     draw(M.hygroBody, I, C_HYGRO, 32, 0.20);
     draw(M.hygroScr, I, C_HYGRO_SCR, 32, 0.20, 0.85);
-    const discCol = isColonizing ? C_TAPE : C_POLY;
+    const discLowCol = isColonizing ? C_TAPE : C_POLY_TIGHT;
+    const discHighCol = isColonizing ? C_TAPE : C_POLY_LOOSE;
     const holeCol = isColonizing ? C_TAPE_SEAL : C_FAE_HOLE;
-    draw(M.faeDiscStatic, I, discCol, 10, 0.04);
+    draw(M.faeDiscLow, I, discLowCol, 10, 0.04);
+    draw(M.faeDiscHigh, I, discHighCol, 10, 0.04);
     draw(M.faeHoleStatic, I, holeCol, 4, 0.02);
-    if(!state.cut){ draw(M.faeDiscFront, I, discCol, 10, 0.04); draw(M.faeHoleFront, I, holeCol, 4, 0.02); }
+    if(!state.cut){ draw(M.faeDiscFront, I, discLowCol, 10, 0.04); draw(M.faeHoleFront, I, holeCol, 4, 0.02); }
 
     // Lid + LED 6500K bar
     if(state.lid){
@@ -880,7 +905,13 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     if(!state.cut) draw(M.tubRimF, I, C_PP_RIM, 48, 0.35, 0, rimOp);
     if(state.lid) draw(M.lidPlate, mLid, C_PP, 56, 0.40, 0, Math.min(0.65,op+0.10));
 
-    // Bidirectional Gas Exchange Arrows + Particles (ONLY active when NOT sealed in colonization!)
+    // Inner condensation droplets (key visual humidity cue in fruiting/harvest)
+    if (!isColonizing) {
+      draw(M.condStatic, I, C_MIST, 64, 0.45, 0.35, 0.42);
+      if (!state.cut) draw(M.condFront, I, C_MIST, 64, 0.45, 0.35, 0.42);
+    }
+
+    // Bidirectional Gas Exchange Arrows + Particles (ALL 6 holes, ONLY active when NOT sealed in colonization!)
     if (state.fae && !isColonizing) {
       draw(M.arrInStatic, I, C_O2, 24, 0.2, 0.85, 0.95);
       draw(M.arrOutStatic, I, C_CO2, 24, 0.2, 0.85, 0.95);
@@ -888,15 +919,33 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
         draw(M.arrInFront, I, C_O2, 24, 0.2, 0.85, 0.95);
         draw(M.arrOutFront, I, C_CO2, 24, 0.2, 0.85, 0.95);
       }
-      for (let i=0;i<18;i++) {
-        const u=((t*0.24)+i/18)%1;
+      for (let i=0;i<24;i++) {
+        const u=((t*0.24)+i/24)%1;
         let x,y,z,col;
         if (i%3===0) {
-          // Diffusion O2 IN (oscillating across left/right/back holes)
-          const side = i%2===0 ? -1 : 1;
-          x = side * (W/2 + 0.08 - u*0.22);
-          y = FAE_HIGH_Y + 0.013 + Math.sin(u*6+i)*0.010;
-          z = Math.cos(i*2.1)*0.03;
+          // Diffusion O2 IN across ALL 6 holes (2 high short-wall + 4 low long-wall)
+          const holeIdx = (i/3) % 6;
+          if (holeIdx < 2) {
+            const side = holeIdx === 0 ? -1 : 1;
+            x = side * (W/2 + 0.08 - u*0.20);
+            y = FAE_HIGH_Y + 0.013 + Math.sin(u*6+i)*0.008;
+            z = Math.cos(i*2.1)*0.025;
+          } else if (holeIdx < 4) {
+            x = (holeIdx === 2 ? -0.145 : 0.145) + 0.012;
+            y = FAE_LOW_Y + Math.sin(u*5+i)*0.006;
+            z = -(D/2 + 0.075 - u*0.18);
+          } else {
+            if (state.cut) {
+              const side = holeIdx === 4 ? -1 : 1;
+              x = side * (W/2 + 0.07 - u*0.18);
+              y = FAE_HIGH_Y + 0.011;
+              z = Math.sin(i*1.7)*0.02;
+            } else {
+              x = (holeIdx === 4 ? -0.145 : 0.145) + 0.012;
+              y = FAE_LOW_Y + Math.sin(u*5+i)*0.006;
+              z = D/2 + 0.075 - u*0.18;
+            }
+          }
           col = C_O2;
         } else if (i%3===1) {
           // Gentle evaporation mist rising from casing surface
@@ -905,16 +954,21 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
           z = Math.cos(t*0.35+i*2.3)*0.12;
           col = C_MIST;
         } else {
-          // Diffusion CO2 OUT (both low & high holes)
-          if (i%4===2) {
-            const side = i%8===2 ? -1 : 1;
+          // Diffusion CO2 OUT across ALL 6 holes
+          const holeIdx = Math.floor(i/3) % 6;
+          if (holeIdx < 2) {
+            const side = holeIdx === 0 ? -1 : 1;
             x = side * (W/2 - 0.02 + u*0.11);
             y = FAE_HIGH_Y - 0.013;
             z = Math.sin(i*1.3)*0.02;
-          } else {
-            x = (i%2===0 ? -0.145 : 0.145) - 0.012;
+          } else if (holeIdx < 4 || state.cut) {
+            x = (holeIdx % 2 === 0 ? -0.145 : 0.145) - 0.012;
             y = FAE_LOW_Y;
             z = -(D/2 - 0.01 + u*0.10);
+          } else {
+            x = (holeIdx === 4 ? -0.145 : 0.145) - 0.012;
+            y = FAE_LOW_Y;
+            z = D/2 - 0.01 + u*0.10;
           }
           col = C_CO2;
         }
