@@ -242,10 +242,16 @@
     }
 
     /* ============ PROJECT DETAIL VIEW (66% 3D / 34% GLASS BOX) ============ */
+    @media (min-width: 961px) {
+      body.in-detail .app-shell {
+        height: 100vh;
+        overflow: hidden;
+      }
+    }
     #detail-view {
       display: none;
       flex: 1;
-      height: calc(100vh - 80px);
+      min-height: 0;
       padding: 14px 16px 16px;
       grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
       gap: 16px;
@@ -279,6 +285,7 @@
       box-shadow: var(--shadow), var(--inset);
       backdrop-filter: blur(28px) saturate(195%);
       -webkit-backdrop-filter: blur(28px) saturate(195%);
+      min-height: 0;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -466,7 +473,7 @@
         <!-- HERO 02: CUBENSIS BOX -->
         <article class="netflix-card cube" data-open="cubensis-box">
           <div class="card-preview">
-            <iframe src="projects/cubensis-box.html?mode=preview" title="Preview 3D Cubensis Box" loading="eager"></iframe>
+            <iframe data-src="projects/cubensis-box?mode=preview" src="projects/cubensis-box?mode=preview" title="Preview 3D Cubensis Box" loading="eager"></iframe>
           </div>
           <div class="card-body">
             <span class="eyebrow">02 • Micologia / Monotub</span>
@@ -545,8 +552,8 @@
         eyebrow: '02 • Micologia / Monotub',
         title: 'Cubensis Box',
         subtitle: 'Monotub translúcido em polipropileno 55L para frutificação controlada de Psilocybe cubensis. Troca gasosa passiva por 6 furos FAE com micropore, liner preto e microclima estável.',
-        src: 'projects/cubensis-box.html?mode=stage',
-        fullUrl: 'projects/cubensis-box.html',
+        src: 'projects/cubensis-box?mode=stage',
+        fullUrl: 'projects/cubensis-box',
         total: '~R$ 160 – R$ 240',
         kpis: [
           ['Dimensões', '56 × 38 × 32 cm (55L)'],
@@ -653,8 +660,24 @@
       });
     }
 
+    const previewFrames = [...document.querySelectorAll('.card-preview iframe')];
+    previewFrames.forEach((f) => {
+      if (!f.dataset.src) f.dataset.src = f.getAttribute('src') || '';
+    });
+
+    function setPreviewsActive(active) {
+      previewFrames.forEach((f) => {
+        if (active) {
+          if (f.getAttribute('src') !== f.dataset.src) f.setAttribute('src', f.dataset.src);
+        } else {
+          f.setAttribute('src', 'about:blank');
+        }
+      });
+    }
+
     function openHome() {
       activeProject = null;
+      document.body.classList.remove('in-detail');
       history.replaceState(null, '', window.location.pathname);
       homeView.classList.remove('hidden');
       detailView.classList.remove('active');
@@ -663,12 +686,15 @@
       navGrow.classList.remove('active');
       navCube.classList.remove('active');
       stageFrame.src = 'about:blank';
+      setPreviewsActive(true);
     }
 
     function openProject(key) {
       if (!PROJECTS[key]) return openHome();
       activeProject = key;
+      document.body.classList.add('in-detail');
       history.replaceState(null, '', `#${key}`);
+      setPreviewsActive(false);
       homeView.classList.add('hidden');
       detailView.classList.add('active');
       navBack.classList.remove('hidden');
@@ -701,11 +727,16 @@
 
     // Real Binaural Pro Shader Engine
     const shaderBtns = document.querySelectorAll('.shader-btn');
+    let desiredShader = 'softaurora';
+    let shaderTimer = null;
     const startShader = (name) => {
+      desiredShader = name;
+      clearTimeout(shaderTimer);
+      shaderTimer = null;
       if (typeof window.setWebGLBackground === 'function') {
-        window.setWebGLBackground(name);
+        window.setWebGLBackground(desiredShader);
       } else {
-        setTimeout(() => startShader(name), 120);
+        shaderTimer = setTimeout(() => startShader(desiredShader), 120);
       }
     };
     startShader('softaurora');

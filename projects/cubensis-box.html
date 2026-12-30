@@ -21,7 +21,7 @@
       color: var(--text);
       overflow-x: hidden;
     }
-    body.stage-mode { background: transparent; overflow: hidden; }
+    html.stage-mode, body.stage-mode { background: transparent !important; overflow: hidden; }
     body.stage-mode .app { height: 100vh; padding: 14px; gap: 10px; justify-content: space-between; }
     body.stage-mode .legend { display: none; }
     body.stage-mode .stage {
@@ -40,7 +40,7 @@
     }
     body.stage-mode .hud { background: rgba(10, 12, 20, 0.48); backdrop-filter: blur(12px); }
     body.stage-mode #btn-bg { display: none; }
-    body.preview-mode { background: transparent; overflow: hidden; }
+    html.preview-mode, body.preview-mode { background: transparent !important; overflow: hidden; }
     body.preview-mode .app { height: 100vh; padding: 0; gap: 0; }
     body.preview-mode .bar, body.preview-mode .controls-bottom, body.preview-mode .legend, body.preview-mode .hud, body.preview-mode .pins-layer, body.preview-mode .tip { display: none !important; }
     body.preview-mode .stage { flex: 1; height: 100%; border: 0; border-radius: 0; background: transparent !important; }
@@ -196,9 +196,9 @@ const params = new URLSearchParams(window.location.search);
 const VIEW_MODE = params.get('mode') || '';
 const IS_STAGE = VIEW_MODE === 'stage';
 const IS_PREVIEW = VIEW_MODE === 'preview';
-if (IS_STAGE) document.body.classList.add('stage-mode');
-if (IS_PREVIEW) document.body.classList.add('preview-mode');
-if (window.self !== window.top && !IS_STAGE && !IS_PREVIEW) document.body.classList.add('stage-mode');
+if (IS_STAGE) { document.documentElement.classList.add('stage-mode'); document.body.classList.add('stage-mode'); }
+if (IS_PREVIEW) { document.documentElement.classList.add('preview-mode'); document.body.classList.add('preview-mode'); }
+if (window.self !== window.top && !IS_STAGE && !IS_PREVIEW) { document.documentElement.classList.add('stage-mode'); document.body.classList.add('stage-mode'); }
 const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
 (function() {
   const stage = document.getElementById('stage');
@@ -208,8 +208,28 @@ const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
   const tipTitle = document.getElementById('tip-title');
   const tipDesc = document.getElementById('tip-desc');
 
-  const gl = canvas.getContext('webgl', { antialias: true, alpha: USE_ALPHA, premultipliedAlpha: false, powerPreference: 'high-performance' });
-  if (!gl) return;
+  const showStageError = (msg) => {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#fde68a;background:rgba(10,12,20,0.85);font-size:13px;line-height:1.5;z-index:20;';
+    box.textContent = msg;
+    stage.appendChild(box);
+  };
+
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: USE_ALPHA, premultipliedAlpha: USE_ALPHA, powerPreference: 'high-performance' });
+  if (!gl) { showStageError('WebGL indisponível neste navegador/dispositivo para renderizar o Cubensis Box 3D.'); return; }
+
+  let contextLost = false;
+  let rafId = 0;
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    contextLost = true;
+    cancelAnimationFrame(rafId);
+    console.warn('[Cubensis Box] Contexto WebGL perdido.');
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    contextLost = false;
+    window.location.reload();
+  });
 
   // Monotub 55L real proportions (meters, Y-up!)
   const W=0.560, D=0.380, H=0.320, T=0.006;
@@ -288,11 +308,29 @@ const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
     }
   `;
 
-  function compile(t, s) { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; }
+  function compile(t, s) {
+    const sh = gl.createShader(t);
+    gl.shaderSource(sh, s);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('[Cubensis Box] Erro ao compilar shader:', gl.getShaderInfoLog(sh));
+      return null;
+    }
+    return sh;
+  }
+  const vs = compile(gl.VERTEX_SHADER, VS);
+  const fs = compile(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) { showStageError('Falha ao compilar shader WebGL do Cubensis Box.'); return; }
   const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
-  gl.linkProgram(prog); gl.useProgram(prog);
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    console.error('[Cubensis Box] Erro ao linkar programa WebGL:', gl.getProgramInfoLog(prog));
+    showStageError('Falha ao inicializar programa WebGL do Cubensis Box.');
+    return;
+  }
+  gl.useProgram(prog);
 
   const loc = n => gl.getUniformLocation(prog, n);
   const aPos=gl.getAttribLocation(prog,'aPos'), aNorm=gl.getAttribLocation(prog,'aNorm');
@@ -469,6 +507,7 @@ const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
 
   const t0=performance.now();
   function frame(now){
+    if (contextLost) return;
     const t=(now-t0)/1000; resize();
     if(state.spin&&!drag)tYaw+=0.0045;
     yaw+=(tYaw-yaw)*0.14; pitch+=(tPitch-pitch)*0.14; dist+=(tDist-dist)*0.14;
@@ -480,7 +519,9 @@ const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
     if(USE_ALPHA){ gl.clearColor(0,0,0,0); } else { gl.clearColor(bg.clear[0],bg.clear[1],bg.clear[2],1); }
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.BLEND);
+    if (USE_ALPHA) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform3fv(uEye,eye);
 
     const I=mat4I(),ex=state.explode,mLid=mat4T(0,ex*0.24,0),mCake=mat4T(0,ex*0.04,0),mMush=mat4T(0,ex*0.11,0),ledOn=(state.lid||ex>0.1)?1:0;
@@ -574,9 +615,9 @@ const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
 
     const w=stage.clientWidth,h=stage.clientHeight;
     for(const{p,el}of pinEls){ const vis=state.pins&&(!p.show||p.show(state)); if(!vis){el.style.display='none';continue;} const pt=project(p.pos(state.explode),vp,w,h); if(!pt){el.style.display='none';continue;} el.style.display='flex'; el.style.left=pt[0]+'px'; el.style.top=pt[1]+'px'; }
-    requestAnimationFrame(frame);
+    rafId = requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  rafId = requestAnimationFrame(frame);
 })();
 </script>
 </body>
