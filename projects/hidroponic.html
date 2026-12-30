@@ -209,7 +209,7 @@
         <div class="fl-item"><span class="fl-dot" style="background:#f8fafc"></span><span>Branco: ar 40–60 L/min (24h)</span></div>
       </div>
       <div class="tip" id="tip"><strong id="tip-title"></strong><span id="tip-desc"></span></div>
-      <div class="hud">Hidroponic v2 • Giro 1–2×/h (500–1.000 L/h) • 15–20 tilápias (máx 10–15 kg) • O₂ &gt;4–5 mg/L • pH 6,8–7,5</div>
+      <div class="hud">Hidroponic v2 • Giro 1–2×/h (500–1.000 L/h) • 15–20 tilápias (máx 10–15 kg) • O₂ &gt;4–5 mg/L • pH 6,5–7,5 • Queda gravitacional</div>
     </div>
 
     <div class="controls-bottom">
@@ -297,20 +297,20 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     { id: 4, title: 'G2 (100L) — MBBR (~20L K1)', price: 'R$ 130–240', desc: 'Reator biológico com mídia K1 em movimento constante (30–40% do volume) agitada por anel difusor de ar. Bactérias convertem NH₃ → NO₂ → NO₃.', cam: 'mbbr', pos: (ex) => [G2_X, G_H + 0.04 + ex*0.14, G2_Z] },
     { id: 5, title: 'G3 (100L) — Sump + Polimento', price: 'R$ 180–310', desc: 'Manta/esponja no topo segura finos. Bomba submersa real de 750–1.000 L/h (giro 1–2×/h da 500L). Única caixa onde o nível varia.', cam: 'sump', pos: (ex) => [G3_X, G_H + 0.04 + ex*0.14, G3_Z] },
     { id: 6, title: 'Interligações 40–50 mm', price: 'R$ 45–80', desc: 'Regra de ouro: canos de gravidade entre galões (40–50 mm) DEVEM ser iguais ou maiores que a entrada (32–40 mm) para nunca transbordar.', cam: 'rfs', pos: () => [0.41, 0.56, -0.10] },
-    { id: 7, title: 'Retorno 25 mm + Spray Bar', price: 'R$ 30–60', desc: 'Linha pressurizada verde (25 mm) devolve a água em barra-choveiro acima da lâmina d’água para oxigenar. Tem derivação opcional roxa para NFT.', cam: 'overview', pos: () => [TK_X + 0.12, 0.86, 0.22] },
+    { id: 7, title: 'Retorno 25 mm + Spray Bar', price: 'R$ 30–60', desc: 'Linha pressurizada verde (25 mm) devolve a água em barra-choveiro acima da lâmina d’água para oxigenar. Tem derivação opcional roxa para NFT.', cam: 'overview', pos: () => [TK_X + 0.36, 0.88, 0.22] },
     { id: 8, title: 'Compressor 40–60 L/min (24h)', price: 'R$ 120–240', desc: 'Crítico: mantém O₂ > 4–5 mg/L na caixa 500L (pedra porosa) e agita a mídia K1 no G2. Tenha aerador a bateria para quedas de luz.', cam: 'mbbr', pos: () => [-0.18, 0.14, 0.40] },
   ];
 
-  // Rótulos limpos e espaçados (anti-sobreposição)
+  // Rótulos limpos e espaçados (validados sem sobreposição)
   const LABELS = [
-    { text: '500L • 15–20 tilápias', cls: 'clean', pos: (ex) => [TK_X, TK_H + 0.18 + ex*0.12, TK_Z] },
+    { text: '500L • 15–20 tilápias', cls: 'clean', pos: (ex) => [TK_X - 0.18, TK_H + 0.26 + ex*0.12, -0.05] },
     { text: 'SLO fundo (32–40 mm)', cls: 'dirty', pos: () => [TK_X + 0.10, 0.08, 0.28] },
     { text: 'G1 RFS • Poço calmante', cls: 'dirty', pos: (ex) => [G1_X, G_H + 0.14 + ex*0.14, G1_Z] },
-    { text: 'G2 MBBR • ~20L K1', cls: 'mid', pos: (ex) => [G2_X, G_H + 0.30 + ex*0.14, G2_Z] },
+    { text: 'G2 MBBR • ~20L K1', cls: 'mid', pos: (ex) => [G2_X, G_H + 0.28 + ex*0.14, G2_Z] },
     { text: 'G3 Sump • 750–1.000 L/h', cls: 'ret', pos: (ex) => [G3_X, G_H + 0.14 + ex*0.14, G3_Z] },
-    { text: '← Retorno 25 mm (choveiro)', cls: 'ret', pos: () => [0.22, 0.96, 0.22] },
+    { text: '← Retorno 25 mm (choveiro)', cls: 'ret', pos: () => [0.22, 1.07, 0.22] },
     { text: 'Derivação NFT →', cls: 'nft', pos: () => [G3_X + 0.22, 0.62, 0.30] },
-    { text: 'Ar 40–60 L/min (24h)', cls: 'air', pos: () => [-0.18, 0.22, 0.44] },
+    { text: 'Ar 40–60 L/min (24h)', cls: 'air', pos: () => [-0.18, 0.02, 0.56] },
     { text: 'Dreno lodo ↓', cls: 'dirty', pos: () => [G1_X, 0.06, G1_Z + G_R + 0.18] },
   ];
 
@@ -433,8 +433,6 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   addCyl(bTkLid,TK_RT+0.028,TK_RT+0.028,TK_H+0.006,TK_H+0.030,48,true,TK_X,0,TK_Z);
   M.tankFull=makeMesh(bTkFull.P,bTkFull.N); M.tankCut=makeMesh(bTkCut.P,bTkCut.N); M.tankRim=makeMesh(bTkRim.P,bTkRim.N); M.tankLid=makeMesh(bTkLid.P,bTkLid.N);
 
-  const bWMain=createBuf(); addCyl(bWMain,TK_RB-0.022,TK_RT-0.048,0.024,TK_H-0.10,40,true,TK_X,0,TK_Z); M.waterMain=makeMesh(bWMain.P,bWMain.N);
-
   // 3 × 100L Barrels
   M.g1Full=buildBarrel(G1_X,G1_Z,true); M.g1Cut=buildBarrel(G1_X,G1_Z,false);
   M.g2Full=buildBarrel(G2_X,G2_Z,true); M.g2Cut=buildBarrel(G2_X,G2_Z,false);
@@ -468,17 +466,19 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   const bAirP = createBuf(); addBox(bAirP, 0.15, 0.095, 0.105, -0.18, 0.048, 0.36); M.airPump = makeMesh(bAirP.P, bAirP.N);
   const bValve = createBuf(); addBox(bValve, 0.05, 0.05, 0.08, G1_X, 0.055, G1_Z+G_R+0.055); addBox(bValve, 0.09, 0.016, 0.02, G1_X, 0.095, G1_Z+G_R+0.070); M.valve = makeMesh(bValve.P, bValve.N);
 
-  // Water volumes
+  // Water volumes — strict descending hydraulic head for real gravity flow!
+  // 500L (0.58 m) -> SLO crest (0.55 m) -> G1 (0.53 m) -> crest (0.50 m) -> G2 (0.48 m) -> crest (0.45 m) -> G3 sump (0.40 m)
+  const bWMain=createBuf(); addCyl(bWMain,TK_RB-0.022,TK_RT-0.020,0.024,0.58,40,true,TK_X,0,TK_Z); M.waterMain=makeMesh(bWMain.P,bWMain.N);
   const bW1=createBuf(), bW2=createBuf(), bW3=createBuf();
-  addCyl(bW1, G_R-0.015, G_R-0.015, 0.08, 0.56, 28, true, G1_X, 0, G1_Z);
-  addCyl(bW2, G_R-0.015, G_R-0.015, 0.02, 0.55, 28, true, G2_X, 0, G2_Z);
-  addCyl(bW3, G_R-0.015, G_R-0.015, 0.02, 0.42, 28, true, G3_X, 0, G3_Z);
+  addCyl(bW1, G_R-0.015, G_R-0.015, 0.08, 0.53, 28, true, G1_X, 0, G1_Z);
+  addCyl(bW2, G_R-0.015, G_R-0.015, 0.02, 0.48, 28, true, G2_X, 0, G2_Z);
+  addCyl(bW3, G_R-0.015, G_R-0.015, 0.02, 0.40, 28, true, G3_X, 0, G3_Z);
   M.w1=makeMesh(bW1.P,bW1.N); M.w2=makeMesh(bW2.P,bW2.N); M.w3=makeMesh(bW3.P,bW3.N);
 
-  // PVC Pipes — real SLO bottom drain (32-40mm), larger gravity interconnects (40-50mm), pressurized return (25mm) + spray bar + NFT bypass stub!
-  const ptsSLO   = catmull([[TK_X+0.04,0.06,TK_Z-0.04],[TK_X+0.26,0.06,TK_Z-0.08],[TK_X+0.44,0.08,-0.10],[TK_X+0.48,0.56,-0.10],[-0.08,0.56,-0.10],[G1_X,0.56,G1_Z],[G1_X,0.34,G1_Z]], 8);
-  const ptsMid   = catmull([[G1_X+0.18,0.54,G1_Z],[0.41,0.54,-0.10],[G2_X-0.14,0.54,G2_Z],[G2_X-0.14,0.18,G2_Z]], 8);
-  const ptsClean = catmull([[G2_X+0.18,0.51,G2_Z],[0.95,0.51,-0.10],[G3_X-0.12,0.51,G3_Z],[G3_X-0.12,0.47,G3_Z]], 8);
+  // PVC Pipes — real gravity-fed head drop (500L 0.58 -> SLO 0.55 -> G1 0.53 -> 0.50 -> G2 0.48 -> 0.45 -> G3 0.40)
+  const ptsSLO   = catmull([[TK_X+0.04,0.06,TK_Z-0.04],[TK_X+0.26,0.06,TK_Z-0.08],[TK_X+0.44,0.08,-0.10],[TK_X+0.48,0.55,-0.10],[-0.08,0.55,-0.10],[G1_X,0.55,G1_Z],[G1_X,0.34,G1_Z]], 8);
+  const ptsMid   = catmull([[G1_X+0.18,0.50,G1_Z],[0.41,0.50,-0.10],[G2_X-0.14,0.50,G2_Z],[G2_X-0.14,0.18,G2_Z]], 8);
+  const ptsClean = catmull([[G2_X+0.18,0.45,G2_Z],[0.95,0.45,-0.10],[G3_X-0.12,0.45,G3_Z],[G3_X-0.12,0.43,G3_Z]], 8);
   const ptsRet   = catmull([[G3_X,0.18,G3_Z],[G3_X,0.88,0.08],[G3_X,0.88,0.22],[0.20,0.88,0.22],[TK_X+0.18,0.88,0.22],[TK_X+0.18,0.62,0.22]], 8);
   const ptsNFT   = catmull([[G3_X,0.72,0.14],[G3_X+0.18,0.66,0.26],[G3_X+0.30,0.60,0.32]], 6);
   const ptsAir1  = catmull([[-0.18,0.09,0.36],[-0.55,0.22,0.38],[TK_X-0.18,0.68,0.20],[TK_X-0.18,0.10,0.18]], 8);
@@ -493,15 +493,13 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   M.pAir1=mkPipe(ptsAir1,0.008);
   M.pAir2=mkPipe(ptsAir2,0.008);
 
-  // Spray bar above 500L tank
-  const bSpray = createBuf();
-  addCyl(bSpray, 0.014, 0.014, -0.14, 0.14, 12, true, TK_X+0.18, 0.62, 0.22); // placeholder rotated cleanly via box
-  const bBar = createBuf(); addBox(bBar, 0.34, 0.026, 0.026, TK_X+0.12, 0.62, 0.22); M.sprayBar = makeMesh(bBar.P, bBar.N);
+  // Spray bar above 500L water surface (0.62 m -> drops into 0.58 m for oxygenation)
+  const bBar = createBuf(); addBox(bBar, 0.34, 0.024, 0.024, TK_X+0.12, 0.62, 0.22); M.sprayBar = makeMesh(bBar.P, bBar.N);
 
-  // 3D directional arrows
-  M.arrDirty=buildCone(0.042,0.085,-0.12,0.56,-0.10,1,0,0);
-  M.arrMid=buildCone(0.042,0.085,0.41,0.54,-0.10,1,0,0);
-  M.arrClean=buildCone(0.042,0.085,0.95,0.51,-0.10,1,0,0);
+  // 3D directional arrows aligned to real pipe heights
+  M.arrDirty=buildCone(0.042,0.085,-0.12,0.55,-0.10,1,0,0);
+  M.arrMid=buildCone(0.042,0.085,0.41,0.50,-0.10,1,0,0);
+  M.arrClean=buildCone(0.042,0.085,0.95,0.45,-0.10,1,0,0);
   M.arrRet=buildCone(0.038,0.085,0.22,0.88,0.22,-1,0,0);
   M.arrNFT=buildCone(0.034,0.070,G3_X+0.30,0.60,0.32,0.6,-0.25,0.5);
 
@@ -675,8 +673,14 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
         const inTank=i<6;
         const bx=(inTank?TK_X-0.18:G2_X)+Math.sin(t*2+i*1.9)*(inTank?0.06:0.10);
         const bz=(inTank?0.18:G2_Z)+Math.cos(t*1.7+i*1.4)*(inTank?0.06:0.10);
-        mat4SetT(mPart,bx,0.10+u*(inTank?0.44:0.44),bz);
+        mat4SetT(mPart,bx,0.10+u*(inTank?0.46:0.36),bz);
         draw(M.bubble,mPart,C_AIR,24,0.2,0.95,0.85);
+      }
+      // Spray-bar splash droplets falling into 500L tank (0.62 -> 0.56 m)
+      for(let i=0;i<4;i++){
+        const u=((t*1.6)+i/4)%1;
+        mat4SetT(mPart,TK_X-0.02+i*0.09,0.62-u*0.07,0.22);
+        draw(M.bubble,mPart,C_RET,24,0.2,0.95,0.88);
       }
     }
     gl.depthMask(true);

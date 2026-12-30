@@ -353,10 +353,13 @@
       font-size: 12px;
     }
     .flow-row {
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      display: flex; align-items: center; gap: 5px; flex-wrap: nowrap;
+      overflow-x: auto; scrollbar-width: none;
     }
+    .flow-row::-webkit-scrollbar { display: none; }
     .f-chip {
-      padding: 4px 8px; border-radius: 8px; font-weight: 600; font-size: 11.5px;
+      padding: 4px 7px; border-radius: 8px; font-weight: 600; font-size: 10.5px;
+      white-space: nowrap; flex-shrink: 0;
       background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.14);
     }
     .f-chip.blue { background: rgba(59,130,246,0.20); border-color: rgba(96,165,250,0.45); color: #bfdbfe; }
@@ -503,9 +506,9 @@
             <iframe data-src="projects/cubensis-box?mode=preview" src="projects/cubensis-box?mode=preview" title="Preview 3D Cubensis Box" loading="eager"></iframe>
           </div>
           <div class="card-body">
-            <span class="eyebrow">02 • Micologia / Monotub v2</span>
+            <span class="eyebrow">02 • Micologia / Monotub v3</span>
             <h2 class="card-title">Cubensis Box</h2>
-            <p class="card-desc">Monotub transparente 55L otimizado: bulk 10,2 cm, casing 0,8 cm, liner 11,8 cm, 6 furos FAE Ø 4,5 cm com polyfill, CO₂ &lt;800 ppm e LED 6500K (2–5k lux).</p>
+            <p class="card-desc">Cientificamente validado: 55L (56×38×32 cm), bulk 10,2 cm, liner 11,8 cm, 6× Ø 4,5 cm com troca bidirecional (difusão + convecção), 3 fases no 3D e cotas.</p>
             <div class="card-foot">
               <span class="card-meta">56 × 38 × 32 cm • ~R$ 168–260</span>
               <span class="cta">Explorar em 3D →</span>
@@ -592,46 +595,46 @@
       },
       'cubensis-box': {
         cls: 'cube',
-        eyebrow: '02 • Micologia / Monotub v2',
+        eyebrow: '02 • Micologia / Monotub v3 (Validado)',
         title: 'Cubensis Box',
-        subtitle: 'Monotub transparente em polipropileno 55L otimizado para microclima estável: substrato bulk 10,2 cm, liner preto aderido de 11,8 cm, 6 furos FAE Ø 4,5 cm com polyfill ajustável e controle por estágio.',
+        subtitle: 'Monotub transparente 55L (56×38×32 cm) cientificamente validado: troca gasosa passiva por difusão + convecção térmica nos 6 furos Ø 4,5 cm, fases alternáveis no 3D (Colonização / Frutificação / Pré-Colheita) e cotas reais.',
         src: 'projects/cubensis-box?mode=stage',
         fullUrl: 'projects/cubensis-box',
         total: '~R$ 168 – R$ 260',
         kpis: [
           ['Dimensões', '56 × 38 × 32 cm (55L)'],
           ['Furos FAE', '6 × Ø 4,5 cm (polyfill)'],
-          ['CO₂ / UR Alvo', '<800 ppm • 90→85% UR'],
+          ['CO₂ / UR (Frut.)', '500–800 ppm • 95→85%'],
           ['Luz / Temp.', '6500K 2–5k lux • 21–24,5°C'],
         ],
-        flowTitle: 'Guia Visual de Fluxo (Ciano / Âmbar / Branco)',
+        flowTitle: 'Física Validada (Difusão + Convecção)',
         flows: [
-          ['Ciano: O₂ entra', '2 furos altos (24,8 cm)', 'Ar fresco no topo'],
-          ['Âmbar: CO₂ sai', '4 furos baixos (16,5 cm)', 'Polyfill ajustável'],
-          ['Branco: Umidade', 'Evaporação no casing', 'Gatilho de pinning'],
-          ['Liner 11,8 cm', 'Encolhe com o bolo', 'Zero gap lateral'],
+          ['Colonização', 'Fita não respirável', '24–27°C • 80–90% UR'],
+          ['Frutificação', 'Polyfill / filtro sintético', 'O₂ ⇄ CO₂ nos 6 furos'],
+          ['Umidade', '90–95% → 88–92% → 85–90%', 'Evaporação superficial'],
+          ['Liner 11,8 cm', 'Encolhe c/ bolo', 'Sem gap lateral'],
         ],
         flowColors: [
-          ['cyan', 'cyan', 'cyan'],
-          ['amber', 'amber', 'green'],
-          ['', '', 'green'],
+          ['', '', 'blue'],
+          ['green', 'cyan', 'cyan'],
+          ['', 'amber', 'green'],
           ['', 'green', 'green'],
         ],
         parts: [
-          [1, 'Caixa PP Transparente 55L', 'R$ 60–90', 'Transparente (não leitosa) para maior passagem de luz, 56 × 38 × 32 cm com travas laterais.'],
-          [2, 'Tampa + LED 6500K (2–5k lux)', 'R$ 25–40', 'Ciclo 12/12 como gatilho de pinning e orientação vertical dos corpos.'],
-          [3, '6 Furos FAE Ø 4,5 cm + Polyfill', 'R$ 12–22', '4 baixos (borda ~2,5 cm acima do casing) + 2 altos (~5 cm abaixo da borda). Polyfill ajustável na frutificação.'],
-          [4, 'Liner Preto (11,8 cm, aderido)', 'R$ 0–5', 'Rente ao topo do casing: encolhe junto com o substrato evitando o microclima úmido na parede (além de barrar luz).'],
-          [5, 'Substrato Bulk 10,2 cm (~4")', 'R$ 35–55', 'Spawn:bulk 1:2–1:3 em field capacity (coco + vermiculita + gesso); faixa ótima 10–12,7 cm para frutos firmes.'],
-          [6, 'Casing Fino 0,8 cm (opcional)', 'R$ 8–12', 'Camada fina (0,6–1,3 cm) opcional para microgotas homogêneas sem amolecer o flush.'],
-          [7, 'Flush de Cubensis (18 un)', 'Inóculo R$ 35–55', 'CO₂ 500–800 ppm evita caules alongados e fuzzy feet. UR: 90–95% (pin) → 88–92% → 85–90% (pré-colheita).'],
+          [1, 'Caixa PP Transparente 55L', 'R$ 60–90', 'Transparente (não leitosa) para maior passagem de luz, 56 × 38 × 32 cm. Tampa fechada sem vedação hermética.'],
+          [2, 'Tampa + LED 6500K (2–5k lux)', 'R$ 25–40', 'Ciclo 12/12 como gatilho de pinning e orientação vertical dos corpos (desligado na colonização).'],
+          [3, '6 Furos Ø 4,5 cm (Polyfill / Filtro)', 'R$ 12–22', '4 baixos (y=16,5 cm; vão 2,45 cm acima do casing) + 2 altos (y=24,8 cm; 4,95 cm da tampa). Fita não respirável na colonização; polyfill ou discos filtrantes na frutificação.'],
+          [4, 'Liner Preto (11,8 cm, aderido)', 'R$ 0–5', 'Rente ao topo do casing: encolhe junto com o substrato evitando o microclima úmido na parede (principal anti-side-pin) e barra luz lateral.'],
+          [5, 'Substrato Bulk CVG 10,2 cm (~4")', 'R$ 35–55', 'Spawn:bulk 1:2–1:3 em field capacity (coco + vermiculita + gesso). Profundidade 10–12,7 cm retém umidade e gera frutos mais firmes.'],
+          [6, 'Casing Fino 0,8 cm (opcional)', 'R$ 8–12', 'Camada fina (0,6–1,3 cm) opcional para microgotas homogêneas sem amolecer os corpos.'],
+          [7, 'Psilocybe cubensis (morfologia)', 'Inóculo R$ 35–55', 'Estipes creme com anel, lamelas marrom-arroxeadas e chapéus convexos dourado-âmbar. Colha logo antes/no rasgar do véu (chapéus planos = colheita tardia com esporos).'],
           [8, 'Termo-Higrômetro (+ CO₂)', 'R$ 18–28', 'Colonização 24–27 °C (80–90% UR); frutificação 21–24,5 °C. Avalie gotículas, morfologia ou sensor CO₂ NDIR.'],
         ],
         notes: [
-          'Colonização: vede os furos com fita não respirável (24–27 °C, UR 80–90%); consolide por 3–7 dias após 100% antes de frutificar.',
-          'Frutificação: troque por polyfill (mais denso embaixo, mais solto em cima) ou filtros sintéticos para manter CO₂ <800–1.000 ppm.',
-          'Higienize tudo com álcool 70%, garanta field capacity no teste do aperto e mantenha microgotas finas (nunca água empoçada).',
-          'Entre flushes, reidrate o bolo submerso em água fria limpa por 6–12 h e escorra completamente antes de fechar.',
+          'Troca gasosa passiva real: ocorre por difusão molecular e convecção térmica em todos os 6 furos — o sentido líquido depende do gradiente de temperatura interno vs. ambiente.',
+          'Colonização: vede os 6 furos com fita não respirável (24–27 °C, UR 80–90%, tampa sem vedação hermética); consolide por 3–7 dias após 100%.',
+          'Frutificação: use polyfill (mais firme embaixo, mais solto em cima) ou filtros sintéticos — fita micropore rende melhor em furos menores. Alvo: CO₂ 500–800 ppm (<1.000).',
+          'Colheita e pós-flush: colha antes/no rompimento do véu parcial, seque ~55–57 °C até cracker-dry e reidrate o bolo por 6–12 h em água fria limpa.',
         ],
       },
       'hidroponic': {
@@ -645,21 +648,21 @@
         kpis: [
           ['Volume / Giro', '800L • 500–1.000 L/h'],
           ['Lotação (500L)', '15–20 tilápias (≤15 kg)'],
-          ['Água Ideal', 'pH 6,8–7,5 • 24–28 °C'],
+          ['Água Ideal', 'pH 6,5–7,5 • 24–28 °C'],
           ['Oxigênio / NH₃', 'O₂ >4–5 mg/L • NH₃ 0'],
         ],
-        flowTitle: 'Ciclo RAS / Embrapa (Cores & Bitolas PVC)',
+        flowTitle: 'Queda Gravitacional Validada (PVC)',
         flows: [
-          ['Laranja 32–40 mm', 'SLO fundo (500L)', 'G1 RFS (poço)'],
-          ['Amarelo 40–50 mm', 'Sólidos no fundo', 'G2 MBBR (~20L K1)'],
-          ['Ciano 40–50 mm', 'Água nitrificada', 'G3 Sump + manta'],
-          ['Verde 25 mm', 'Bomba 750–1.000 L/h', 'Choveiro → 500L'],
-          ['Roxo (opcional)', 'Derivação com registro', 'Hortaliças (NFT)'],
+          ['500L (58 cm)', 'SLO 32–40 mm', 'G1 RFS (53 cm)'],
+          ['G1 (53 cm)', 'PVC 40–50 mm', 'G2 MBBR (48 cm)'],
+          ['G2 (48 cm)', 'PVC 40–50 mm', 'G3 Sump (40 cm)'],
+          ['G3 Bomba', 'Retorno 25 mm', 'Choveiro 500L (62 cm)'],
+          ['Roxo (opcional)', 'Derivação c/ registro', 'Hortaliças (NFT)'],
         ],
         flowColors: [
-          ['amber', 'cyan', 'amber'],
-          ['amber', '', 'amber'],
-          ['cyan', 'green', 'cyan'],
+          ['cyan', 'amber', 'amber'],
+          ['amber', '', 'cyan'],
+          ['cyan', '', 'green'],
           ['green', 'green', 'cyan'],
           ['purple', '', 'purple'],
         ],

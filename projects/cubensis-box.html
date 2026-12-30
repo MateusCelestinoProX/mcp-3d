@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cubensis Box v2 — Monotub 55L (3D Otimizado)</title>
+  <title>Cubensis Box v3 — Monotub 55L (Cientificamente Validado)</title>
   <style>
     :root {
       --glass: rgba(255, 255, 255, 0.06);
       --border: rgba(255, 255, 255, 0.13);
       --text: #f1f5f9;
-      --muted: rgba(226, 232, 240, 0.68);
+      --muted: rgba(226, 232, 240, 0.72);
       --accent: #f59e0b;
       --cyan: #22d3ee;
     }
@@ -22,55 +22,57 @@
       overflow-x: hidden;
     }
     html.stage-mode, body.stage-mode { background: transparent !important; overflow: hidden; }
-    body.stage-mode .app { height: 100vh; padding: 14px; gap: 10px; justify-content: space-between; }
+    body.stage-mode .app { height: 100vh; padding: 12px 14px; gap: 8px; justify-content: space-between; }
     body.stage-mode .legend { display: none; }
     body.stage-mode .stage {
-      flex: 1;
-      height: auto;
-      min-height: 0;
-      border: 0;
-      border-radius: 22px;
-      background: transparent !important;
+      flex: 1; height: auto; min-height: 0;
+      border: 0; border-radius: 22px; background: transparent !important;
     }
     body.stage-mode .bar, body.stage-mode .controls-bottom {
-      background: rgba(12, 14, 24, 0.42);
+      background: rgba(12, 14, 24, 0.46);
       border: 1px solid rgba(255, 255, 255, 0.14);
       backdrop-filter: blur(20px) saturate(180%);
       -webkit-backdrop-filter: blur(20px) saturate(180%);
     }
-    body.stage-mode .hud { background: rgba(10, 12, 20, 0.48); backdrop-filter: blur(12px); }
+    body.stage-mode .hud { background: rgba(10, 12, 20, 0.56); backdrop-filter: blur(12px); }
     body.stage-mode #btn-bg { display: none; }
     html.preview-mode, body.preview-mode { background: transparent !important; overflow: hidden; }
     body.preview-mode .app { height: 100vh; padding: 0; gap: 0; }
-    body.preview-mode .bar, body.preview-mode .controls-bottom, body.preview-mode .legend, body.preview-mode .hud, body.preview-mode .pins-layer, body.preview-mode .labels-layer, body.preview-mode .flow-legend, body.preview-mode .tip { display: none !important; }
+    body.preview-mode .bar, body.preview-mode .controls-bottom, body.preview-mode .legend,
+    body.preview-mode .hud, body.preview-mode .pins-layer, body.preview-mode .labels-layer,
+    body.preview-mode .flow-legend, body.preview-mode .phase-badge, body.preview-mode .tip { display: none !important; }
     body.preview-mode .stage { flex: 1; height: 100%; border: 0; border-radius: 0; background: transparent !important; }
     .app { display: flex; flex-direction: column; min-height: 100%; padding: 10px; gap: 8px; }
     .bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px; border-radius: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px;
+      padding: 7px 10px; border-radius: 14px;
       background: var(--glass); border: 1px solid var(--border);
       backdrop-filter: blur(18px) saturate(170%);
       -webkit-backdrop-filter: blur(18px) saturate(170%);
     }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 4px; }
-    button.cam-btn, button.util-btn {
-      font-family: inherit; font-size: 11.5px; font-weight: 600;
-      padding: 5px 10px; border-radius: 9px;
+    .btn-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .phase-sep { width: 1px; height: 18px; background: rgba(255,255,255,0.16); margin: 0 3px; }
+    button.cam-btn, button.phase-btn, button.util-btn {
+      font-family: inherit; font-size: 11px; font-weight: 600;
+      padding: 5px 9px; border-radius: 9px;
       border: 1px solid var(--border);
       background: rgba(255,255,255,0.05); color: var(--text);
       cursor: pointer; transition: all 0.15s ease;
     }
-    button.cam-btn:hover, button.util-btn:hover { background: rgba(255,255,255,0.12); }
+    button.cam-btn:hover, button.phase-btn:hover, button.util-btn:hover { background: rgba(255,255,255,0.12); }
     button.cam-btn.active {
       background: linear-gradient(135deg, #f59e0b, #06b6d4);
       border-color: rgba(255,255,255,0.35); color: #051318;
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.36);
     }
-    .toggles { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--muted); }
+    button.phase-btn.active[data-phase="colonization"] { background: rgba(148,163,184,0.32); border-color: rgba(203,213,225,0.65); color: #fff; }
+    button.phase-btn.active[data-phase="fruiting"]     { background: rgba(34,211,238,0.26); border-color: rgba(34,211,238,0.72); color: #cffafe; }
+    button.phase-btn.active[data-phase="harvest"]      { background: rgba(245,158,11,0.30); border-color: rgba(251,191,36,0.75); color: #fef3c7; }
+    .toggles { display: flex; flex-wrap: wrap; gap: 9px; font-size: 11px; color: var(--muted); }
     .toggles label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
     .toggles input { accent-color: var(--accent); cursor: pointer; }
     .stage {
-      position: relative; width: 100%; height: 460px;
+      position: relative; width: 100%; height: 470px;
       border-radius: 16px; overflow: hidden;
       border: 1px solid var(--border);
       background: radial-gradient(circle at 50% 42%, #19242e 0%, #0d131a 100%);
@@ -80,10 +82,10 @@
     .pins-layer, .labels-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
     .lbl-chip {
       position: absolute; transform: translate(-50%, -50%);
-      padding: 4px 8px; border-radius: 999px;
-      font-size: 10.5px; font-weight: 700; letter-spacing: 0.01em;
+      padding: 3px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.01em;
       white-space: nowrap; pointer-events: none;
-      background: rgba(8, 12, 22, 0.78);
+      background: rgba(8, 12, 22, 0.80);
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: #f8fafc;
       backdrop-filter: blur(8px);
@@ -91,25 +93,45 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
       z-index: 3;
     }
-    .lbl-chip.o2   { border-color: rgba(34, 211, 238, 0.85); color: #a5f3fc; background: rgba(8, 47, 73, 0.80); }
-    .lbl-chip.co2  { border-color: rgba(250, 204, 21, 0.82); color: #fef08a; background: rgba(66, 32, 6, 0.80); }
-    .lbl-chip.mist { border-color: rgba(226, 232, 240, 0.72); color: #f8fafc; background: rgba(30, 41, 59, 0.78); }
-    .lbl-chip.led  { border-color: rgba(125, 211, 252, 0.80); color: #e0f2fe; background: rgba(12, 74, 110, 0.78); }
+    .lbl-chip.gas  { border-color: rgba(34, 211, 238, 0.80); color: #cffafe; background: rgba(8, 47, 73, 0.82); }
+    .lbl-chip.tape { border-color: rgba(148, 163, 184, 0.82); color: #e2e8f0; background: rgba(30, 41, 59, 0.86); }
+    .lbl-chip.mist { border-color: rgba(226, 232, 240, 0.68); color: #f8fafc; background: rgba(24, 32, 48, 0.80); }
+    .lbl-chip.led  { border-color: rgba(125, 211, 252, 0.80); color: #e0f2fe; background: rgba(12, 74, 110, 0.80); }
+    .lbl-chip.dim  { border-color: rgba(251, 191, 36, 0.72); color: #fde68a; background: rgba(66, 32, 6, 0.80); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; }
+    .lbl-chip.warn { border-color: rgba(245, 158, 11, 0.88); color: #fef3c7; background: rgba(120, 53, 15, 0.86); }
+    .phase-badge {
+      position: absolute; top: 10px; left: 10px;
+      padding: 6px 10px; border-radius: 12px;
+      font-size: 10.5px; line-height: 1.32;
+      background: rgba(8, 12, 22, 0.78);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #e2e8f0;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      pointer-events: none; z-index: 5;
+      max-width: 270px;
+    }
+    .phase-badge strong { display: block; font-size: 11px; color: #67e8f9; margin-bottom: 1px; }
+    .phase-badge.colonization { border-color: rgba(148,163,184,0.55); }
+    .phase-badge.colonization strong { color: #e2e8f0; }
+    .phase-badge.harvest { border-color: rgba(251,191,36,0.65); }
+    .phase-badge.harvest strong { color: #fcd34d; }
     .flow-legend {
       position: absolute; top: 10px; right: 10px;
-      display: flex; flex-direction: column; gap: 4px;
+      display: flex; flex-direction: column; gap: 3px;
       padding: 8px 10px; border-radius: 12px;
-      background: rgba(8, 12, 22, 0.74);
+      background: rgba(8, 12, 22, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.16);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      font-size: 10.5px; color: #e2e8f0;
+      font-size: 10px; color: #e2e8f0;
       pointer-events: none; z-index: 5;
-      max-width: 235px;
+      max-width: 245px;
     }
-    .flow-legend-title { font-size: 9.5px; font-weight: 800; letter-spacing: 0.10em; text-transform: uppercase; color: rgba(255,255,255,0.58); margin-bottom: 1px; }
+    .flow-legend-title { font-size: 9px; font-weight: 800; letter-spacing: 0.10em; text-transform: uppercase; color: rgba(255,255,255,0.58); margin-bottom: 1px; }
     .fl-item { display: flex; align-items: center; gap: 6px; line-height: 1.25; }
     .fl-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+    .fl-note { margin-top: 2px; padding-top: 3px; border-top: 1px solid rgba(255,255,255,0.10); font-size: 9.2px; color: rgba(226,232,240,0.72); line-height: 1.25; }
     .pin-badge {
       position: absolute; width: 22px; height: 22px; border-radius: 999px;
       transform: translate(-50%, -50%);
@@ -122,9 +144,9 @@
     }
     .pin-badge:hover, .pin-badge.active { transform: translate(-50%, -50%) scale(1.25); background: #f59e0b; color: #0f172a; }
     .tip {
-      position: absolute; top: 10px; left: 10px; max-width: min(330px, calc(100% - 255px));
-      padding: 8px 12px; border-radius: 11px; font-size: 12px; line-height: 1.35;
-      background: rgba(10,14,22,0.88); border: 1px solid rgba(245,158,11,0.45);
+      position: absolute; top: 68px; left: 10px; max-width: min(330px, calc(100% - 265px));
+      padding: 8px 12px; border-radius: 11px; font-size: 11.5px; line-height: 1.36;
+      background: rgba(10,14,22,0.92); border: 1px solid rgba(245,158,11,0.50);
       backdrop-filter: blur(12px); display: none; pointer-events: none; z-index: 6;
     }
     .tip.show { display: block; }
@@ -133,9 +155,9 @@
       position: absolute; bottom: 10px; left: 10px;
       padding: 4px 10px; border-radius: 999px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px; color: #e2e8f0;
-      background: rgba(10,14,22,0.72); border: 1px solid var(--border);
-      pointer-events: none;
+      font-size: 10.5px; color: #e2e8f0;
+      background: rgba(10,14,22,0.74); border: 1px solid var(--border);
+      pointer-events: none; z-index: 5;
     }
     .controls-bottom {
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 16px; align-items: center;
@@ -168,8 +190,8 @@
     }
     .part-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .part-price { color: var(--muted); white-space: nowrap; font-family: ui-monospace, monospace; font-size: 11px; }
-    @media (max-width: 780px) {
-      .stage { height: 380px; }
+    @media (max-width: 820px) {
+      .stage { height: 400px; }
       .controls-bottom { grid-template-columns: 1fr; }
       .flow-legend { display: none; }
       .tip { max-width: calc(100% - 20px); }
@@ -186,12 +208,17 @@
         <button data-cam="top" class="cam-btn">Topo Flush</button>
         <button data-cam="fae" class="cam-btn">Furos FAE</button>
         <button data-cam="cake" class="cam-btn">Close Bolo</button>
+        <span class="phase-sep"></span>
+        <button data-phase="colonization" class="phase-btn">Colonização</button>
+        <button data-phase="fruiting" class="phase-btn active">Frutificação</button>
+        <button data-phase="harvest" class="phase-btn">Pré-Colheita</button>
       </div>
       <div class="toggles">
         <label><input id="chk-cut" type="checkbox" checked />Corte</label>
         <label><input id="chk-lid" type="checkbox" checked />Tampa</label>
-        <label><input id="chk-fae" type="checkbox" checked />FAE/Umidade</label>
+        <label><input id="chk-fae" type="checkbox" checked />Troca Gasosa</label>
         <label><input id="chk-labels" type="checkbox" checked />Legendas</label>
+        <label><input id="chk-dims" type="checkbox" checked />Medidas</label>
         <label><input id="chk-pins" type="checkbox" checked />Pinos</label>
         <label><input id="chk-grid" type="checkbox" checked />Grade</label>
         <label><input id="chk-spin" type="checkbox" />Giro</label>
@@ -203,15 +230,20 @@
       <canvas id="gl-canvas"></canvas>
       <div class="labels-layer" id="labels-layer"></div>
       <div class="pins-layer" id="pins-layer"></div>
+      <div class="phase-badge" id="phase-badge">
+        <strong>Fase: Frutificação (Pinning → Chapéus)</strong>
+        21–24,5 °C • UR 90–95% (pin) → 88–92% • CO₂ 500–800 ppm • LED 6500K 12/12
+      </div>
       <div class="flow-legend" id="flow-legend">
-        <div class="flow-legend-title">Guia Visual de Fluxo</div>
-        <div class="fl-item"><span class="fl-dot" style="background:#22d3ee"></span><span>Ciano: ar fresco / O₂ entrando (alto)</span></div>
-        <div class="fl-item"><span class="fl-dot" style="background:#facc15"></span><span>Âmbar: CO₂ / ar pesado saindo (baixo)</span></div>
-        <div class="fl-item"><span class="fl-dot" style="background:#f8fafc"></span><span>Branco: umidade evaporando no bolo</span></div>
-        <div class="fl-item"><span class="fl-dot" style="background:#bae6fd"></span><span>LED 6500K: gatilho de pinning e direção</span></div>
+        <div class="flow-legend-title">Física da Troca Gasosa Passiva</div>
+        <div class="fl-item"><span class="fl-dot" style="background:#22d3ee"></span><span>Ciano: difusão de O₂ para dentro</span></div>
+        <div class="fl-item"><span class="fl-dot" style="background:#facc15"></span><span>Âmbar: difusão de CO₂ para fora</span></div>
+        <div class="fl-item"><span class="fl-dot" style="background:#f8fafc"></span><span>Branco: evaporação superficial (microgotas)</span></div>
+        <div class="fl-item"><span class="fl-dot" style="background:#bae6fd"></span><span>LED 6500K: 2.000–5.000 lux (12/12)</span></div>
+        <div class="fl-note">Setas duplas nos 6 furos: troca passiva ocorre por difusão + convecção térmica (o sentido líquido varia conforme a temperatura interna vs. ambiente).</div>
       </div>
       <div class="tip" id="tip"><strong id="tip-title"></strong><span id="tip-desc"></span></div>
-      <div class="hud">Cubensis Box v2 • 55L • Ø 4,5 cm FAE • Bulk 10,2 cm • CO₂ &lt;800 ppm • 2.000–5.000 lux</div>
+      <div class="hud" id="hud">Cubensis Box 55L (56×38×32 cm) • 6× Ø 4,5 cm • Bulk 10,2 cm • Casing 0,8 cm • Liner 11,8 cm</div>
     </div>
 
     <div class="controls-bottom">
@@ -252,6 +284,8 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   const pinsLayer = document.getElementById('pins-layer');
   const labelsLayer = document.getElementById('labels-layer');
   const flowLegend = document.getElementById('flow-legend');
+  const phaseBadge = document.getElementById('phase-badge');
+  const hud = document.getElementById('hud');
   const tip = document.getElementById('tip');
   const tipTitle = document.getElementById('tip-title');
   const tipDesc = document.getElementById('tip-desc');
@@ -274,65 +308,81 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     return;
   }
 
-  let contextLost = false;
-  let isTabVisible = !document.hidden;
-  let rafId = 0;
-  let lastRenderMs = 0;
+  let contextLost = false, isTabVisible = !document.hidden, rafId = 0, lastRenderMs = 0;
   const TARGET_INTERVAL = IS_PREVIEW ? 1000 / 30 : 1000 / 60;
   const MAX_DPR = IS_PREVIEW ? 1.25 : (IS_MOBILE ? 1.5 : 2.0);
 
   canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
-    contextLost = true;
-    cancelAnimationFrame(rafId);
-    console.warn('[Cubensis Box v2] Contexto WebGL perdido.');
+    e.preventDefault(); contextLost = true; cancelAnimationFrame(rafId);
   });
   canvas.addEventListener('webglcontextrestored', () => {
-    contextLost = false;
-    window.location.reload();
+    contextLost = false; window.location.reload();
   });
 
   // =========================================================
-  // MONOTUB 55L v2 — GEOMETRIA OTIMIZADA (metros, Y-up)
+  // MONOTUB 55L — DIMENSÕES VALIDADAS (metros, Y-up)
   // =========================================================
-  // Caixa PP transparente 56 x 38 x 32 cm
   const W = 0.560, D = 0.380, H = 0.320, T = 0.006;
-  // Substrato bulk: 10,2 cm (~4", faixa ótima 10–12,7 cm)
   const CAKE_BASE = 0.008;
-  const CAKE_H = 0.102;
+  const CAKE_H = 0.102;                      // 10,2 cm (~4", ótimo 10–12,7 cm)
   const CAKE_TOP = CAKE_BASE + CAKE_H;       // 0.110 m (11,0 cm)
-  // Casing fino opcional: 0,8 cm (~1/3", faixa 0,6–1,3 cm)
-  const CASE_H = 0.008;
+  const CASE_H = 0.008;                      // 0,8 cm (opcional, 0,6–1,3 cm)
   const CASE_TOP = CAKE_TOP + CASE_H;        // 0.118 m (11,8 cm)
-  // Liner preto interno alinhado rente ao topo do casing (encolhe junto ao bolo!)
-  const LINER_H = CASE_TOP;                  // 0.118 m (11,8 cm)
-  // 6 Furos FAE Ø 4,5 cm (1,75", faixa ideal 3,8–5,0 cm)
-  const FAE_HOLE_R = 0.0225;                 // Ø 4,5 cm
-  const FAE_DISC_R = 0.032;                  // Polyfill / filtro sintético / micropore
-  const FAE_LOW_Y = 0.165;                   // Borda inferior em 14,25 cm (~2,45 cm acima do casing!)
-  const FAE_HIGH_Y = 0.248;                  // Borda superior em 27,05 cm (~5,0 cm abaixo da tampa!)
+  const LINER_H = CASE_TOP;                  // 11,8 cm (rente ao topo do casing)
+  const FAE_HOLE_R = 0.0225;                 // Ø 4,5 cm (1,75", faixa 3,8–5,1 cm)
+  const FAE_DISC_R = 0.032;                  // Polyfill / disco filtrante sintético
+  const FAE_LOW_Y = 0.165;                   // Borda inf.: 14,25 cm (vão 2,45 cm acima do casing)
+  const FAE_HIGH_Y = 0.248;                  // Borda sup.: 27,05 cm (4,95 cm abaixo da tampa)
+
+  const PHASE_INFO = {
+    colonization: {
+      title: 'Fase: Colonização (Vegetativa)',
+      body: '24–27 °C • UR 80–90% • CO₂ elevado • 6 furos vedados com fita não respirável (tampa fechada sem vedação hermética)',
+      hud: 'Colonização • 24–27 °C • UR 80–90% • Furos vedados (fita não respirável) • Consolidação 3–7 dias após 100%',
+    },
+    fruiting: {
+      title: 'Fase: Frutificação (Pinning → Chapéus)',
+      body: '21–24,5 °C • UR 90–95% (pin) → 88–92% (chapéu) • CO₂ 500–800 ppm • LED 6500K 12/12 (2–5k lux)',
+      hud: 'Frutificação • 21–24,5 °C • CO₂ 500–800 ppm (<1.000) • Polyfill / filtro sintético • 2.000–5.000 lux',
+    },
+    harvest: {
+      title: 'Fase: Pré-Colheita (Ponto Ideal)',
+      body: 'UR 85–90% (firma chapéus) • Colha logo antes ou no rompimento do véu parcial. Chapéus planos = colheita tardia (esporos).',
+      hud: 'Pré-Colheita • UR 85–90% • Véu parcial intacto/rasgando • Reidratar 6–12 h entre flushes • Secar ~55–57 °C',
+    },
+  };
 
   const PARTS = [
-    { id: 1, title: 'Caixa PP Transparente 55L', price: 'R$ 60–90', desc: 'Monotub transparente (não leitoso) 56 × 38 × 32 cm com travas laterais para maior passagem de luz.', cam: 'closed', pos: () => [-W/2, H*0.65, D/2] },
-    { id: 2, title: 'Tampa + LED 6500K (2–5k lux)', price: 'R$ 25–40', desc: 'Barra LED fria 6500K (ciclo 12/12, 2.000–5.000 lux) — atua como gatilho de pinning e direção vertical.', cam: 'iso34', pos: (ex) => [0, H + 0.030 + ex*0.24, 0], show: (s) => s.lid },
-    { id: 3, title: '6 Furos FAE Ø 4,5 cm + Polyfill', price: 'R$ 12–22', desc: '4 baixos (y=16,5 cm; ~2,5 cm acima do bolo) + 2 altos (y=24,8 cm; ~5 cm da tampa). Fita vedada na colonização; polyfill ajustável na frutificação.', cam: 'fae', pos: () => [W/2 + 0.012, FAE_HIGH_Y, 0] },
-    { id: 4, title: 'Liner Preto (11,8 cm, aderido)', price: 'R$ 0–5', desc: 'Rente ao topo do casing: encolhe junto com o substrato para eliminar o microclima úmido na parede (principal anti-side-pin) e barra luz lateral.', cam: 'cake', pos: () => [-W/2 + 0.030, LINER_H*0.62, D/2 - 0.018] },
-    { id: 5, title: 'Substrato Bulk 10,2 cm (~4")', price: 'R$ 35–55', desc: 'Spawn:bulk 1:2–1:3 em field capacity (fibra de coco + vermiculita + gesso). Profundidade 10–12,7 cm retém umidade e gera frutos mais firmes.', cam: 'cake', pos: () => [-0.14, CAKE_BASE + CAKE_H*0.55, D/2 - 0.032] },
-    { id: 6, title: 'Casing Fino 0,8 cm (opcional)', price: 'R$ 8–12', desc: 'Cobertura úmida de 0,6–1,3 cm (opcional em cubensis) para microgotas uniformes sem amolecer os corpos.', cam: 'top', pos: (ex) => [0.16, CASE_TOP + 0.008 + ex*0.03, 0.12] },
-    { id: 7, title: 'Flush de Cubensis (18 un)', price: 'Inóculo R$ 35–55', desc: 'Malhas mescladas (5 draw calls). Frutificação alvo: CO₂ 500–800 ppm, UR 90–95% (pinning) → 88–92% → 85–90% (pré-colheita).', cam: 'top', pos: (ex) => [0.0, CASE_TOP + 0.135 + ex*0.06, 0.0] },
-    { id: 8, title: 'Termo-Higrômetro (+ loop CO₂)', price: 'R$ 18–28', desc: 'Colonização 24–27 °C (UR 80–90%); frutificação 21–24,5 °C. Combine leitura de UR com morfologia (ou sensor CO₂ NDIR).', cam: 'side', pos: () => [W/2 - 0.028, 0.210, -D/2 + 0.055] },
+    { id: 1, title: 'Caixa PP Transparente 55L', price: 'R$ 60–90', desc: 'Monotub transparente (não leitoso) 56 × 38 × 32 cm para melhor passagem de luz. Tampa fechada sem vedação hermética.', cam: 'closed', pos: () => [-W/2, H*0.65, D/2] },
+    { id: 2, title: 'Tampa + LED 6500K (2–5k lux)', price: 'R$ 25–40', desc: 'Ciclo 12/12 (2.000–5.000 lux): funciona como gatilho de pinning e orienta o crescimento vertical dos cogumelos.', cam: 'iso34', pos: (ex) => [0, H + 0.030 + ex*0.24, 0], show: (s) => s.lid },
+    { id: 3, title: '6 Furos Ø 4,5 cm (Polyfill / Filtro)', price: 'R$ 12–22', desc: '4 baixos (y=16,5 cm; vão 2,45 cm acima do casing) + 2 altos (y=24,8 cm; 4,95 cm da tampa). Fita não respirável na colonização; polyfill ou disco filtrante sintético na frutificação (micropore é melhor em furos menores).', cam: 'fae', pos: () => [W/2 + 0.024, FAE_HIGH_Y + 0.008, 0.02] },
+    { id: 4, title: 'Liner Preto (11,8 cm, aderido)', price: 'R$ 0–5', desc: 'Rente ao topo do casing: encolhe junto com o substrato para eliminar o microclima úmido na parede (principal anti-side-pin) e bloqueia luz lateral.', cam: 'cake', pos: () => [-W/2 + 0.030, LINER_H*0.62, D/2 - 0.018] },
+    { id: 5, title: 'Substrato Bulk CVG 10,2 cm (~4")', price: 'R$ 35–55', desc: 'Spawn:bulk 1:2–1:3 em field capacity (coco + vermiculita + gesso). Profundidade ótima (10–12,7 cm) retém umidade e gera frutos mais firmes.', cam: 'cake', pos: () => [-0.14, CAKE_BASE + CAKE_H*0.55, D/2 - 0.032] },
+    { id: 6, title: 'Casing Fino 0,8 cm (opcional)', price: 'R$ 8–12', desc: 'Camada fina (0,6–1,3 cm) opcional para reter microgotas uniformes. Casing espesso em bolo raso produz frutos mais moles.', cam: 'top', pos: (ex) => [0.16, CASE_TOP + 0.008 + ex*0.03, 0.12] },
+    { id: 7, title: 'Psilocybe cubensis (morfologia)', price: 'Inóculo R$ 35–55', desc: 'Estipes creme com anel (ânulo), lamelas marrom-arroxeadas e chapéus convexos dourado-âmbar. Colha logo antes/no rompimento do véu parcial (chapéus totalmente abertos indicam colheita tardia com queda de esporos).', cam: 'top', pos: (ex) => [0.0, CASE_TOP + 0.135 + ex*0.06, 0.0] },
+    { id: 8, title: 'Termo-Higrômetro (+ loop CO₂)', price: 'R$ 18–28', desc: 'Colonização: 24–27 °C / 80–90% UR. Frutificação: 21–24,5 °C / 90–95% (pin) → 88–92% (chapéu) → 85–90% (pré-colheita). Combine com observação morfológica ou sensor CO₂ NDIR.', cam: 'side', pos: () => [W/2 - 0.045, 0.195, -D/2 + 0.055] },
   ];
 
-  // Rótulos didáticos flutuantes para apresentação (posicionamento anti-sobreposição!)
+  // Rótulos didáticos cientificamente corretos (posicionamento validado sem sobreposição)
   const LABELS = [
-    { text: 'Ar fresco / O₂ entrando →', cls: 'o2',   pos: () => [-W/2 - 0.16, FAE_HIGH_Y + 0.04, 0] },
-    { text: '← Ar fresco / O₂ entrando', cls: 'o2',   pos: () => [ W/2 + 0.16, FAE_HIGH_Y + 0.04, 0] },
-    { text: 'CO₂ saindo ↗ (traseira)',   cls: 'co2',  pos: () => [-0.22, H + 0.02, -D/2 - 0.10] },
-    { text: 'CO₂ saindo ↗ (traseira)',   cls: 'co2',  pos: () => [ 0.24, H + 0.02, -D/2 - 0.10] },
-    { text: 'Umidade evaporando ↑',      cls: 'mist', pos: (ex) => [0.0, CASE_TOP + 0.225 + ex*0.06, 0.08] },
-    { text: 'LED 6500K (12/12) ↓',       cls: 'led',  pos: (ex) => [0.0, H + 0.095 + ex*0.24, 0.0], show: (s) => s.lid },
-    { text: 'Bulk 10,2 cm (água + nutrientes)', cls: 'mist', pos: (ex) => [0.0, CAKE_BASE + 0.032 + ex*0.04, D/2 + 0.045] },
-    { text: 'Liner (encolhe c/ bolo)',   cls: 'mist', pos: () => [-W/2 - 0.04, 0.055, D/2 + 0.04] },
+    { text: 'O₂ ⇄ CO₂ (difusão + convecção)', cls: 'gas',  phaseOnly: 'fruiting', pos: () => [-W/2 - 0.16, FAE_HIGH_Y + 0.055, 0] },
+    { text: 'O₂ ⇄ CO₂ (difusão + convecção)', cls: 'gas',  phaseOnly: 'fruiting', pos: () => [ W/2 + 0.18, FAE_HIGH_Y + 0.095, -0.06] },
+    { text: 'Furos vedados (fita não respirável)', cls: 'tape', phaseOnly: 'colonization', pos: () => [-W/2 - 0.16, FAE_HIGH_Y + 0.055, 0] },
+    { text: 'Furos vedados (fita não respirável)', cls: 'tape', phaseOnly: 'colonization', pos: () => [ W/2 + 0.18, FAE_HIGH_Y + 0.095, -0.06] },
+    { text: 'Evaporação superficial ↑', cls: 'mist', phaseOnly: 'fruiting', pos: (ex) => [-0.15, CASE_TOP + 0.155 + ex*0.06, 0.04] },
+    { text: 'Colher antes/no rasgar do véu', cls: 'warn', phaseOnly: 'harvest', pos: (ex) => [-0.13, CASE_TOP + 0.155 + ex*0.06, 0.04] },
+    { text: 'LED 6500K • 2–5k lux (12/12) ↓', cls: 'led', phaseHide: 'colonization', pos: (ex) => [0.0, H + 0.115 + ex*0.24, 0.0], show: (s) => s.lid },
+    { text: 'LED desligado na colonização', cls: 'tape', phaseOnly: 'colonization', pos: (ex) => [0.0, H + 0.115 + ex*0.24, 0.0], show: (s) => s.lid },
+    { text: 'Bulk CVG 10,2 cm', cls: 'mist', pos: (ex) => [0.02, CAKE_BASE + 0.025 + ex*0.04, D/2 + 0.055] },
+    { text: 'Liner 11,8 cm (encolhe c/ bolo)', cls: 'mist', pos: () => [-W/2 - 0.15, 0.035, D/2 + 0.04] },
+  ];
+
+  // Cotas dimensionais validadas (toggle "Medidas" — afastadas do pino 8!)
+  const DIM_LABELS = [
+    { text: '32,0 cm (topo)',         pos: () => [W/2 + 0.125, H + 0.004, D/2 + 0.015] },
+    { text: '24,8 cm (furo alto)',    pos: () => [W/2 + 0.130, FAE_HIGH_Y - 0.004, D/2 + 0.015] },
+    { text: '16,5 cm (furo baixo)',   pos: () => [W/2 + 0.130, FAE_LOW_Y, D/2 + 0.015] },
+    { text: '11,8 cm (casing/liner)', pos: () => [W/2 + 0.135, CASE_TOP - 0.004, D/2 + 0.015] },
   ];
 
   const partsGrid = document.getElementById('parts-grid');
@@ -397,27 +447,14 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   `;
 
   function compile(t, s) {
-    const sh = gl.createShader(t);
-    gl.shaderSource(sh, s);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-      console.error('[Cubensis Box v2] Erro ao compilar shader:', gl.getShaderInfoLog(sh));
-      return null;
-    }
+    const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { console.error('[Cubensis Box v3] Shader error:', gl.getShaderInfoLog(sh)); return null; }
     return sh;
   }
-  const vs = compile(gl.VERTEX_SHADER, VS);
-  const fs = compile(gl.FRAGMENT_SHADER, FS);
+  const vs = compile(gl.VERTEX_SHADER, VS), fs = compile(gl.FRAGMENT_SHADER, FS);
   if (!vs || !fs) { showStageError('Falha ao compilar shader WebGL do Cubensis Box.'); return; }
-  const prog = gl.createProgram();
-  gl.attachShader(prog, vs);
-  gl.attachShader(prog, fs);
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-    console.error('[Cubensis Box v2] Erro ao linkar programa WebGL:', gl.getProgramInfoLog(prog));
-    showStageError('Falha ao inicializar programa WebGL do Cubensis Box.');
-    return;
-  }
+  const prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { showStageError('Falha ao linkar programa WebGL.'); return; }
   gl.useProgram(prog);
 
   const loc = n => gl.getUniformLocation(prog, n);
@@ -426,220 +463,104 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
         uShininess = loc('uShininess'), uSpec = loc('uSpec'), uEmit = loc('uEmit'),
         uAlpha = loc('uAlpha'), uLedOn = loc('uLedOn'), uMycelium = loc('uMycelium'), uCasing = loc('uCasing');
 
-  // =========================================================
-  // ZERO-ALLOCATION MAT4 HELPERS (no GC churn in frame loop)
-  // =========================================================
-  const mat4SetI = (o) => { o.fill(0); o[0] = o[5] = o[10] = o[15] = 1; return o; };
-  const mat4SetT = (o, x, y, z) => { mat4SetI(o); o[12] = x; o[13] = y; o[14] = z; return o; };
-  const mat4MulInto = (o, a, b) => {
-    for (let c = 0; c < 4; c++) {
-      const b0 = b[c*4], b1 = b[c*4+1], b2 = b[c*4+2], b3 = b[c*4+3];
-      o[c*4]   = a[0]*b0 + a[4]*b1 + a[8]*b2  + a[12]*b3;
-      o[c*4+1] = a[1]*b0 + a[5]*b1 + a[9]*b2  + a[13]*b3;
-      o[c*4+2] = a[2]*b0 + a[6]*b1 + a[10]*b2 + a[14]*b3;
-      o[c*4+3] = a[3]*b0 + a[7]*b1 + a[11]*b2 + a[15]*b3;
+  // Zero-alloc mat4 helpers
+  const mat4SetI = (o) => { o.fill(0); o[0]=o[5]=o[10]=o[15]=1; return o; };
+  const mat4SetT = (o,x,y,z) => { mat4SetI(o); o[12]=x; o[13]=y; o[14]=z; return o; };
+  const mat4MulInto = (o,a,b) => {
+    for (let c=0;c<4;c++) {
+      const b0=b[c*4],b1=b[c*4+1],b2=b[c*4+2],b3=b[c*4+3];
+      o[c*4]=a[0]*b0+a[4]*b1+a[8]*b2+a[12]*b3;
+      o[c*4+1]=a[1]*b0+a[5]*b1+a[9]*b2+a[13]*b3;
+      o[c*4+2]=a[2]*b0+a[6]*b1+a[10]*b2+a[14]*b3;
+      o[c*4+3]=a[3]*b0+a[7]*b1+a[11]*b2+a[15]*b3;
     }
     return o;
   };
-  const mat4PerspInto = (o, fovy, asp, n, f) => {
-    const k = 1 / Math.tan(fovy / 2), nf = 1 / (n - f);
-    o.fill(0);
-    o[0] = k / asp; o[5] = k; o[10] = (f + n) * nf; o[11] = -1; o[14] = 2 * f * n * nf;
-    return o;
+  const mat4PerspInto = (o,fovy,asp,n,f) => { const k=1/Math.tan(fovy/2),nf=1/(n-f); o.fill(0); o[0]=k/asp; o[5]=k; o[10]=(f+n)*nf; o[11]=-1; o[14]=2*f*n*nf; return o; };
+  const mat4LookAtInto = (o,e,t) => {
+    let zx=e[0]-t[0],zy=e[1]-t[1],zz=e[2]-t[2]; const zl=Math.hypot(zx,zy,zz)||1; zx/=zl;zy/=zl;zz/=zl;
+    let xx=zz,xz=-zx; const xl=Math.hypot(xx,xz)||1; xx/=xl;xz/=xl;
+    const yx=zy*xz,yy=zz*xx-zx*xz,yz=-zy*xx;
+    o[0]=xx;o[1]=yx;o[2]=zx;o[3]=0; o[4]=0;o[5]=yy;o[6]=zy;o[7]=0; o[8]=xz;o[9]=yz;o[10]=zz;o[11]=0;
+    o[12]=-(xx*e[0]+xz*e[2]); o[13]=-(yx*e[0]+yy*e[1]+yz*e[2]); o[14]=-(zx*e[0]+zy*e[1]+zz*e[2]); o[15]=1; return o;
   };
-  const mat4LookAtInto = (o, e, t) => {
-    let zx = e[0]-t[0], zy = e[1]-t[1], zz = e[2]-t[2];
-    const zl = Math.hypot(zx, zy, zz) || 1; zx /= zl; zy /= zl; zz /= zl;
-    let xx = zz, xy = 0, xz = -zx; // cross([0,1,0], z)
-    const xl = Math.hypot(xx, xy, xz) || 1; xx /= xl; xz /= xl;
-    const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
-    o[0]=xx; o[1]=yx; o[2]=zx; o[3]=0;
-    o[4]=xy; o[5]=yy; o[6]=zy; o[7]=0;
-    o[8]=xz; o[9]=yz; o[10]=zz; o[11]=0;
-    o[12]=-(xx*e[0]+xy*e[1]+xz*e[2]);
-    o[13]=-(yx*e[0]+yy*e[1]+yz*e[2]);
-    o[14]=-(zx*e[0]+zy*e[1]+zz*e[2]);
-    o[15]=1;
-    return o;
-  };
-  const project = (p, m, w, h) => {
+  const project = (p,m,w,h) => {
     const cx=m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12], cy=m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13], cz=m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14], cw=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];
-    if (cw <= 0.01) return null;
+    if (cw<=0.01) return null;
     const nx=cx/cw, ny=cy/cw, nz=cz/cw;
-    if (Math.abs(nx)>1.05 || Math.abs(ny)>1.05 || nz<-1 || nz>1) return null;
+    if (Math.abs(nx)>1.08 || Math.abs(ny)>1.08 || nz<-1 || nz>1) return null;
     return [(nx*0.5+0.5)*w, (-ny*0.5+0.5)*h];
   };
 
-  // Scratch buffers reused every frame (zero GC!)
-  const I = mat4SetI(new Float32Array(16));
-  const mProj = new Float32Array(16), mView = new Float32Array(16), vp = new Float32Array(16);
-  const mMVP = new Float32Array(16), mLid = new Float32Array(16), mCake = new Float32Array(16);
-  const mMush = new Float32Array(16), mPart = new Float32Array(16);
-  const eye = new Float32Array(3);
+  const I=mat4SetI(new Float32Array(16)), mProj=new Float32Array(16), mView=new Float32Array(16), vp=new Float32Array(16);
+  const mMVP=new Float32Array(16), mLid=new Float32Array(16), mCake=new Float32Array(16), mMush=new Float32Array(16), mPart=new Float32Array(16);
+  const eye=new Float32Array(3);
 
-  // Color constants
-  const C_CAKE = new Float32Array([0.90, 0.90, 0.88]);
-  const C_CASE = new Float32Array([0.24, 0.16, 0.10]);
-  const C_LINER = new Float32Array([0.09, 0.10, 0.11]);
-  const C_STIPE = new Float32Array([0.90, 0.86, 0.78]);
-  const C_RING = new Float32Array([0.82, 0.77, 0.68]);
-  const C_GILL = new Float32Array([0.24, 0.16, 0.18]);
-  const C_CAP = new Float32Array([0.74, 0.46, 0.18]);
-  const C_CAP_TOP = new Float32Array([0.58, 0.32, 0.11]);
-  const C_HYGRO = new Float32Array([0.12, 0.13, 0.16]);
-  const C_HYGRO_SCR = new Float32Array([0.18, 0.88, 0.62]);
-  const C_POLY = new Float32Array([0.95, 0.96, 0.98]);
-  const C_FAE_HOLE = new Float32Array([0.70, 0.74, 0.79]);
-  const C_PP = new Float32Array([0.84, 0.92, 0.98]);
-  const C_PP_RIM = new Float32Array([0.68, 0.79, 0.88]);
-  const C_LATCH = new Float32Array([0.20, 0.24, 0.28]);
-  const C_LED_BAR = new Float32Array([0.86, 0.89, 0.92]);
-  const C_LED_GLOW = new Float32Array([0.82, 0.96, 1.0]);
-  const C_O2 = new Float32Array([0.14, 0.88, 0.98]);
-  const C_MIST = new Float32Array([0.90, 0.96, 1.0]);
-  const C_CO2 = new Float32Array([0.98, 0.72, 0.24]);
+  // Colors (authentic purple-brown Cubensis gills!)
+  const C_CAKE=new Float32Array([0.90,0.90,0.88]), C_CASE=new Float32Array([0.24,0.16,0.10]), C_LINER=new Float32Array([0.09,0.10,0.11]);
+  const C_STIPE=new Float32Array([0.91,0.87,0.79]), C_RING=new Float32Array([0.82,0.77,0.68]), C_GILL=new Float32Array([0.22,0.13,0.19]);
+  const C_CAP=new Float32Array([0.74,0.46,0.18]), C_CAP_TOP=new Float32Array([0.58,0.32,0.11]);
+  const C_HYGRO=new Float32Array([0.12,0.13,0.16]), C_HYGRO_SCR=new Float32Array([0.18,0.88,0.62]);
+  const C_POLY=new Float32Array([0.95,0.96,0.98]), C_TAPE=new Float32Array([0.42,0.46,0.52]), C_FAE_HOLE=new Float32Array([0.66,0.72,0.79]);
+  const C_TAPE_SEAL=new Float32Array([0.30,0.34,0.40]);
+  const C_PP=new Float32Array([0.84,0.92,0.98]), C_PP_RIM=new Float32Array([0.68,0.79,0.88]), C_LATCH=new Float32Array([0.20,0.24,0.28]);
+  const C_LED_BAR=new Float32Array([0.86,0.89,0.92]), C_LED_ON=new Float32Array([0.82,0.96,1.0]), C_LED_OFF=new Float32Array([0.26,0.30,0.34]);
+  const C_O2=new Float32Array([0.14,0.88,0.98]), C_CO2=new Float32Array([0.98,0.72,0.24]), C_MIST=new Float32Array([0.90,0.96,1.0]), C_DIM=new Float32Array([0.98,0.78,0.22]);
 
-  // =========================================================
-  // GEOMETRY BUILDERS + BATCH MERGING
-  // =========================================================
-  const makeMesh = (P, N, mode = gl.TRIANGLES) => {
-    const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
-    const nbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(N), gl.STATIC_DRAW);
-    return { vbo, nbo, count: P.length / 3, mode };
-  };
-  const createBuf = () => ({ P: [], N: [] });
-  const pushTri = (buf, a, b, c, na, nb, nc) => {
-    if (!na) {
-      const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2], vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];
-      let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
-      const l = Math.hypot(nx, ny, nz) || 1; na = nb = nc = [nx/l, ny/l, nz/l];
-    }
-    buf.P.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2]);
-    buf.N.push(na[0],na[1],na[2], nb[0],nb[1],nb[2], nc[0],nc[1],nc[2]);
-  };
-  const pushQuad = (buf, a, b, c, d, na, nb, nc, nd) => { pushTri(buf, a, b, c, na, nb, nc); pushTri(buf, a, c, d, na, nc, nd); };
-  const addBox = (buf, w, h, d, cx=0, cy=0, cz=0) => {
-    const x=w/2, y=h/2, z=d/2;
-    const F = [
-      [[cx-x,cy-y,cz+z],[cx+x,cy-y,cz+z],[cx+x,cy+y,cz+z],[cx-x,cy+y,cz+z],[0,0,1]],
-      [[cx+x,cy-y,cz-z],[cx-x,cy-y,cz-z],[cx-x,cy+y,cz-z],[cx+x,cy+y,cz-z],[0,0,-1]],
-      [[cx+x,cy-y,cz+z],[cx+x,cy-y,cz-z],[cx+x,cy+y,cz-z],[cx+x,cy+y,cz+z],[1,0,0]],
-      [[cx-x,cy-y,cz-z],[cx-x,cy-y,cz+z],[cx-x,cy+y,cz+z],[cx-x,cy+y,cz-z],[-1,0,0]],
-      [[cx-x,cy+y,cz+z],[cx+x,cy+y,cz+z],[cx+x,cy+y,cz-z],[cx-x,cy+y,cz-z],[0,1,0]],
-      [[cx-x,cy-y,cz-z],[cx+x,cy-y,cz-z],[cx+x,cy-y,cz+z],[cx-x,cy-y,cz+z],[0,-1,0]]
-    ];
-    for (const [a,b,c,e,n] of F) pushQuad(buf, a, b, c, e, n, n, n, n);
-  };
-  const addCyl = (buf, rB, rT, y0, y1, segs=18, cap=true, ox=0, oy=0, oz=0, axis='y') => {
-    const sl = (rT - rB) / (y1 - y0 || 1), inv = 1 / Math.hypot(1, sl);
-    const xf = (x, y, z) => axis === 'z' ? [ox+x, oy+z, oz+y] : (axis === 'x' ? [ox+y, oy+x, oz+z] : [ox+x, oy+y, oz+z]);
-    const nf = (x, y, z) => axis === 'z' ? [x, z, y] : (axis === 'x' ? [y, x, z] : [x, y, z]);
-    for (let i = 0; i < segs; i++) {
-      const a0 = i/segs*Math.PI*2, a1 = (i+1)/segs*Math.PI*2;
-      const c0=Math.cos(a0), s0=Math.sin(a0), c1=Math.cos(a1), s1=Math.sin(a1);
-      pushQuad(buf,
-        xf(rB*c0,y0,rB*s0), xf(rB*c1,y0,rB*s1), xf(rT*c1,y1,rT*s1), xf(rT*c0,y1,rT*s0),
-        nf(c0*inv,-sl*inv,s0*inv), nf(c1*inv,-sl*inv,s1*inv), nf(c1*inv,-sl*inv,s1*inv), nf(c0*inv,-sl*inv,s0*inv)
-      );
-      if (cap) {
-        if (rT > 0) pushTri(buf, xf(0,y1,0), xf(rT*c0,y1,rT*s0), xf(rT*c1,y1,rT*s1), nf(0,1,0), nf(0,1,0), nf(0,1,0));
-        if (rB > 0) pushTri(buf, xf(0,y0,0), xf(rB*c1,y0,rB*s1), xf(rB*c0,y0,rB*s0), nf(0,-1,0), nf(0,-1,0), nf(0,-1,0));
-      }
+  // Geometry builders
+  const makeMesh = (P,N,mode=gl.TRIANGLES) => { const vbo=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vbo); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(P),gl.STATIC_DRAW); const nbo=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,nbo); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(N),gl.STATIC_DRAW); return {vbo,nbo,count:P.length/3,mode}; };
+  const createBuf = () => ({P:[],N:[]});
+  const pushTri = (buf,a,b,c,na,nb,nc) => { if(!na){ const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2]; let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx; const l=Math.hypot(nx,ny,nz)||1; na=nb=nc=[nx/l,ny/l,nz/l]; } buf.P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]); buf.N.push(na[0],na[1],na[2],nb[0],nb[1],nb[2],nc[0],nc[1],nc[2]); };
+  const pushQuad = (buf,a,b,c,d,na,nb,nc,nd) => { pushTri(buf,a,b,c,na,nb,nc); pushTri(buf,a,c,d,na,nc,nd); };
+  const addBox = (buf,w,h,d,cx=0,cy=0,cz=0) => { const x=w/2,y=h/2,z=d/2; const F=[[[cx-x,cy-y,cz+z],[cx+x,cy-y,cz+z],[cx+x,cy+y,cz+z],[cx-x,cy+y,cz+z],[0,0,1]],[[cx+x,cy-y,cz-z],[cx-x,cy-y,cz-z],[cx-x,cy+y,cz-z],[cx+x,cy+y,cz-z],[0,0,-1]],[[cx+x,cy-y,cz+z],[cx+x,cy-y,cz-z],[cx+x,cy+y,cz-z],[cx+x,cy+y,cz+z],[1,0,0]],[[cx-x,cy-y,cz-z],[cx-x,cy-y,cz+z],[cx-x,cy+y,cz+z],[cx-x,cy+y,cz-z],[-1,0,0]],[[cx-x,cy+y,cz+z],[cx+x,cy+y,cz+z],[cx+x,cy+y,cz-z],[cx-x,cy+y,cz-z],[0,1,0]],[[cx-x,cy-y,cz-z],[cx+x,cy-y,cz-z],[cx+x,cy-y,cz+z],[cx-x,cy-y,cz+z],[0,-1,0]]]; for(const[a,b,c,e,n]of F)pushQuad(buf,a,b,c,e,n,n,n,n); };
+  const addCyl = (buf,rB,rT,y0,y1,segs=18,cap=true,ox=0,oy=0,oz=0,axis='y') => {
+    const sl=(rT-rB)/(y1-y0||1),inv=1/Math.hypot(1,sl);
+    const xf=(x,y,z)=>axis==='z'?[ox+x,oy+z,oz+y]:(axis==='x'?[ox+y,oy+x,oz+z]:[ox+x,oy+y,oz+z]);
+    const nf=(x,y,z)=>axis==='z'?[x,z,y]:(axis==='x'?[y,x,z]:[x,y,z]);
+    for(let i=0;i<segs;i++){
+      const a0=i/segs*Math.PI*2,a1=(i+1)/segs*Math.PI*2,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
+      pushQuad(buf,xf(rB*c0,y0,rB*s0),xf(rB*c1,y0,rB*s1),xf(rT*c1,y1,rT*s1),xf(rT*c0,y1,rT*s0),nf(c0*inv,-sl*inv,s0*inv),nf(c1*inv,-sl*inv,s1*inv),nf(c1*inv,-sl*inv,s1*inv),nf(c0*inv,-sl*inv,s0*inv));
+      if(cap){ if(rT>0)pushTri(buf,xf(0,y1,0),xf(rT*c0,y1,rT*s0),xf(rT*c1,y1,rT*s1),nf(0,1,0),nf(0,1,0),nf(0,1,0)); if(rB>0)pushTri(buf,xf(0,y0,0),xf(rB*c1,y0,rB*s1),xf(rB*c0,y0,rB*s0),nf(0,-1,0),nf(0,-1,0),nf(0,-1,0)); }
     }
   };
-  const addSphere = (buf, r, lat=5, lon=8, ox=0, oy=0, oz=0) => {
-    for (let i = 0; i < lat; i++) {
-      const p0=i/lat*Math.PI, p1=(i+1)/lat*Math.PI;
-      for (let j = 0; j < lon; j++) {
-        const t0=j/lon*Math.PI*2, t1=(j+1)/lon*Math.PI*2;
-        const pt = (p,t) => [Math.sin(p)*Math.cos(t), Math.cos(p), Math.sin(p)*Math.sin(t)];
-        const n0=pt(p0,t0), n1=pt(p0,t1), n2=pt(p1,t1), n3=pt(p1,t0);
-        const sc = n => [ox+n[0]*r, oy+n[1]*r, oz+n[2]*r];
-        pushQuad(buf, sc(n0), sc(n1), sc(n2), sc(n3), n0, n1, n2, n3);
-      }
+  const addSphere = (buf,r,lat=5,lon=8,ox=0,oy=0,oz=0) => { for(let i=0;i<lat;i++){ const p0=i/lat*Math.PI,p1=(i+1)/lat*Math.PI; for(let j=0;j<lon;j++){ const t0=j/lon*Math.PI*2,t1=(j+1)/lon*Math.PI*2,pt=(p,t)=>[Math.sin(p)*Math.cos(t),Math.cos(p),Math.sin(p)*Math.sin(t)],n0=pt(p0,t0),n1=pt(p0,t1),n2=pt(p1,t1),n3=pt(p1,t0),sc=n=>[ox+n[0]*r,oy+n[1]*r,oz+n[2]*r]; pushQuad(buf,sc(n0),sc(n1),sc(n2),sc(n3),n0,n1,n2,n3); } } };
+  const catmull = (ctrl,subs=6) => { const out=[]; for(let i=0;i<ctrl.length-1;i++){ const p0=ctrl[Math.max(0,i-1)],p1=ctrl[i],p2=ctrl[i+1],p3=ctrl[Math.min(ctrl.length-1,i+2)]; for(let s=0;s<subs;s++){ const t=s/subs,t2=t*t,t3=t2*t,cr=(a,b,c,d)=>0.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3); out.push([cr(p0[0],p1[0],p2[0],p3[0]),cr(p0[1],p1[1],p2[1],p3[1]),cr(p0[2],p1[2],p2[2],p3[2])]); } } out.push(ctrl[ctrl.length-1]); return out; };
+  const addTube = (buf,pts,r,segs=9) => { const F=[]; for(let i=0;i<pts.length;i++){ const p=pts[i],pv=pts[Math.max(0,i-1)],nx=pts[Math.min(pts.length-1,i+1)]; let tx=nx[0]-pv[0],ty=nx[1]-pv[1],tz=nx[2]-pv[2]; const tl=Math.hypot(tx,ty,tz)||1; tx/=tl;ty/=tl;tz/=tl; const ref=Math.abs(ty)<0.9?[0,1,0]:[1,0,0]; let ux=ty*ref[2]-tz*ref[1],uy=tz*ref[0]-tx*ref[2],uz=tx*ref[1]-ty*ref[0]; const ul=Math.hypot(ux,uy,uz)||1; ux/=ul;uy/=ul;uz/=ul; F.push({p,n:[ux,uy,uz],b:[ty*uz-tz*uy,tz*ux-tx*uz,tx*uy-ty*ux]}); } for(let i=0;i<F.length-1;i++){ const f0=F[i],f1=F[i+1]; for(let j=0;j<segs;j++){ const a0=j/segs*Math.PI*2,a1=(j+1)/segs*Math.PI*2,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1); const dir=(f,c,s)=>[f.n[0]*c+f.b[0]*s,f.n[1]*c+f.b[1]*s,f.n[2]*c+f.b[2]*s],vx=(f,n)=>[f.p[0]+n[0]*r,f.p[1]+n[1]*r,f.p[2]+n[2]*r],n0=dir(f0,c0,s0),n1=dir(f0,c1,s1),n2=dir(f1,c1,s1),n3=dir(f1,c0,s0); pushQuad(buf,vx(f0,n0),vx(f0,n1),vx(f1,n2),vx(f1,n3),n0,n1,n2,n3); } } };
+  const addCap = (buf,r,h,ox,oy,oz,tiltZ,segs=16) => { const prof=[[0,h],[r*0.24,h*0.92],[r*0.58,h*0.68],[r*0.88,h*0.32],[r,0],[r*0.96,-0.004],[r*0.22,-0.002]]; const cz=Math.cos(tiltZ),sz=Math.sin(tiltZ),xf=(x,y,z)=>[ox+x*cz-y*sz,oy+x*sz+y*cz,oz+z]; for(let i=0;i<segs;i++){ const a0=i/segs*Math.PI*2,a1=(i+1)/segs*Math.PI*2,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1); for(let j=0;j<prof.length-1;j++){ const [r0,y0]=prof[j],[r1,y1]=prof[j+1]; pushQuad(buf,xf(r0*c0,y0,r0*s0),xf(r0*c1,y0,r0*s1),xf(r1*c1,y1,r1*s1),xf(r1*c0,y1,r1*s0)); } } };
+  const buildCone = (buf,r,h,ox,oy,oz,dx,dy,dz) => {
+    const len=Math.hypot(dx,dy,dz)||1; dx/=len;dy/=len;dz/=len;
+    const ref=Math.abs(dy)<0.9?[0,1,0]:[1,0,0];
+    let ux=dy*ref[2]-dz*ref[1],uy=dz*ref[0]-dx*ref[2],uz=dx*ref[1]-dy*ref[0];
+    const ul=Math.hypot(ux,uy,uz)||1; ux/=ul;uy/=ul;uz/=ul;
+    const bx=dy*uz-dz*uy,by=dz*ux-dx*uz,bz=dx*uy-dy*ux;
+    const tip=[ox+dx*h,oy+dy*h,oz+dz*h];
+    for(let i=0;i<10;i++){
+      const a0=i/10*Math.PI*2,a1=(i+1)/10*Math.PI*2;
+      const p0=[ox+(ux*Math.cos(a0)+bx*Math.sin(a0))*r,oy+(uy*Math.cos(a0)+by*Math.sin(a0))*r,oz+(uz*Math.cos(a0)+bz*Math.sin(a0))*r];
+      const p1=[ox+(ux*Math.cos(a1)+bx*Math.sin(a1))*r,oy+(uy*Math.cos(a1)+by*Math.sin(a1))*r,oz+(uz*Math.cos(a1)+bz*Math.sin(a1))*r];
+      pushTri(buf,p0,p1,tip); pushTri(buf,[ox,oy,oz],p1,p0,[-dx,-dy,-dz],[-dx,-dy,-dz],[-dx,-dy,-dz]);
     }
   };
-  const catmull = (ctrl, subs=6) => {
-    const out = [];
-    for (let i = 0; i < ctrl.length-1; i++) {
-      const p0=ctrl[Math.max(0,i-1)], p1=ctrl[i], p2=ctrl[i+1], p3=ctrl[Math.min(ctrl.length-1,i+2)];
-      for (let s = 0; s < subs; s++) {
-        const t=s/subs, t2=t*t, t3=t2*t;
-        const cr = (a,b,c,d) => 0.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);
-        out.push([cr(p0[0],p1[0],p2[0],p3[0]), cr(p0[1],p1[1],p2[1],p3[1]), cr(p0[2],p1[2],p2[2],p3[2])]);
-      }
-    }
-    out.push(ctrl[ctrl.length-1]);
-    return out;
+  const buildWireGrid = () => { const P=[],N=[]; for(let k=-4;k<=4;k++){ const c=k*0.18; P.push(-0.72,0,c,0.72,0,c,c,0,-0.72,c,0,0.72); N.push(0,1,0,0,1,0,0,1,0,0,1,0); } return makeMesh(P,N,gl.LINES); };
+  const buildRulerLines = () => {
+    const P=[], N=[], rx=W/2+0.025, rz=D/2+0.01;
+    const pushLine=(a,b)=>{ P.push(a[0],a[1],a[2],b[0],b[1],b[2]); N.push(0,1,0,0,1,0); };
+    pushLine([rx,0,rz],[rx,H,rz]);
+    for(const yy of [0, CASE_TOP, FAE_LOW_Y, FAE_HIGH_Y, H]) pushLine([rx-0.014,yy,rz],[rx+0.018,yy,rz]);
+    return makeMesh(P,N,gl.LINES);
   };
-  const addTube = (buf, pts, r, segs=9) => {
-    const F = [];
-    for (let i = 0; i < pts.length; i++) {
-      const p=pts[i], pv=pts[Math.max(0,i-1)], nx=pts[Math.min(pts.length-1,i+1)];
-      let tx=nx[0]-pv[0], ty=nx[1]-pv[1], tz=nx[2]-pv[2];
-      const tl=Math.hypot(tx,ty,tz)||1; tx/=tl; ty/=tl; tz/=tl;
-      const ref=Math.abs(ty)<0.9?[0,1,0]:[1,0,0];
-      let ux=ty*ref[2]-tz*ref[1], uy=tz*ref[0]-tx*ref[2], uz=tx*ref[1]-ty*ref[0];
-      const ul=Math.hypot(ux,uy,uz)||1; ux/=ul; uy/=ul; uz/=ul;
-      F.push({p, n:[ux,uy,uz], b:[ty*uz-tz*uy, tz*ux-tx*uz, tx*uy-ty*ux]});
-    }
-    for (let i = 0; i < F.length-1; i++) {
-      const f0=F[i], f1=F[i+1];
-      for (let j = 0; j < segs; j++) {
-        const a0=j/segs*Math.PI*2, a1=(j+1)/segs*Math.PI*2;
-        const c0=Math.cos(a0), s0=Math.sin(a0), c1=Math.cos(a1), s1=Math.sin(a1);
-        const dir=(f,c,s)=>[f.n[0]*c+f.b[0]*s, f.n[1]*c+f.b[1]*s, f.n[2]*c+f.b[2]*s];
-        const vx=(f,n)=>[f.p[0]+n[0]*r, f.p[1]+n[1]*r, f.p[2]+n[2]*r];
-        const n0=dir(f0,c0,s0), n1=dir(f0,c1,s1), n2=dir(f1,c1,s1), n3=dir(f1,c0,s0);
-        pushQuad(buf, vx(f0,n0), vx(f0,n1), vx(f1,n2), vx(f1,n3), n0, n1, n2, n3);
-      }
-    }
-  };
-  const addCap = (buf, r, h, ox, oy, oz, tiltZ, segs=16) => {
-    const prof = [[0,h],[r*0.24,h*0.92],[r*0.58,h*0.68],[r*0.88,h*0.32],[r,0],[r*0.96,-0.004],[r*0.22,-0.002]];
-    const cz = Math.cos(tiltZ), sz = Math.sin(tiltZ);
-    const xf = (x, y, z) => [ox + x*cz - y*sz, oy + x*sz + y*cz, oz + z];
-    for (let i = 0; i < segs; i++) {
-      const a0=i/segs*Math.PI*2, a1=(i+1)/segs*Math.PI*2;
-      const c0=Math.cos(a0), s0=Math.sin(a0), c1=Math.cos(a1), s1=Math.sin(a1);
-      for (let j = 0; j < prof.length-1; j++) {
-        const [r0,y0]=prof[j], [r1,y1]=prof[j+1];
-        pushQuad(buf, xf(r0*c0,y0,r0*s0), xf(r0*c1,y0,r0*s1), xf(r1*c1,y1,r1*s1), xf(r1*c0,y1,r1*s0));
-      }
-    }
-  };
-  const buildCone = (buf, r, h, ox, oy, oz, dx, dy, dz) => {
-    const len = Math.hypot(dx, dy, dz) || 1; dx /= len; dy /= len; dz /= len;
-    const ref = Math.abs(dy) < 0.9 ? [0, 1, 0] : [1, 0, 0];
-    let ux = dy*ref[2] - dz*ref[1], uy = dz*ref[0] - dx*ref[2], uz = dx*ref[1] - dy*ref[0];
-    const ul = Math.hypot(ux, uy, uz) || 1; ux /= ul; uy /= ul; uz /= ul;
-    const bx = dy*uz - dz*uy, by = dz*ux - dx*uz, bz = dx*uy - dy*ux;
-    const tip = [ox + dx*h, oy + dy*h, oz + dz*h], segs = 12;
-    for (let i = 0; i < segs; i++) {
-      const a0 = i/segs*Math.PI*2, a1 = (i+1)/segs*Math.PI*2;
-      const p0 = [ox + (ux*Math.cos(a0)+bx*Math.sin(a0))*r, oy + (uy*Math.cos(a0)+by*Math.sin(a0))*r, oz + (uz*Math.cos(a0)+bz*Math.sin(a0))*r];
-      const p1 = [ox + (ux*Math.cos(a1)+bx*Math.sin(a1))*r, oy + (uy*Math.cos(a1)+by*Math.sin(a1))*r, oz + (uz*Math.cos(a1)+bz*Math.sin(a1))*r];
-      pushTri(buf, p0, p1, tip);
-      pushTri(buf, [ox, oy, oz], p1, p0, [-dx, -dy, -dz], [-dx, -dy, -dz], [-dx, -dy, -dz]);
-    }
-  };
-  const buildWireGrid = () => {
-    const P=[], N=[];
-    for (let k = -4; k <= 4; k++) { const c=k*0.18; P.push(-0.72,0,c,0.72,0,c,c,0,-0.72,c,0,0.72); N.push(0,1,0,0,1,0,0,1,0,0,1,0); }
-    return makeMesh(P, N, gl.LINES);
-  };
-  const singleBox = (w,h,d,cx=0,cy=0,cz=0) => { const b=createBuf(); addBox(b,w,h,d,cx,cy,cz); return makeMesh(b.P, b.N); };
-  const singleSphere = (r,lat=5,lon=7) => { const b=createBuf(); addSphere(b,r,lat,lon); return makeMesh(b.P, b.N); };
+  const singleBox=(w,h,d,cx=0,cy=0,cz=0)=>{const b=createBuf();addBox(b,w,h,d,cx,cy,cz);return makeMesh(b.P,b.N);};
+  const singleSphere=(r,lat=5,lon=7)=>{const b=createBuf();addSphere(b,r,lat,lon);return makeMesh(b.P,b.N);};
 
   // =========================================================
-  // BUILD BATCHED STATIC MESHES (~139 -> ~30 draw calls!)
+  // BUILD BATCHED STATIC MESHES
   // =========================================================
   const M = {};
   M.wireGrid = buildWireGrid();
+  M.rulerLines = buildRulerLines();
   M.cake = singleBox(W-0.028, CAKE_H, D-0.028, 0, CAKE_BASE + CAKE_H/2, 0);
   M.casing = singleBox(W-0.026, CASE_H, D-0.026, 0, CAKE_TOP + CASE_H/2, 0);
 
-  // Liner batch (base + back + left + right) + front (toggleable in cutaway)
   const bLiner = createBuf();
   addBox(bLiner, W-0.018, 0.005, D-0.018, 0, 0.006, 0);
   addBox(bLiner, W-0.018, LINER_H, 0.004, 0, LINER_H/2, -D/2+0.012);
@@ -648,14 +569,12 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   M.linerStatic = makeMesh(bLiner.P, bLiner.N);
   M.linerFront = singleBox(W-0.018, LINER_H, 0.004, 0, LINER_H/2, D/2-0.012);
 
-  // Transparent PP walls kept separate ONLY for depth sorting by camera distance
   M.tubBase = singleBox(W, T, D, 0, T/2, 0);
   M.tubBack = singleBox(W, H, T, 0, H/2, -D/2+T/2);
   M.tubFront = singleBox(W, H, T, 0, H/2, D/2-T/2);
   M.tubLeft = singleBox(T, H, D-2*T, -W/2+T/2, H/2, 0);
   M.tubRight = singleBox(T, H, D-2*T, W/2-T/2, H/2, 0);
 
-  // Rim batch (back + left + right) + front
   const bRim = createBuf();
   addBox(bRim, W+0.024, 0.014, 0.016, 0, H, -D/2-0.002);
   addBox(bRim, 0.016, 0.014, D+0.020, -W/2-0.002, H, 0);
@@ -663,7 +582,6 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   M.tubRimStatic = makeMesh(bRim.P, bRim.N);
   M.tubRimF = singleBox(W+0.024, 0.014, 0.016, 0, H, D/2+0.002);
 
-  // Lid + latches batch + LED bar
   M.lidPlate = singleBox(W+0.026, 0.014, D+0.026, 0, H+0.012, 0);
   const bLatch = createBuf();
   addBox(bLatch, 0.016, 0.044, 0.092, -W/2-0.016, H+0.002, 0);
@@ -672,13 +590,10 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   M.ledBar = singleBox(0.320, 0.012, 0.024, 0, H+0.026, 0);
   M.ledGlow = singleBox(0.300, 0.004, 0.016, 0, H+0.018, 0);
 
-  // Thermo-hygrometer
   M.hygroBody = singleBox(0.022, 0.046, 0.046, W/2-0.022, 0.210, -D/2+0.055);
   M.hygroScr = singleBox(0.005, 0.028, 0.032, W/2-0.033, 0.213, -D/2+0.055);
 
-  // 6 FAE holes Ø 4,5 cm batched (static back+sides, and front toggleable in cutaway)
-  const bFaeDiscS = createBuf(), bFaeHoleS = createBuf();
-  const bFaeDiscF = createBuf(), bFaeHoleF = createBuf();
+  const bFaeDiscS=createBuf(), bFaeHoleS=createBuf(), bFaeDiscF=createBuf(), bFaeHoleF=createBuf();
   for (const fx of [-0.145, 0.145]) {
     addCyl(bFaeDiscS, FAE_DISC_R, FAE_DISC_R, -0.004, 0.004, 20, true, fx, FAE_LOW_Y, -D/2-0.001, 'z');
     addCyl(bFaeHoleS, FAE_HOLE_R, FAE_HOLE_R, -0.005, 0.005, 18, true, fx, FAE_LOW_Y, -D/2-0.001, 'z');
@@ -694,7 +609,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   M.faeDiscFront = makeMesh(bFaeDiscF.P, bFaeDiscF.N);
   M.faeHoleFront = makeMesh(bFaeHoleF.P, bFaeHoleF.N);
 
-  // Merge ALL 18 Cubensis mushrooms into 5 static draw calls (down from 84!)
+  // Merged 18 Cubensis mushrooms (5 batched static meshes)
   let s = 42;
   const rnd = () => (s = (s * 16807) % 2147483647, (s - 1) / 2147483646);
   const mushData = [
@@ -707,38 +622,54 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     [-0.16, 0.09, 0.108, 0.030, 0.03], [-0.13, 0.11, 0.064, 0.018, -0.02],
     [0.01, -0.09, 0.130, 0.036, 0.01], [0.03, -0.06, 0.088, 0.025, -0.03], [-0.01, 0.09, 0.096, 0.027, 0.02],
   ];
-  const bStipes = createBuf(), bRings = createBuf(), bGills = createBuf(), bCaps = createBuf(), bCapTops = createBuf();
+  const bStipes=createBuf(), bRings=createBuf(), bGills=createBuf(), bCaps=createBuf(), bCapTops=createBuf();
   for (const [mx, mz, mh, mr, lean] of mushData) {
-    const topX = mx + lean, topZ = mz + (rnd() - 0.5) * 0.022, topY = CASE_TOP + mh;
-    const pts = catmull([[mx, CASE_TOP - 0.004, mz], [mx + lean * 0.3, CASE_TOP + mh * 0.36, mz + 0.006], [mx + lean * 0.75, CASE_TOP + mh * 0.72, topZ - 0.004], [topX, topY - 0.004, topZ]], 6);
-    addTube(bStipes, pts, mr * 0.24, 9);
-    if (mh > 0.085) addCyl(bRings, mr * 0.34, mr * 0.24, 0, 0.009, 12, true, mx + lean * 0.72, CASE_TOP + mh * 0.70, topZ - 0.002);
+    const topX = mx + lean, topZ = mz + (rnd()-0.5)*0.022, topY = CASE_TOP + mh;
+    const pts = catmull([[mx,CASE_TOP-0.004,mz],[mx+lean*0.3,CASE_TOP+mh*0.36,mz+0.006],[mx+lean*0.75,CASE_TOP+mh*0.72,topZ-0.004],[topX,topY-0.004,topZ]], 6);
+    addTube(bStipes, pts, mr*0.24, 9);
+    if (mh > 0.085) addCyl(bRings, mr*0.34, mr*0.24, 0, 0.009, 12, true, mx+lean*0.72, CASE_TOP+mh*0.70, topZ-0.002);
     const capH = mr * 0.62;
-    addCap(bCaps, mr, capH, topX, topY - capH * 0.28, topZ, lean * 2.6, 16);
-    addSphere(bCapTops, mr * 0.28, 5, 8, topX, topY + capH * 0.60, topZ);
-    addCyl(bGills, mr * 0.92, mr * 0.22, -0.002, 0.004, 14, true, topX, topY - capH * 0.29, topZ);
+    addCap(bCaps, mr, capH, topX, topY-capH*0.28, topZ, lean*2.6, 16);
+    addSphere(bCapTops, mr*0.28, 5, 8, topX, topY+capH*0.60, topZ);
+    addCyl(bGills, mr*0.92, mr*0.22, -0.002, 0.004, 14, true, topX, topY-capH*0.29, topZ);
   }
   M.mushStipes = makeMesh(bStipes.P, bStipes.N);
   M.mushRings = makeMesh(bRings.P, bRings.N);
   M.mushGills = makeMesh(bGills.P, bGills.N);
   M.mushCaps = makeMesh(bCaps.P, bCaps.N);
   M.mushCapTops = makeMesh(bCapTops.P, bCapTops.N);
-  M.part = singleSphere(0.0072, 4, 6);
+  M.part = singleSphere(0.0065, 4, 6);
 
-  // 3D Airflow arrows (batched: O2 entering high = cyan IN, CO2 exiting low = amber OUT)
-  const bArrO2 = createBuf(), bArrCO2 = createBuf();
-  buildCone(bArrO2, 0.022, 0.055, -W/2 - 0.085, FAE_HIGH_Y, 0, 1, 0, 0);
-  buildCone(bArrO2, 0.022, 0.055,  W/2 + 0.085, FAE_HIGH_Y, 0, -1, 0, 0);
-  addCyl(bArrO2, 0.007, 0.007, -0.045, 0.0, 10, true, -W/2 - 0.085, FAE_HIGH_Y, 0, 'x');
-  addCyl(bArrO2, 0.007, 0.007,  0.0, 0.045, 10, true,  W/2 + 0.085, FAE_HIGH_Y, 0, 'x');
+  // Bidirectional Gas Exchange Arrows (SCIENTIFICALLY ACCURATE: paired O2 IN + CO2 OUT at ALL 6 holes!)
+  const bInS=createBuf(), bOutS=createBuf(), bInF=createBuf(), bOutF=createBuf();
+  // Short-wall high holes (left & right)
+  buildCone(bInS,  0.015, 0.038, -W/2-0.056, FAE_HIGH_Y+0.013, 0,  1, 0, 0);
+  addCyl(bInS,     0.0045, 0.0045, -0.038, 0, 8, true, -W/2-0.056, FAE_HIGH_Y+0.013, 0, 'x');
+  buildCone(bOutS, 0.015, 0.038, -W/2-0.062, FAE_HIGH_Y-0.013, 0, -1, 0, 0);
+  addCyl(bOutS,    0.0045, 0.0045, 0, 0.038, 8, true, -W/2-0.062, FAE_HIGH_Y-0.013, 0, 'x');
+
+  buildCone(bInS,  0.015, 0.038,  W/2+0.056, FAE_HIGH_Y+0.013, 0, -1, 0, 0);
+  addCyl(bInS,     0.0045, 0.0045, 0, 0.038, 8, true,  W/2+0.056, FAE_HIGH_Y+0.013, 0, 'x');
+  buildCone(bOutS, 0.015, 0.038,  W/2+0.062, FAE_HIGH_Y-0.013, 0,  1, 0, 0);
+  addCyl(bOutS,    0.0045, 0.0045, -0.038, 0, 8, true,  W/2+0.062, FAE_HIGH_Y-0.013, 0, 'x');
+
+  // Long-wall low holes (back & front)
   for (const fx of [-0.145, 0.145]) {
-    buildCone(bArrCO2, 0.020, 0.050, fx, FAE_LOW_Y, -D/2 - 0.055, 0, 0, -1);
-    addCyl(bArrCO2, 0.006, 0.006, -0.055, -0.015, 10, true, fx, FAE_LOW_Y, -D/2, 'z');
-  }
-  M.arrO2 = makeMesh(bArrO2.P, bArrO2.N);
-  M.arrCO2 = makeMesh(bArrCO2.P, bArrCO2.N);
+    buildCone(bInS,  0.014, 0.034, fx+0.012, FAE_LOW_Y, -D/2-0.048, 0, 0,  1);
+    addCyl(bInS,     0.004, 0.004, -0.034, 0, 8, true, fx+0.012, FAE_LOW_Y, -D/2-0.048, 'z');
+    buildCone(bOutS, 0.014, 0.034, fx-0.012, FAE_LOW_Y, -D/2-0.052, 0, 0, -1);
+    addCyl(bOutS,    0.004, 0.004, 0, 0.034, 8, true, fx-0.012, FAE_LOW_Y, -D/2-0.052, 'z');
 
-  // Depth-sortable transparent walls descriptor (reused, zero alloc)
+    buildCone(bInF,  0.014, 0.034, fx+0.012, FAE_LOW_Y,  D/2+0.048, 0, 0, -1);
+    addCyl(bInF,     0.004, 0.004, 0, 0.034, 8, true, fx+0.012, FAE_LOW_Y,  D/2+0.048, 'z');
+    buildCone(bOutF, 0.014, 0.034, fx-0.012, FAE_LOW_Y,  D/2+0.052, 0, 0,  1);
+    addCyl(bOutF,    0.004, 0.004, -0.034, 0, 8, true, fx-0.012, FAE_LOW_Y,  D/2+0.052, 'z');
+  }
+  M.arrInStatic = makeMesh(bInS.P, bInS.N);
+  M.arrOutStatic = makeMesh(bOutS.P, bOutS.N);
+  M.arrInFront = makeMesh(bInF.P, bInF.N);
+  M.arrOutFront = makeMesh(bOutF.P, bOutF.N);
+
   const sortedWalls = [
     { mesh: M.tubBack,  cx: 0,    cz: -D/2, d: 0 },
     { mesh: M.tubLeft,  cx: -W/2, cz: 0,    d: 0 },
@@ -747,315 +678,288 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   ];
 
   // =========================================================
-  // UI, CAMERA & INPUT
+  // UI, PHASE TOGGLE, LABELS & CAMERA
   // =========================================================
   const BGS = [
-    { name: 'Escuro', clear: [0.07, 0.09, 0.12], grid: new Float32Array([0.28, 0.36, 0.46]) },
-    { name: 'Claro',  clear: [0.89, 0.91, 0.94], grid: new Float32Array([0.58, 0.64, 0.72]) }
+    { name: 'Escuro', clear: [0.07,0.09,0.12], grid: new Float32Array([0.28,0.36,0.46]) },
+    { name: 'Claro',  clear: [0.89,0.91,0.94], grid: new Float32Array([0.58,0.64,0.72]) }
   ];
   let bgIdx = 0;
   const btnBg = document.getElementById('btn-bg');
-  btnBg.addEventListener('click', () => { bgIdx = (bgIdx + 1) % BGS.length; btnBg.textContent = `Fundo: ${BGS[bgIdx].name}`; });
+  btnBg.addEventListener('click', () => { bgIdx = (bgIdx+1)%BGS.length; btnBg.textContent = `Fundo: ${BGS[bgIdx].name}`; });
 
-  const state = { cut: true, lid: true, fae: true, labels: !IS_PREVIEW, pins: !IS_PREVIEW, grid: !IS_PREVIEW, spin: IS_PREVIEW, explode: 0, xray: 0.22, activeId: null };
+  const state = {
+    phase: 'fruiting',
+    cut: true, lid: true, fae: true,
+    labels: !IS_PREVIEW, dims: !IS_PREVIEW, pins: !IS_PREVIEW,
+    grid: !IS_PREVIEW, spin: IS_PREVIEW,
+    explode: 0, xray: 0.22, activeId: null
+  };
+
+  const applyPhase = (phase) => {
+    state.phase = phase;
+    document.querySelectorAll('.phase-btn').forEach(b => b.classList.toggle('active', b.dataset.phase === phase));
+    const info = PHASE_INFO[phase];
+    phaseBadge.className = `phase-badge ${phase}`;
+    phaseBadge.innerHTML = `<strong>${info.title}</strong>${info.body}`;
+    hud.textContent = info.hud;
+  };
+  document.querySelectorAll('.phase-btn').forEach(b => b.addEventListener('click', () => applyPhase(b.dataset.phase)));
+  applyPhase('fruiting');
+
   const pinEls = PARTS.map(p => {
     const el = document.createElement('button');
-    el.className = 'pin-badge';
-    el.textContent = p.id;
-    el.title = p.title;
+    el.className = 'pin-badge'; el.textContent = p.id; el.title = p.title;
     el.addEventListener('click', e => { e.stopPropagation(); selectPart(p.id, true); });
-    pinsLayer.appendChild(el);
-    return { p, el };
+    pinsLayer.appendChild(el); return { p, el };
   });
   const labelEls = LABELS.map(l => {
     const el = document.createElement('div');
-    el.className = `lbl-chip ${l.cls}`;
-    el.textContent = l.text;
-    labelsLayer.appendChild(el);
-    return { l, el };
+    el.className = `lbl-chip ${l.cls}`; el.textContent = l.text;
+    labelsLayer.appendChild(el); return { l, el };
+  });
+  const dimEls = DIM_LABELS.map(d => {
+    const el = document.createElement('div');
+    el.className = 'lbl-chip dim'; el.textContent = d.text;
+    labelsLayer.appendChild(el); return { d, el };
   });
 
-  function selectPart(id, move, fromParent = false) {
-    state.activeId = (state.activeId === id && !move && !fromParent) ? null : id;
-    rowEls.forEach((b, k) => b.classList.toggle('active', k === state.activeId));
-    pinEls.forEach(({ p, el }) => el.classList.toggle('active', p.id === state.activeId));
-    const f = PARTS.find(x => x.id === state.activeId);
+  function selectPart(id, move, fromParent=false) {
+    state.activeId = (state.activeId===id && !move && !fromParent) ? null : id;
+    rowEls.forEach((b,k) => b.classList.toggle('active', k===state.activeId));
+    pinEls.forEach(({p,el}) => el.classList.toggle('active', p.id===state.activeId));
+    const f = PARTS.find(x => x.id===state.activeId);
     if (f) {
       if (!IS_PREVIEW) { tip.classList.add('show'); tipTitle.textContent = `${f.id}. ${f.title} — ${f.price}`; tipDesc.textContent = f.desc; }
-      else tip.classList.remove('show');
       if (move && f.cam) applyPreset(f.cam, false);
     } else tip.classList.remove('show');
-    if (!fromParent && window.parent && window.parent !== window) {
+    if (!fromParent && window.parent && window.parent!==window) {
       window.parent.postMessage({ type: 'MCP3D_SELECT', project: 'cubensis-box', id: state.activeId }, '*');
     }
   }
   window.addEventListener('message', (e) => {
     const d = e.data;
-    if (!d || d.project !== 'cubensis-box') return;
-    if (d.type === 'MCP3D_FOCUS') selectPart(d.id, true, true);
-    if (d.type === 'MCP3D_PRESET') applyPreset(d.preset, true);
+    if (!d || d.project!=='cubensis-box') return;
+    if (d.type==='MCP3D_FOCUS') selectPart(d.id, true, true);
+    if (d.type==='MCP3D_PRESET') applyPreset(d.preset, true);
+    if (d.type==='MCP3D_PHASE' && PHASE_INFO[d.phase]) applyPhase(d.phase);
   });
 
-  let yaw = 0.52, pitch = 0.34, dist = 1.08, target = [0, 0.17, 0];
-  let tYaw = yaw, tPitch = pitch, tDist = dist, tTarget = [0, 0.17, 0];
+  let yaw=0.48, pitch=0.32, dist=1.18, target=[0.02, 0.17, 0];
+  let tYaw=yaw, tPitch=pitch, tDist=dist, tTarget=[0.02, 0.17, 0];
   const PRESETS = {
-    iso34:  { yaw: 0.52, pitch: 0.34, dist: 1.08, target: [0, 0.17, 0], cut: true, lid: true },
-    closed: { yaw: 0.56, pitch: 0.32, dist: 1.12, target: [0, 0.17, 0], cut: false, lid: true },
-    side:   { yaw: 0.0,  pitch: 0.08, dist: 0.98, target: [0, 0.17, 0], cut: true, lid: true },
-    top:    { yaw: 0.0,  pitch: 1.48, dist: 0.92, target: [0, 0.17, 0], cut: false, lid: false },
-    fae:    { yaw: 1.22, pitch: 0.20, dist: 0.86, target: [0.22, 0.20, 0], cut: false, lid: true },
-    cake:   { yaw: 0.38, pitch: 0.20, dist: 0.68, target: [-0.08, 0.11, 0.06], cut: true, lid: true },
+    iso34:  { yaw: 0.48, pitch: 0.32, dist: 1.18, target: [0.02, 0.17, 0], cut: true, lid: true },
+    closed: { yaw: 0.56, pitch: 0.30, dist: 1.24, target: [0.02, 0.17, 0], cut: false, lid: true },
+    side:   { yaw: 0.0,  pitch: 0.06, dist: 1.05, target: [0.02, 0.17, 0], cut: true, lid: true },
+    top:    { yaw: 0.0,  pitch: 1.48, dist: 0.96, target: [0.0,  0.17, 0], cut: false, lid: false },
+    fae:    { yaw: 1.24, pitch: 0.18, dist: 0.92, target: [0.22, 0.21, 0], cut: false, lid: true },
+    cake:   { yaw: 0.38, pitch: 0.20, dist: 0.72, target: [-0.08, 0.11, 0.06], cut: true, lid: true },
   };
+  const chkCut=document.getElementById('chk-cut'), chkLid=document.getElementById('chk-lid'),
+        chkFae=document.getElementById('chk-fae'), chkLabels=document.getElementById('chk-labels'),
+        chkDims=document.getElementById('chk-dims'), chkPins=document.getElementById('chk-pins'),
+        chkGrid=document.getElementById('chk-grid'), chkSpin=document.getElementById('chk-spin');
+  const rngEx=document.getElementById('rng-explode'), exV=document.getElementById('explode-val'),
+        rngXr=document.getElementById('rng-xray'), xrV=document.getElementById('xray-val');
 
-  const chkCut = document.getElementById('chk-cut'), chkLid = document.getElementById('chk-lid'),
-        chkFae = document.getElementById('chk-fae'), chkLabels = document.getElementById('chk-labels'),
-        chkPins = document.getElementById('chk-pins'), chkGrid = document.getElementById('chk-grid'),
-        chkSpin = document.getElementById('chk-spin');
-  const rngEx = document.getElementById('rng-explode'), exV = document.getElementById('explode-val'),
-        rngXr = document.getElementById('rng-xray'), xrV = document.getElementById('xray-val');
-
-  const applyPreset = (name, hl = true) => {
-    const p = PRESETS[name]; if (!p) return;
-    tYaw = p.yaw; tPitch = p.pitch; tDist = p.dist; tTarget[0] = p.target[0]; tTarget[1] = p.target[1]; tTarget[2] = p.target[2];
-    if (p.cut !== undefined) { state.cut = p.cut; chkCut.checked = p.cut; }
-    if (p.lid !== undefined) { state.lid = p.lid; chkLid.checked = p.lid; }
-    if (hl) document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b.dataset.cam === name));
+  const applyPreset = (name, hl=true) => {
+    const p=PRESETS[name]; if(!p)return;
+    tYaw=p.yaw; tPitch=p.pitch; tDist=p.dist; tTarget[0]=p.target[0]; tTarget[1]=p.target[1]; tTarget[2]=p.target[2];
+    if(p.cut!==undefined){state.cut=p.cut;chkCut.checked=p.cut;}
+    if(p.lid!==undefined){state.lid=p.lid;chkLid.checked=p.lid;}
+    if(hl)document.querySelectorAll('.cam-btn').forEach(b=>b.classList.toggle('active',b.dataset.cam===name));
   };
-  document.querySelectorAll('.cam-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.cam)));
-  document.getElementById('btn-reset').onclick = () => {
-    state.explode = 0; rngEx.value = 0; exV.textContent = '0%';
-    state.xray = 0.22; rngXr.value = 22; xrV.textContent = '22%';
-    selectPart(null, false); applyPreset('iso34');
-  };
-  chkCut.onchange = () => state.cut = chkCut.checked;
-  chkLid.onchange = () => state.lid = chkLid.checked;
-  chkFae.onchange = () => state.fae = chkFae.checked;
-  chkLabels.onchange = () => { state.labels = chkLabels.checked; flowLegend.style.display = state.labels ? 'flex' : 'none'; };
-  chkPins.onchange = () => state.pins = chkPins.checked;
-  chkGrid.onchange = () => state.grid = chkGrid.checked;
-  chkSpin.onchange = () => state.spin = chkSpin.checked;
-  rngEx.oninput = () => { state.explode = rngEx.value / 100; exV.textContent = `${rngEx.value}%`; };
-  rngXr.oninput = () => { state.xray = rngXr.value / 100; xrV.textContent = `${rngXr.value}%`; };
-  document.getElementById('btn-zoom-in').onclick = () => tDist = Math.max(0.42, tDist * 0.84);
-  document.getElementById('btn-zoom-out').onclick = () => tDist = Math.min(2.8, tDist * 1.18);
+  document.querySelectorAll('.cam-btn').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.cam)));
+  document.getElementById('btn-reset').onclick=()=>{state.explode=0;rngEx.value=0;exV.textContent='0%';state.xray=0.22;rngXr.value=22;xrV.textContent='22%';selectPart(null,false);applyPhase('fruiting');applyPreset('iso34');};
+  chkCut.onchange=()=>state.cut=chkCut.checked; chkLid.onchange=()=>state.lid=chkLid.checked; chkFae.onchange=()=>state.fae=chkFae.checked;
+  chkLabels.onchange=()=>{state.labels=chkLabels.checked;flowLegend.style.display=state.labels?'flex':'none';};
+  chkDims.onchange=()=>state.dims=chkDims.checked; chkPins.onchange=()=>state.pins=chkPins.checked;
+  chkGrid.onchange=()=>state.grid=chkGrid.checked; chkSpin.onchange=()=>state.spin=chkSpin.checked;
+  rngEx.oninput=()=>{state.explode=rngEx.value/100;exV.textContent=`${rngEx.value}%`;}; rngXr.oninput=()=>{state.xray=rngXr.value/100;xrV.textContent=`${rngXr.value}%`;};
+  document.getElementById('btn-zoom-in').onclick=()=>tDist=Math.max(0.42,tDist*0.84);
+  document.getElementById('btn-zoom-out').onclick=()=>tDist=Math.min(2.8,tDist*1.18);
 
-  let drag = false, lx = 0, ly = 0, ps = 0;
-  canvas.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', e => { if (!drag) return; tYaw -= (e.clientX - lx) * 0.0085; tPitch = Math.max(-1.4, Math.min(1.52, tPitch + (e.clientY - ly) * 0.0085)); lx = e.clientX; ly = e.clientY; });
-  canvas.addEventListener('pointerup', () => drag = false);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); tDist = Math.max(0.42, Math.min(2.8, tDist * (e.deltaY > 0 ? 1.08 : 0.92))); }, { passive: false });
-  canvas.addEventListener('touchstart', e => { if (e.touches.length === 2) ps = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, { passive: true });
-  canvas.addEventListener('touchmove', e => { if (e.touches.length === 2 && ps > 0) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); tDist = Math.max(0.42, Math.min(2.8, tDist * (ps / d))); ps = d; } }, { passive: true });
+  let drag=false,lx=0,ly=0,ps=0;
+  canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;tYaw-=(e.clientX-lx)*0.0085;tPitch=Math.max(-1.4,Math.min(1.52,tPitch+(e.clientY-ly)*0.0085));lx=e.clientX;ly=e.clientY;});
+  canvas.addEventListener('pointerup',()=>drag=false);
+  canvas.addEventListener('wheel',e=>{e.preventDefault();tDist=Math.max(0.42,Math.min(2.8,tDist*(e.deltaY>0?1.08:0.92)));},{passive:false});
+  canvas.addEventListener('touchstart',e=>{if(e.touches.length===2)ps=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
+  canvas.addEventListener('touchmove',e=>{if(e.touches.length===2&&ps>0){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);tDist=Math.max(0.42,Math.min(2.8,tDist*(ps/d)));ps=d;}},{passive:true});
 
-  // =========================================================
-  // RENDER HELPERS + RESIZE OBSERVER + VISIBILITY PAUSE
-  // =========================================================
-  function draw(mesh, model, col, shine = 32, spec = 0.22, emit = 0, alpha = 1, led = 0, myc = 0, cas = 0) {
-    mat4MulInto(mMVP, vp, model);
-    gl.uniformMatrix4fv(uModel, false, model);
-    gl.uniformMatrix4fv(uMVP, false, mMVP);
-    gl.uniform3fv(uColor, col);
-    gl.uniform1f(uShininess, shine);
-    gl.uniform1f(uSpec, spec);
-    gl.uniform1f(uEmit, emit);
-    gl.uniform1f(uAlpha, alpha);
-    gl.uniform1f(uLedOn, led);
-    gl.uniform1f(uMycelium, myc);
-    gl.uniform1f(uCasing, cas);
-    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
-    gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
-    gl.enableVertexAttribArray(aPos);
-    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.nbo);
-    gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 0, 0);
-    gl.enableVertexAttribArray(aNorm);
-    gl.drawArrays(mesh.mode, 0, mesh.count);
+  function draw(mesh,model,col,shine=32,spec=0.22,emit=0,alpha=1,led=0,myc=0,cas=0){
+    mat4MulInto(mMVP,vp,model);
+    gl.uniformMatrix4fv(uModel,false,model); gl.uniformMatrix4fv(uMVP,false,mMVP);
+    gl.uniform3fv(uColor,col); gl.uniform1f(uShininess,shine); gl.uniform1f(uSpec,spec);
+    gl.uniform1f(uEmit,emit); gl.uniform1f(uAlpha,alpha); gl.uniform1f(uLedOn,led);
+    gl.uniform1f(uMycelium,myc); gl.uniform1f(uCasing,cas);
+    gl.bindBuffer(gl.ARRAY_BUFFER,mesh.vbo); gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,0,0); gl.enableVertexAttribArray(aPos);
+    gl.bindBuffer(gl.ARRAY_BUFFER,mesh.nbo); gl.vertexAttribPointer(aNorm,3,gl.FLOAT,false,0,0); gl.enableVertexAttribArray(aNorm);
+    gl.drawArrays(mesh.mode,0,mesh.count);
   }
 
-  let viewW = 1, viewH = 1;
-  const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-    viewW = Math.max(1, stage.clientWidth);
-    viewH = Math.max(1, stage.clientHeight);
-    const cw = Math.round(viewW * dpr), ch = Math.round(viewH * dpr);
-    if (canvas.width !== cw || canvas.height !== ch) {
-      canvas.width = cw;
-      canvas.height = ch;
-    }
-    gl.viewport(0, 0, canvas.width, canvas.height);
-  };
+  let viewW=1,viewH=1;
+  const resize=()=>{const dpr=Math.min(window.devicePixelRatio||1,MAX_DPR);viewW=Math.max(1,stage.clientWidth);viewH=Math.max(1,stage.clientHeight);const cw=Math.round(viewW*dpr),ch=Math.round(viewH*dpr);if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}gl.viewport(0,0,canvas.width,canvas.height);};
   resize();
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(stage);
-  else window.addEventListener('resize', resize);
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(stage); else window.addEventListener('resize',resize);
 
-  const t0 = performance.now();
-  function frame(now) {
-    if (contextLost || !isTabVisible) return;
-    rafId = requestAnimationFrame(frame);
+  const t0=performance.now();
+  function frame(now){
+    if(contextLost||!isTabVisible)return;
+    rafId=requestAnimationFrame(frame);
+    if(now-lastRenderMs<TARGET_INTERVAL)return;
+    lastRenderMs=now;
 
-    if (now - lastRenderMs < TARGET_INTERVAL) return;
-    lastRenderMs = now;
+    const t=(now-t0)*0.001;
+    if(state.spin&&!drag)tYaw+=0.0045;
+    yaw+=(tYaw-yaw)*0.14; pitch+=(tPitch-pitch)*0.14; dist+=(tDist-dist)*0.14;
+    target[0]+=(tTarget[0]-target[0])*0.14; target[1]+=(tTarget[1]-target[1])*0.14; target[2]+=(tTarget[2]-target[2])*0.14;
+    eye[0]=target[0]+dist*Math.cos(pitch)*Math.sin(yaw); eye[1]=target[1]+dist*Math.sin(pitch); eye[2]=target[2]+dist*Math.cos(pitch)*Math.cos(yaw);
 
-    const t = (now - t0) * 0.001;
-    if (state.spin && !drag) tYaw += 0.0045;
-    yaw += (tYaw - yaw) * 0.14;
-    pitch += (tPitch - pitch) * 0.14;
-    dist += (tDist - dist) * 0.14;
-    target[0] += (tTarget[0] - target[0]) * 0.14;
-    target[1] += (tTarget[1] - target[1]) * 0.14;
-    target[2] += (tTarget[2] - target[2]) * 0.14;
+    mat4PerspInto(mProj,Math.PI/4.2,canvas.width/Math.max(1,canvas.height),0.02,20);
+    mat4LookAtInto(mView,eye,target);
+    mat4MulInto(vp,mProj,mView);
 
-    eye[0] = target[0] + dist * Math.cos(pitch) * Math.sin(yaw);
-    eye[1] = target[1] + dist * Math.sin(pitch);
-    eye[2] = target[2] + dist * Math.cos(pitch) * Math.cos(yaw);
+    const bg=BGS[bgIdx];
+    if(USE_ALPHA)gl.clearColor(0,0,0,0); else gl.clearColor(bg.clear[0],bg.clear[1],bg.clear[2],1);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.enable(gl.BLEND);
+    if(USE_ALPHA)gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    else gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform3fv(uEye,eye);
 
-    mat4PerspInto(mProj, Math.PI / 4.2, canvas.width / Math.max(1, canvas.height), 0.02, 20);
-    mat4LookAtInto(mView, eye, target);
-    mat4MulInto(vp, mProj, mView);
+    const ex=state.explode;
+    const isColonizing = state.phase === 'colonization';
+    const ledOn = (!isColonizing && (state.lid || ex > 0.1)) ? 1 : 0;
+    mat4SetT(mLid, 0, ex*0.24, 0);
+    mat4SetT(mCake, 0, ex*0.04, 0);
+    mat4SetT(mMush, 0, ex*0.11, 0);
 
-    const bg = BGS[bgIdx];
-    if (USE_ALPHA) gl.clearColor(0, 0, 0, 0);
-    else gl.clearColor(bg.clear[0], bg.clear[1], bg.clear[2], 1);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if(state.grid) draw(M.wireGrid, I, bg.grid, 32, 0.22, 0.9);
+    if(state.dims) draw(M.rulerLines, I, C_DIM, 16, 0.1, 0.92);
 
-    gl.disable(gl.CULL_FACE);
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthMask(true);
-    gl.enable(gl.BLEND);
-    if (USE_ALPHA) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.uniform3fv(uEye, eye);
-
-    const ex = state.explode;
-    const ledOn = (state.lid || ex > 0.1) ? 1 : 0;
-    mat4SetT(mLid, 0, ex * 0.24, 0);
-    mat4SetT(mCake, 0, ex * 0.04, 0);
-    mat4SetT(mMush, 0, ex * 0.11, 0);
-
-    if (state.grid) draw(M.wireGrid, I, bg.grid, 32, 0.22, 0.9);
-
-    // 1. Opaque interior (colonized bulk 10,2 cm + thin casing 0,8 cm + liner 11,8 cm)
+    // Interior: bulk 10,2 cm + casing 0,8 cm + liner 11,8 cm
     draw(M.cake, mCake, C_CAKE, 8, 0.04, 0, 1, ledOn, 1, 0);
     draw(M.casing, mCake, C_CASE, 6, 0.03, 0, 1, ledOn, 0, 1);
     draw(M.linerStatic, I, C_LINER, 22, 0.15);
-    if (!state.cut) draw(M.linerFront, I, C_LINER, 22, 0.15);
+    if(!state.cut) draw(M.linerFront, I, C_LINER, 22, 0.15);
 
-    // 2. Merged flush of 18 Cubensis mushrooms (ONLY 5 draw calls!)
-    draw(M.mushStipes, mMush, C_STIPE, 14, 0.06, 0, 1, ledOn);
-    draw(M.mushRings, mMush, C_RING, 10, 0.04, 0, 1, ledOn);
-    draw(M.mushGills, mMush, C_GILL, 8, 0.02);
-    draw(M.mushCaps, mMush, C_CAP, 38, 0.28, 0, 1, ledOn);
-    draw(M.mushCapTops, mMush, C_CAP_TOP, 42, 0.32, 0, 1, ledOn);
+    // Mushrooms (hidden during vegetative colonization phase!)
+    if (!isColonizing) {
+      draw(M.mushStipes, mMush, C_STIPE, 14, 0.06, 0, 1, ledOn);
+      draw(M.mushRings, mMush, C_RING, 10, 0.04, 0, 1, ledOn);
+      draw(M.mushGills, mMush, C_GILL, 8, 0.02);
+      draw(M.mushCaps, mMush, C_CAP, 38, 0.28, 0, 1, ledOn);
+      draw(M.mushCapTops, mMush, C_CAP_TOP, 42, 0.32, 0, 1, ledOn);
+    }
 
-    // 3. Thermo-hygrometer + batched 6 FAE holes Ø 4,5 cm
+    // Thermo-hygrometer + 6 holes (sealed non-breathable tape in colonization vs polyfill/filter discs in fruiting!)
     draw(M.hygroBody, I, C_HYGRO, 32, 0.20);
     draw(M.hygroScr, I, C_HYGRO_SCR, 32, 0.20, 0.85);
-    draw(M.faeDiscStatic, I, C_POLY, 10, 0.04);
-    draw(M.faeHoleStatic, I, C_FAE_HOLE, 4, 0.02);
-    if (!state.cut) {
-      draw(M.faeDiscFront, I, C_POLY, 10, 0.04);
-      draw(M.faeHoleFront, I, C_FAE_HOLE, 4, 0.02);
-    }
+    const discCol = isColonizing ? C_TAPE : C_POLY;
+    const holeCol = isColonizing ? C_TAPE_SEAL : C_FAE_HOLE;
+    draw(M.faeDiscStatic, I, discCol, 10, 0.04);
+    draw(M.faeHoleStatic, I, holeCol, 4, 0.02);
+    if(!state.cut){ draw(M.faeDiscFront, I, discCol, 10, 0.04); draw(M.faeHoleFront, I, holeCol, 4, 0.02); }
 
-    // 4. Solid lid hardware (latches + LED bar)
-    if (state.lid) {
+    // Lid + LED 6500K bar
+    if(state.lid){
       draw(M.lidLatches, mLid, C_LATCH, 38, 0.25);
       draw(M.ledBar, mLid, C_LED_BAR, 56, 0.40);
-      draw(M.ledGlow, mLid, C_LED_GLOW, 32, 0.22, 0.98);
+      draw(M.ledGlow, mLid, isColonizing ? C_LED_OFF : C_LED_ON, 32, 0.22, isColonizing ? 0.1 : 0.98);
     }
 
-    // 5. Transparent PP walls sorted back-to-front by squared distance to camera
-    const op = state.xray;
-    const baseOp = Math.min(0.65, op + 0.12);
-    const rimOp = Math.min(0.85, op + 0.25);
+    // Depth-sorted transparent PP tub walls
+    const op=state.xray, baseOp=Math.min(0.65,op+0.12), rimOp=Math.min(0.85,op+0.25);
     gl.depthMask(false);
     draw(M.tubBase, I, C_PP, 48, 0.35, 0, baseOp);
-    for (let i = 0; i < sortedWalls.length; i++) {
-      const w = sortedWalls[i];
-      const dx = eye[0] - w.cx, dz = eye[2] - w.cz;
-      w.d = dx * dx + dz * dz;
-    }
-    sortedWalls.sort((a, b) => b.d - a.d);
-    for (let i = 0; i < sortedWalls.length; i++) {
-      const w = sortedWalls[i];
-      if (w.hideCut && state.cut) continue;
-      draw(w.mesh, I, C_PP, 48, 0.35, 0, op);
-    }
+    for(let i=0;i<sortedWalls.length;i++){ const w=sortedWalls[i],dx=eye[0]-w.cx,dz=eye[2]-w.cz; w.d=dx*dx+dz*dz; }
+    sortedWalls.sort((a,b)=>b.d-a.d);
+    for(let i=0;i<sortedWalls.length;i++){ const w=sortedWalls[i]; if(w.hideCut&&state.cut)continue; draw(w.mesh,I,C_PP,48,0.35,0,op); }
     draw(M.tubRimStatic, I, C_PP_RIM, 48, 0.35, 0, rimOp);
-    if (!state.cut) draw(M.tubRimF, I, C_PP_RIM, 48, 0.35, 0, rimOp);
-    if (state.lid) draw(M.lidPlate, mLid, C_PP, 56, 0.40, 0, Math.min(0.65, op + 0.10));
+    if(!state.cut) draw(M.tubRimF, I, C_PP_RIM, 48, 0.35, 0, rimOp);
+    if(state.lid) draw(M.lidPlate, mLid, C_PP, 56, 0.40, 0, Math.min(0.65,op+0.10));
 
-    // 6. 3D Airflow Arrows + Animated FAE & Humidity mist particles
-    if (state.fae) {
-      draw(M.arrO2, I, C_O2, 24, 0.2, 0.85, 0.96);
-      draw(M.arrCO2, I, C_CO2, 24, 0.2, 0.85, 0.96);
-      for (let i = 0; i < 18; i++) {
-        const u = ((t * 0.24) + i / 18) % 1;
-        let x, y, z, col;
-        if (i % 3 === 0) {
-          const side = i % 2 === 0 ? -1 : 1;
-          x = side * (W / 2 + 0.10 - u * 0.28);
-          y = FAE_HIGH_Y + Math.sin(u * 6 + i) * 0.018;
-          z = Math.cos(i * 2.1) * 0.06;
+    // Bidirectional Gas Exchange Arrows + Particles (ONLY active when NOT sealed in colonization!)
+    if (state.fae && !isColonizing) {
+      draw(M.arrInStatic, I, C_O2, 24, 0.2, 0.85, 0.95);
+      draw(M.arrOutStatic, I, C_CO2, 24, 0.2, 0.85, 0.95);
+      if (!state.cut) {
+        draw(M.arrInFront, I, C_O2, 24, 0.2, 0.85, 0.95);
+        draw(M.arrOutFront, I, C_CO2, 24, 0.2, 0.85, 0.95);
+      }
+      for (let i=0;i<18;i++) {
+        const u=((t*0.24)+i/18)%1;
+        let x,y,z,col;
+        if (i%3===0) {
+          // Diffusion O2 IN (oscillating across left/right/back holes)
+          const side = i%2===0 ? -1 : 1;
+          x = side * (W/2 + 0.08 - u*0.22);
+          y = FAE_HIGH_Y + 0.013 + Math.sin(u*6+i)*0.010;
+          z = Math.cos(i*2.1)*0.03;
           col = C_O2;
-        } else if (i % 3 === 1) {
-          x = Math.sin(t * 0.4 + i * 1.7) * 0.20;
-          y = CASE_TOP + 0.025 + u * 0.14;
-          z = Math.cos(t * 0.35 + i * 2.3) * 0.12;
+        } else if (i%3===1) {
+          // Gentle evaporation mist rising from casing surface
+          x = Math.sin(t*0.4+i*1.7)*0.20;
+          y = CASE_TOP + 0.025 + u*0.14;
+          z = Math.cos(t*0.35+i*2.3)*0.12;
           col = C_MIST;
         } else {
-          x = i % 2 === 0 ? -0.145 : 0.145;
-          y = FAE_LOW_Y - u * 0.03;
-          z = -(D / 2 + u * 0.12);
+          // Diffusion CO2 OUT (both low & high holes)
+          if (i%4===2) {
+            const side = i%8===2 ? -1 : 1;
+            x = side * (W/2 - 0.02 + u*0.11);
+            y = FAE_HIGH_Y - 0.013;
+            z = Math.sin(i*1.3)*0.02;
+          } else {
+            x = (i%2===0 ? -0.145 : 0.145) - 0.012;
+            y = FAE_LOW_Y;
+            z = -(D/2 - 0.01 + u*0.10);
+          }
           col = C_CO2;
         }
         mat4SetT(mPart, x, y, z);
-        draw(M.part, mPart, col, 32, 0.22, 0.95, 0.78);
+        draw(M.part, mPart, col, 32, 0.22, 0.95, 0.80);
       }
     }
     gl.depthMask(true);
 
-    // 7. Project 3D labels & pins
+    // Project labels, dimensions & pins
     if (state.labels) {
-      for (let i = 0; i < labelEls.length; i++) {
-        const { l, el } = labelEls[i];
-        const vis = !l.show || l.show(state);
-        if (!vis) { el.style.display = 'none'; continue; }
-        const pt = project(l.pos(ex), vp, viewW, viewH);
-        if (!pt) { el.style.display = 'none'; continue; }
-        el.style.display = 'block';
-        el.style.left = pt[0] + 'px';
-        el.style.top = pt[1] + 'px';
+      for (let i=0;i<labelEls.length;i++) {
+        const {l,el}=labelEls[i];
+        const phaseOk = (!l.phaseOnly || l.phaseOnly===state.phase) && (!l.phaseHide || l.phaseHide!==state.phase);
+        const vis = phaseOk && (!l.show || l.show(state));
+        if (!vis) { el.style.display='none'; continue; }
+        const pt=project(l.pos(ex),vp,viewW,viewH);
+        if (!pt) { el.style.display='none'; continue; }
+        el.style.display='block'; el.style.left=pt[0]+'px'; el.style.top=pt[1]+'px';
       }
-    } else {
-      for (let i = 0; i < labelEls.length; i++) labelEls[i].el.style.display = 'none';
-    }
+    } else { for(let i=0;i<labelEls.length;i++)labelEls[i].el.style.display='none'; }
+
+    if (state.dims) {
+      for (let i=0;i<dimEls.length;i++) {
+        const {d,el}=dimEls[i], pt=project(d.pos(),vp,viewW,viewH);
+        if (!pt) { el.style.display='none'; continue; }
+        el.style.display='block'; el.style.left=pt[0]+'px'; el.style.top=pt[1]+'px';
+      }
+    } else { for(let i=0;i<dimEls.length;i++)dimEls[i].el.style.display='none'; }
+
     if (state.pins) {
-      for (let i = 0; i < pinEls.length; i++) {
-        const { p, el } = pinEls[i];
-        const vis = !p.show || p.show(state);
-        if (!vis) { el.style.display = 'none'; continue; }
-        const pt = project(p.pos(ex), vp, viewW, viewH);
-        if (!pt) { el.style.display = 'none'; continue; }
-        el.style.display = 'flex';
-        el.style.left = pt[0] + 'px';
-        el.style.top = pt[1] + 'px';
+      for (let i=0;i<pinEls.length;i++) {
+        const {p,el}=pinEls[i];
+        const hideMush = isColonizing && p.id===7;
+        const vis = !hideMush && (!p.show || p.show(state));
+        if (!vis) { el.style.display='none'; continue; }
+        const pt=project(p.pos(ex),vp,viewW,viewH);
+        if (!pt) { el.style.display='none'; continue; }
+        el.style.display='flex'; el.style.left=pt[0]+'px'; el.style.top=pt[1]+'px';
       }
-    } else {
-      for (let i = 0; i < pinEls.length; i++) pinEls[i].el.style.display = 'none';
-    }
+    } else { for(let i=0;i<pinEls.length;i++)pinEls[i].el.style.display='none'; }
   }
 
-  document.addEventListener('visibilitychange', () => {
-    isTabVisible = !document.hidden;
-    if (isTabVisible && !contextLost) {
-      lastRenderMs = 0;
-      rafId = requestAnimationFrame(frame);
-    } else {
-      cancelAnimationFrame(rafId);
-    }
-  });
-
-  rafId = requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange',()=>{isTabVisible=!document.hidden;if(isTabVisible&&!contextLost){lastRenderMs=0;rafId=requestAnimationFrame(frame);}else cancelAnimationFrame(rafId);});
+  rafId=requestAnimationFrame(frame);
 })();
 </script>
 </body>
