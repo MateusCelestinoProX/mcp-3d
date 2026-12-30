@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP 3D — GrowBox &amp; Cubensis Box</title>
+  <meta name="description" content="Hub interativo 3D em WebGL puro com interface VisionOS glassmorphism e shaders reais do Binaural Pro." />
+  <style>
+    :root {
+      --glass-bg: rgba(14, 16, 24, 0.28);
+      --glass-card: rgba(16, 18, 28, 0.34);
+      --glass-hover: rgba(255, 255, 255, 0.12);
+      --glass-active: rgba(255, 255, 255, 0.20);
+      --border: rgba(255, 255, 255, 0.15);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --text: #ffffff;
+      --text-sec: rgba(255, 255, 255, 0.74);
+      --text-muted: rgba(255, 255, 255, 0.52);
+      --purple: #a855f7;
+      --emerald: #34d399;
+      --amber: #f59e0b;
+      --cyan: #22d3ee;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      --inset: inset 0 1px 1px rgba(255, 255, 255, 0.22);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: #06060b;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Exact Binaural Pro WebGL Shader Layer */
+    #bg-webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+    #bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 35%, rgba(0, 0, 0, 0.08) 0%, rgba(4, 6, 12, 0.58) 100%);
+    }
+
+    /* Main Content */
+    .shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 18px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* VisionOS Frosted Navbar */
+    .nav {
+      position: sticky;
+      top: 14px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 22px;
+      background: var(--glass-bg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow), var(--inset);
+      backdrop-filter: blur(22px) saturate(190%);
+      -webkit-backdrop-filter: blur(22px) saturate(190%);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 16px;
+    }
+    .brand-dot {
+      width: 12px; height: 12px; border-radius: 999px;
+      background: linear-gradient(135deg, #a855f7, #34d399);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.85);
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-pill {
+      text-decoration: none;
+      color: var(--text-sec);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      transition: all 0.16s ease;
+    }
+    .nav-pill:hover { background: var(--glass-hover); color: #fff; border-color: var(--border-strong); }
+
+    .shader-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .shader-bar::-webkit-scrollbar { display: none; }
+    .shader-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .shader-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-sec);
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .shader-btn:hover { background: var(--glass-hover); color: #fff; }
+    .shader-btn.active {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.48);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.18);
+    }
+
+    /* Glass Hero Box */
+    .hero-box {
+      position: relative;
+      border-radius: 30px;
+      padding: 24px;
+      background: var(--glass-card);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow), var(--inset);
+      backdrop-filter: blur(24px) saturate(185%);
+      -webkit-backdrop-filter: blur(24px) saturate(185%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .hero-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 30px;
+      padding: 1px;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(255,255,255,0.30), rgba(255,255,255,0.03) 45%, rgba(168,85,247,0.32));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+    .hero-box.cubensis::before {
+      background: linear-gradient(135deg, rgba(255,255,255,0.30), rgba(255,255,255,0.03) 45%, rgba(245,158,11,0.38));
+    }
+
+    .hero-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.12);
+      margin-bottom: 10px;
+    }
+    .hero-box.cubensis .eyebrow {
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.40);
+      background: rgba(245, 158, 11, 0.14);
+    }
+    .hero-title {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.02;
+      background: linear-gradient(180deg, #ffffff 20%, rgba(255,255,255,0.72) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      color: var(--text-sec);
+      font-size: 14px;
+      line-height: 1.5;
+      max-width: 680px;
+      margin-top: 8px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn-open {
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      transition: all 0.16s ease;
+    }
+    .btn-open:hover { background: rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
+
+    .spec-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .spec-chip {
+      font-size: 12px;
+      color: var(--text-sec);
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .spec-chip strong { color: #fff; font-weight: 700; }
+
+    /* Embedded 3D Viewport Frame */
+    .viewport-wrap {
+      width: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(6, 9, 14, 0.50);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+    .viewport-wrap iframe {
+      display: block;
+      width: 100%;
+      height: 690px;
+      border: 0;
+      background: transparent;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 12px 0;
+    }
+
+    @media (max-width: 720px) {
+      .shell { padding: 12px 12px 48px; gap: 20px; }
+      .hero-box { padding: 16px; border-radius: 22px; }
+      .viewport-wrap iframe { height: 760px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Real Binaural Pro WebGL Shader Background -->
+  <div id="bg-webgl-container"></div>
+  <div id="bg-vignette"></div>
+
+  <main class="shell">
+    <!-- VisionOS Glass Top Bar -->
+    <header class="nav">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>MCP 3D</span>
+      </div>
+
+      <nav class="nav-links">
+        <a href="#growbox" class="nav-pill">01 • GrowBox</a>
+        <a href="#cubensis-box" class="nav-pill">02 • Cubensis Box</a>
+      </nav>
+
+      <div class="shader-bar" id="shader-bar">
+        <span class="shader-label">Shader</span>
+        <button class="shader-btn active" data-shader="softaurora">Soft Aurora</button>
+        <button class="shader-btn" data-shader="darkveil">Dark Veil</button>
+        <button class="shader-btn" data-shader="plasmawave">Plasma</button>
+        <button class="shader-btn" data-shader="silk">Silk</button>
+        <button class="shader-btn" data-shader="topography">Topography</button>
+        <button class="shader-btn" data-shader="webthreads">Threads</button>
+        <button class="shader-btn" data-shader="ferrofluid">Ferrofluid</button>
+        <button class="shader-btn" data-shader="particles">Particles</button>
+      </div>
+    </header>
+
+    <!-- HERO BOX 1: GROWBOX -->
+    <section id="growbox" class="hero-box">
+      <div class="hero-head">
+        <div>
+          <div class="eyebrow">Projeto 01 • Micro-Grow Indoor</div>
+          <h1 class="hero-title">GrowBox</h1>
+          <p class="hero-sub">
+            Cesto organizador preto 100L convertido em estufa discreta e estanque. Quantum Board 65W Samsung LM281B com luz roxa,
+            driver externo, cooler 120 mm com filtro de carvão ativado (2,2 cm), entrada passiva 90° e garrafa 500 mL interna com pavios de algodão 6 mm.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a href="projects/growbox.html" target="_blank" rel="noopener" class="btn-open">Abrir Tela Cheia ↗</a>
+        </div>
+      </div>
+
+      <div class="spec-strip">
+        <div class="spec-chip"><strong>Dimensões:</strong> 69 × Ø 58 cm (base 54,5 cm)</div>
+        <div class="spec-chip"><strong>Luz:</strong> QB 65W LM281B + 660 nm</div>
+        <div class="spec-chip"><strong>Exaustão:</strong> 120 mm 12V 24h + Carvão</div>
+        <div class="spec-chip"><strong>Elétrica:</strong> T1 Timer→QB • T2 12V→Fan • T3 Livre</div>
+        <div class="spec-chip"><strong>Orçamento:</strong> ~R$ 330 – R$ 430</div>
+      </div>
+
+      <div class="viewport-wrap">
+        <iframe src="projects/growbox.html" title="GrowBox 3D Interativo" loading="eager"></iframe>
+      </div>
+    </section>
+
+    <!-- HERO BOX 2: CUBENSIS BOX -->
+    <section id="cubensis-box" class="hero-box cubensis">
+      <div class="hero-head">
+        <div>
+          <div class="eyebrow">Projeto 02 • Micologia / Monotub</div>
+          <h2 class="hero-title">Cubensis Box</h2>
+          <p class="hero-sub">
+            Monotub translúcido em polipropileno 55L projetado para frutificação controlada. 6 furos FAE com fita micropore (4 baixos para saída de CO₂,
+            2 altos para entrada de O₂), liner preto anti-side-pin, substrato bulk colonizado, camada casing, LED 6500K 12/12 e termo-higrômetro interno.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a href="projects/cubensis-box.html" target="_blank" rel="noopener" class="btn-open">Abrir Tela Cheia ↗</a>
+        </div>
+      </div>
+
+      <div class="spec-strip">
+        <div class="spec-chip"><strong>Dimensões:</strong> 56 × 38 × 32 cm (55L)</div>
+        <div class="spec-chip"><strong>Microclima:</strong> UR 90–95% • 22–25 °C</div>
+        <div class="spec-chip"><strong>Troca gasosa:</strong> 6 furos FAE + Micropore</div>
+        <div class="spec-chip"><strong>Luz:</strong> Barra LED 6500K (12/12)</div>
+        <div class="spec-chip"><strong>Orçamento:</strong> ~R$ 160 – R$ 240</div>
+      </div>
+
+      <div class="viewport-wrap">
+        <iframe src="projects/cubensis-box.html" title="Cubensis Box 3D Interativo" loading="lazy"></iframe>
+      </div>
+    </section>
+
+    <footer>
+      MCP 3D • WebGL Procedural nativo + Shaders Binaural Pro • Mateus Celestino
+    </footer>
+  </main>
+
+  <script type="module" src="js/webgl-backgrounds.js"></script>
+  <script type="module">
+    const buttons = document.querySelectorAll('.shader-btn');
+    const startShader = (name) => {
+      if (typeof window.setWebGLBackground === 'function') {
+        window.setWebGLBackground(name);
+      } else {
+        setTimeout(() => startShader(name), 120);
+      }
+    };
+    startShader('softaurora');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        startShader(btn.dataset.shader);
+      });
+    });
+  </script>
+</body>
+</html>

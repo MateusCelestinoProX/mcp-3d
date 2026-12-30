@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cubensis Box — Monotub 55L (3D Interativo)</title>
+  <style>
+    :root {
+      --glass: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.13);
+      --text: #f1f5f9;
+      --muted: rgba(226, 232, 240, 0.68);
+      --accent: #f59e0b;
+      --cyan: #22d3ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0c1015;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    body.embedded { background: transparent; }
+    .app { display: flex; flex-direction: column; min-height: 100%; padding: 10px; gap: 8px; }
+    .bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 14px;
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 4px; }
+    button.cam-btn, button.util-btn {
+      font-family: inherit; font-size: 11.5px; font-weight: 600;
+      padding: 5px 10px; border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); color: var(--text);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    button.cam-btn:hover, button.util-btn:hover { background: rgba(255,255,255,0.12); }
+    button.cam-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #06b6d4);
+      border-color: rgba(255,255,255,0.35); color: #051318;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
+    }
+    .toggles { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--muted); }
+    .toggles label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
+    .toggles input { accent-color: var(--accent); cursor: pointer; }
+    .stage {
+      position: relative; width: 100%; height: 460px;
+      border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 42%, #19242e 0%, #0d131a 100%);
+    }
+    #gl-canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+    #gl-canvas:active { cursor: grabbing; }
+    .pins-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .pin-badge {
+      position: absolute; width: 22px; height: 22px; border-radius: 999px;
+      transform: translate(-50%, -50%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; cursor: pointer; pointer-events: auto;
+      background: rgba(15,23,42,0.92); color: #f8fafc;
+      border: 2px solid #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .pin-badge:hover, .pin-badge.active { transform: translate(-50%, -50%) scale(1.25); background: #f59e0b; color: #0f172a; }
+    .tip {
+      position: absolute; top: 10px; left: 10px; max-width: min(320px, calc(100% - 20px));
+      padding: 8px 12px; border-radius: 11px; font-size: 12px; line-height: 1.35;
+      background: rgba(10,14,22,0.88); border: 1px solid rgba(245,158,11,0.45);
+      backdrop-filter: blur(12px); display: none; pointer-events: none;
+    }
+    .tip.show { display: block; }
+    .tip strong { color: #fcd34d; display: block; margin-bottom: 2px; }
+    .hud {
+      position: absolute; bottom: 10px; left: 10px;
+      padding: 4px 10px; border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; color: #e2e8f0;
+      background: rgba(10,14,22,0.72); border: 1px solid var(--border);
+      pointer-events: none;
+    }
+    .controls-bottom {
+      display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: center;
+      padding: 8px 12px; border-radius: 14px;
+      background: var(--glass); border: 1px solid var(--border); font-size: 11.5px;
+    }
+    .slider-grp { display: flex; align-items: center; gap: 8px; }
+    .slider-grp input { width: 100%; accent-color: var(--accent); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .legend {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 5px; padding: 10px; border-radius: 14px;
+      background: var(--glass); border: 1px solid var(--border);
+    }
+    .part-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 5px 8px; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; color: var(--text);
+      font-family: inherit; font-size: 11.5px; cursor: pointer; text-align: left;
+      transition: all 0.14s ease;
+    }
+    .part-row:hover { background: rgba(255,255,255,0.07); }
+    .part-row.active { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.45); }
+    .part-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .part-num {
+      width: 19px; height: 19px; flex-shrink: 0; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10.5px; font-weight: 700;
+      background: rgba(245,158,11,0.92); color: #0f172a;
+    }
+    .part-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .part-price { color: var(--muted); white-space: nowrap; font-family: ui-monospace, monospace; font-size: 11px; }
+    @media (max-width: 680px) {
+      .stage { height: 380px; }
+      .controls-bottom { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="bar">
+      <div class="btn-row">
+        <button data-cam="iso34" class="cam-btn active">3/4 Aberto</button>
+        <button data-cam="closed" class="cam-btn">Fechado</button>
+        <button data-cam="side" class="cam-btn">Corte Lateral</button>
+        <button data-cam="top" class="cam-btn">Topo Flush</button>
+        <button data-cam="fae" class="cam-btn">Furos FAE</button>
+        <button data-cam="cake" class="cam-btn">Close Bolo</button>
+      </div>
+      <div class="toggles">
+        <label><input id="chk-cut" type="checkbox" checked />Corte</label>
+        <label><input id="chk-lid" type="checkbox" checked />Tampa</label>
+        <label><input id="chk-fae" type="checkbox" checked />FAE/Umidade</label>
+        <label><input id="chk-pins" type="checkbox" checked />Pinos</label>
+        <label><input id="chk-grid" type="checkbox" checked />Grade</label>
+        <label><input id="chk-spin" type="checkbox" />Giro</label>
+        <button id="btn-bg" class="util-btn">Fundo: Escuro</button>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="gl-canvas"></canvas>
+      <div class="pins-layer" id="pins-layer"></div>
+      <div class="tip" id="tip"><strong id="tip-title"></strong><span id="tip-desc"></span></div>
+      <div class="hud">Cubensis Box 55L • UR 90–95% • 22–25 °C • LED 6500K 12/12 • Arraste 360°</div>
+    </div>
+
+    <div class="controls-bottom">
+      <label class="slider-grp">
+        <span>Explodido</span>
+        <input id="rng-explode" type="range" min="0" max="100" value="0" />
+        <span id="explode-val" class="mono">0%</span>
+      </label>
+      <label class="slider-grp">
+        <span>Transparência PP</span>
+        <input id="rng-xray" type="range" min="8" max="65" value="26" />
+        <span id="xray-val" class="mono">26%</span>
+      </label>
+      <div class="btn-row">
+        <button id="btn-zoom-in" class="util-btn">+</button>
+        <button id="btn-zoom-out" class="util-btn">−</button>
+        <button id="btn-reset" class="util-btn">Reset</button>
+      </div>
+    </div>
+
+    <div class="legend" id="parts-grid"></div>
+  </div>
+
+<script>
+if (window.self !== window.top) document.body.classList.add('embedded');
+(function() {
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('gl-canvas');
+  const pinsLayer = document.getElementById('pins-layer');
+  const tip = document.getElementById('tip');
+  const tipTitle = document.getElementById('tip-title');
+  const tipDesc = document.getElementById('tip-desc');
+
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+  if (!gl) return;
+
+  // Monotub 55L real proportions (meters, Y-up!)
+  const W=0.560, D=0.380, H=0.320, T=0.006;
+  const LINER_H=0.088, CAKE_H=0.072, CASE_H=0.014;
+  const CAKE_TOP = 0.008 + CAKE_H;
+  const CASE_TOP = CAKE_TOP + CASE_H;
+
+  const PARTS = [
+    { id: 1, title: 'Caixa PP Transparente 55L', price: 'R$ 55–80', desc: 'Monotub translúcido com travas laterais (56 × 38 × 32 cm).', cam: 'closed', pos: () => [-W/2, H*0.65, D/2] },
+    { id: 2, title: 'Tampa + Barra LED 6500K', price: 'R$ 20–35', desc: 'Fita/barra LED fria 6500K (ciclo 12/12) fixada por fora da tampa.', cam: 'iso34', pos: (ex) => [0, H + 0.030 + ex*0.24, 0], show: (s) => s.lid },
+    { id: 3, title: '6 Furos FAE + Micropore', price: 'R$ 10–18', desc: '4 furos baixos nas laterais longas (CO₂ sai) + 2 altos nas pontas (O₂ entra).', cam: 'fae', pos: () => [W/2 + 0.010, 0.235, 0] },
+    { id: 4, title: 'Liner Preto (Anti-Side Pin)', price: 'R$ 0–5', desc: 'Saco preto fino colado na base do bolo bloqueia luz lateral e microclima.', cam: 'cake', pos: () => [-W/2 + 0.030, 0.048, D/2 - 0.018] },
+    { id: 5, title: 'Substrato Bulk Colonizado', price: 'R$ 30–50', desc: 'Fibra de coco + vermiculita + gesso 100% tomado por micélio branco.', cam: 'cake', pos: () => [-0.14, 0.048, D/2 - 0.032] },
+    { id: 6, title: 'Camada Casing + Microgotas', price: 'R$ 10–15', desc: 'Vermiculita úmida / pó de coco superficial para segurar umidade no topo.', cam: 'top', pos: (ex) => [0.16, CASE_TOP + 0.008 + ex*0.03, 0.12] },
+    { id: 7, title: 'Flush de Cubensis (18 un)', price: 'Inóculo R$ 35–55', desc: 'Estipes creme com anel, chapéus dourado-âmbar, lamelas escuras e pins jovens.', cam: 'top', pos: (ex) => [0.0, CASE_TOP + 0.135 + ex*0.06, 0.0] },
+    { id: 8, title: 'Termo-Higrômetro Digital', price: 'R$ 18–28', desc: 'Monitora UR alvo (90–95%) e temperatura ideal de frutificação (22–25 °C).', cam: 'side', pos: () => [W/2 - 0.028, 0.210, -D/2 + 0.055] },
+  ];
+
+  const partsGrid = document.getElementById('parts-grid');
+  const rowEls = new Map();
+  for (const p of PARTS) {
+    const b = document.createElement('button');
+    b.className = 'part-row';
+    b.innerHTML = `<span class="part-left"><span class="part-num">${p.id}</span><span class="part-name">${p.title}</span></span><span class="part-price">${p.price}</span>`;
+    b.addEventListener('click', () => selectPart(p.id, true));
+    partsGrid.appendChild(b);
+    rowEls.set(p.id, b);
+  }
+
+  const VS = `
+    attribute vec3 aPos; attribute vec3 aNorm;
+    uniform mat4 uMVP; uniform mat4 uModel;
+    varying vec3 vN; varying vec3 vWorld;
+    void main() {
+      vec4 w = uModel * vec4(aPos, 1.0);
+      vWorld = w.xyz; vN = normalize(mat3(uModel) * aNorm);
+      gl_Position = uMVP * vec4(aPos, 1.0);
+    }
+  `;
+  const FS = `
+    precision mediump float;
+    varying vec3 vN; varying vec3 vWorld;
+    uniform vec3 uColor; uniform vec3 uEye;
+    uniform float uShininess, uSpec, uEmit, uAlpha, uLedOn, uMycelium, uCasing;
+    void main() {
+      vec3 N = normalize(vN);
+      if (!gl_FrontFacing) N = -N;
+      vec3 V = normalize(uEye - vWorld);
+      vec3 col = uColor;
+      if (uMycelium > 0.5) {
+        float n = sin(vWorld.x * 110.0) * cos(vWorld.z * 115.0) * 0.5 + 0.5;
+        float n2 = sin(vWorld.y * 160.0 + vWorld.x * 80.0) * 0.5 + 0.5;
+        col = mix(vec3(0.76, 0.75, 0.72), vec3(0.96, 0.96, 0.94), n * 0.6 + n2 * 0.4);
+      }
+      if (uCasing > 0.5) {
+        float n = sin(vWorld.x * 140.0) * cos(vWorld.z * 140.0) * 0.5 + 0.5;
+        float patch = smoothstep(0.45, 0.78, sin(vWorld.x * 26.0 + 1.2) * cos(vWorld.z * 29.0) * 0.5 + 0.5);
+        vec3 coco = mix(vec3(0.16, 0.11, 0.07), vec3(0.28, 0.19, 0.12), n);
+        col = mix(coco, vec3(0.92, 0.93, 0.90), patch * 0.62);
+      }
+      vec3 L1 = normalize(vec3(1.6, 2.5, 2.0));
+      vec3 L2 = normalize(vec3(-2.0, 1.3, 1.2));
+      vec3 L3 = normalize(vec3(0.0, 1.4, -2.2));
+      float d1=max(dot(N,L1),0.0), d2=max(dot(N,L2),0.0), d3=max(dot(N,L3),0.0);
+      vec3 amb = mix(vec3(0.24, 0.28, 0.32), vec3(0.42, 0.46, 0.52), N.y*0.5+0.5);
+      float sp = (pow(max(dot(N,normalize(L1+V)),0.0),uShininess)+pow(max(dot(N,normalize(L3+V)),0.0),uShininess)*0.45)*uSpec;
+      float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.22;
+      vec3 lit = col * (amb + 0.56*d1 + 0.28*d2 + 0.22*d3) + vec3(0.98, 0.99, 1.0) * (sp + rim);
+      if (uLedOn > 0.5 && vWorld.y < 0.34 && abs(vWorld.x) < 0.28 && abs(vWorld.z) < 0.19) {
+        vec3 Lp = vec3(0.0, 0.33, 0.0) - vWorld;
+        float dist = length(Lp);
+        float att = 1.0 / (1.0 + dist * dist * 5.0);
+        lit += col * vec3(0.84, 0.95, 1.0) * max(dot(N, normalize(Lp)), 0.0) * att * 0.45;
+      }
+      gl_FragColor = vec4(mix(lit, col, clamp(uEmit, 0.0, 1.0)), uAlpha);
+    }
+  `;
+
+  function compile(t, s) { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog); gl.useProgram(prog);
+
+  const loc = n => gl.getUniformLocation(prog, n);
+  const aPos=gl.getAttribLocation(prog,'aPos'), aNorm=gl.getAttribLocation(prog,'aNorm');
+  const uMVP=loc('uMVP'),uModel=loc('uModel'),uColor=loc('uColor'),uEye=loc('uEye'),
+        uShininess=loc('uShininess'),uSpec=loc('uSpec'),uEmit=loc('uEmit'),
+        uAlpha=loc('uAlpha'),uLedOn=loc('uLedOn'),uMycelium=loc('uMycelium'),uCasing=loc('uCasing');
+
+  const mat4I=()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+  const mat4Mul=(a,b)=>{const o=new Float32Array(16);for(let r=0;r<4;r++)for(let c=0;c<4;c++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;};
+  const mat4Persp=(fovy,asp,n,f)=>{const k=1/Math.tan(fovy/2),nf=1/(n-f);return new Float32Array([k/asp,0,0,0,0,k,0,0,0,0,(f+n)*nf,-1,0,0,2*f*n*nf,0]);};
+  const mat4LookAt=(e,t,u)=>{let zx=e[0]-t[0],zy=e[1]-t[1],zz=e[2]-t[2];const zl=Math.hypot(zx,zy,zz)||1;zx/=zl;zy/=zl;zz/=zl;let xx=u[1]*zz-u[2]*zy,xy=u[2]*zx-u[0]*zz,xz=u[0]*zy-u[1]*zx;const xl=Math.hypot(xx,xy,xz)||1;xx/=xl;xy/=xl;xz/=xl;const yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;return new Float32Array([xx,yx,zx,0,xy,yy,zy,0,xz,yz,zz,0,-(xx*e[0]+xy*e[1]+xz*e[2]),-(yx*e[0]+yy*e[1]+yz*e[2]),-(zx*e[0]+zy*e[1]+zz*e[2]),1]);};
+  const mat4T=(x,y,z)=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]);
+  const mat4RX=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]);};
+  const mat4RZ=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1]);};
+  const project=(p,m,w,h)=>{const cx=m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],cy=m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],cz=m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14],cw=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];if(cw<=0.01)return null;const nx=cx/cw,ny=cy/cw,nz=cz/cw;if(Math.abs(nx)>1.05||Math.abs(ny)>1.05||nz<-1||nz>1)return null;return[(nx*0.5+0.5)*w,(-ny*0.5+0.5)*h];};
+
+  const makeMesh=(P,N,mode=gl.TRIANGLES)=>{const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(P),gl.STATIC_DRAW);const nbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,nbo);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(N),gl.STATIC_DRAW);return{vbo,nbo,count:P.length/3,mode};};
+  const pushTri=(P,N,a,b,c,na,nb,nc)=>{if(!na){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;na=nb=nc=[nx/l,ny/l,nz/l];}P.push(...a,...b,...c);N.push(...na,...nb,...nc);};
+  const pushQuad=(P,N,a,b,c,d,na,nb,nc,nd)=>{pushTri(P,N,a,b,c,na,nb,nc);pushTri(P,N,a,c,d,na,nc,nd);};
+  const buildBox=(w,h,d,cx=0,cy=0,cz=0)=>{const P=[],N=[],x=w/2,y=h/2,z=d/2;const F=[[[cx-x,cy-y,cz+z],[cx+x,cy-y,cz+z],[cx+x,cy+y,cz+z],[cx-x,cy+y,cz+z],[0,0,1]],[[cx+x,cy-y,cz-z],[cx-x,cy-y,cz-z],[cx-x,cy+y,cz-z],[cx+x,cy+y,cz-z],[0,0,-1]],[[cx+x,cy-y,cz+z],[cx+x,cy-y,cz-z],[cx+x,cy+y,cz-z],[cx+x,cy+y,cz+z],[1,0,0]],[[cx-x,cy-y,cz-z],[cx-x,cy-y,cz+z],[cx-x,cy+y,cz+z],[cx-x,cy+y,cz-z],[-1,0,0]],[[cx-x,cy+y,cz+z],[cx+x,cy+y,cz+z],[cx+x,cy+y,cz-z],[cx-x,cy+y,cz-z],[0,1,0]],[[cx-x,cy-y,cz-z],[cx+x,cy-y,cz-z],[cx+x,cy-y,cz+z],[cx-x,cy-y,cz+z],[0,-1,0]]];for(const[a,b,c,e,n]of F)pushQuad(P,N,a,b,c,e,n,n,n,n);return makeMesh(P,N);};
+  const buildCyl=(rB,rT,y0,y1,segs=24,cap=true)=>{const P=[],N=[],sl=(rT-rB)/(y1-y0||1),inv=1/Math.hypot(1,sl);for(let i=0;i<segs;i++){const a0=i/segs*Math.PI*2,a1=(i+1)/segs*Math.PI*2,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);pushQuad(P,N,[rB*c0,y0,rB*s0],[rB*c1,y0,rB*s1],[rT*c1,y1,rT*s1],[rT*c0,y1,rT*s0],[c0*inv,-sl*inv,s0*inv],[c1*inv,-sl*inv,s1*inv],[c1*inv,-sl*inv,s1*inv],[c0*inv,-sl*inv,s0*inv]);if(cap){if(rT>0)pushTri(P,N,[0,y1,0],[rT*c0,y1,rT*s0],[rT*c1,y1,rT*s1],[0,1,0],[0,1,0],[0,1,0]);if(rB>0)pushTri(P,N,[0,y0,0],[rB*c1,y0,rB*s1],[rB*c0,y0,rB*s0],[0,-1,0],[0,-1,0],[0,-1,0]);}}return makeMesh(P,N);};
+  const buildSphere=(r,lat=7,lon=11)=>{const P=[],N=[];for(let i=0;i<lat;i++){const p0=i/lat*Math.PI,p1=(i+1)/lat*Math.PI;for(let j=0;j<lon;j++){const t0=j/lon*Math.PI*2,t1=(j+1)/lon*Math.PI*2,pt=(p,t)=>[Math.sin(p)*Math.cos(t),Math.cos(p),Math.sin(p)*Math.sin(t)],n0=pt(p0,t0),n1=pt(p0,t1),n2=pt(p1,t1),n3=pt(p1,t0),s=n=>[n[0]*r,n[1]*r,n[2]*r];pushQuad(P,N,s(n0),s(n1),s(n2),s(n3),n0,n1,n2,n3);}}return makeMesh(P,N);};
+  const catmull=(ctrl,subs=8)=>{const out=[];for(let i=0;i<ctrl.length-1;i++){const p0=ctrl[Math.max(0,i-1)],p1=ctrl[i],p2=ctrl[i+1],p3=ctrl[Math.min(ctrl.length-1,i+2)];for(let s=0;s<subs;s++){const t=s/subs,t2=t*t,t3=t2*t,cr=(a,b,c,d)=>0.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);out.push([cr(p0[0],p1[0],p2[0],p3[0]),cr(p0[1],p1[1],p2[1],p3[1]),cr(p0[2],p1[2],p2[2],p3[2])]);}}out.push(ctrl[ctrl.length-1]);return out;};
+  const buildTube=(pts,r,segs=10)=>{const P=[],N=[],F=[];for(let i=0;i<pts.length;i++){const p=pts[i],pv=pts[Math.max(0,i-1)],nx=pts[Math.min(pts.length-1,i+1)];let tx=nx[0]-pv[0],ty=nx[1]-pv[1],tz=nx[2]-pv[2];const tl=Math.hypot(tx,ty,tz)||1;tx/=tl;ty/=tl;tz/=tl;const ref=Math.abs(ty)<0.9?[0,1,0]:[1,0,0];let ux=ty*ref[2]-tz*ref[1],uy=tz*ref[0]-tx*ref[2],uz=tx*ref[1]-ty*ref[0];const ul=Math.hypot(ux,uy,uz)||1;ux/=ul;uy/=ul;uz/=ul;const bx=ty*uz-tz*uy,by=tz*ux-tx*uz,bz=tx*uy-ty*ux;F.push({p,n:[ux,uy,uz],b:[bx,by,bz]});}for(let i=0;i<F.length-1;i++){const f0=F[i],f1=F[i+1];for(let j=0;j<segs;j++){const a0=j/segs*Math.PI*2,a1=(j+1)/segs*Math.PI*2,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);const dir=(f,c,s)=>[f.n[0]*c+f.b[0]*s,f.n[1]*c+f.b[1]*s,f.n[2]*c+f.b[2]*s],vx=(f,n)=>[f.p[0]+n[0]*r,f.p[1]+n[1]*r,f.p[2]+n[2]*r];const n0=dir(f0,c0,s0),n1=dir(f0,c1,s1),n2=dir(f1,c1,s1),n3=dir(f1,c0,s0);pushQuad(P,N,vx(f0,n0),vx(f0,n1),vx(f1,n2),vx(f1,n3),n0,n1,n2,n3);}}return makeMesh(P,N);};
+  const buildWireGrid=()=>{const P=[],N=[];for(let k=-4;k<=4;k++){const c=k*0.18;P.push(-0.72,0,c,0.72,0,c,c,0,-0.72,c,0,0.72);N.push(0,1,0,0,1,0,0,1,0,0,1,0);}return makeMesh(P,N,gl.LINES);};
+
+  // Mushroom Cap Lathe (classic convex golden umbonate Cubensis profile!)
+  function buildCap(r, h, segs=16) {
+    const prof = [
+      [0.0, h], [r*0.24, h*0.92], [r*0.58, h*0.68], [r*0.88, h*0.32], [r, 0.0],
+      [r*0.96, -0.004], [r*0.22, -0.002]
+    ];
+    const P=[],N=[];
+    for(let i=0;i<segs;i++){
+      const a0=i/segs*Math.PI*2,a1=(i+1)/segs*Math.PI*2,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
+      for(let j=0;j<prof.length-1;j++){
+        const [r0,y0]=prof[j],[r1,y1]=prof[j+1];
+        pushQuad(P,N,[r0*c0,y0,r0*s0],[r0*c1,y0,r0*s1],[r1*c1,y1,r1*s1],[r1*c0,y1,r1*s0]);
+      }
+    }
+    return makeMesh(P,N);
+  }
+
+  // Merge all 18 mushrooms (curved creamy stipes + annulus ring + golden caps + dark gills!)
+  const M = {};
+  M.wireGrid = buildWireGrid();
+  M.cake = buildBox(W-0.028, CAKE_H, D-0.028, 0, 0.008+CAKE_H/2, 0);
+  M.casing = buildBox(W-0.026, CASE_H, D-0.026, 0, CAKE_TOP+CASE_H/2, 0);
+  // Black liner wrapping base & sides up to LINER_H (front wall cut in cutaway mode)
+  M.linerBot = buildBox(W-0.018, 0.005, D-0.018, 0, 0.006, 0);
+  M.linerBack = buildBox(W-0.018, LINER_H, 0.004, 0, LINER_H/2, -D/2+0.012);
+  M.linerFront = buildBox(W-0.018, LINER_H, 0.004, 0, LINER_H/2, D/2-0.012);
+  M.linerLeft = buildBox(0.004, LINER_H, D-0.024, -W/2+0.012, LINER_H/2, 0);
+  M.linerRight = buildBox(0.004, LINER_H, D-0.024, W/2-0.012, LINER_H/2, 0);
+
+  // Translucent PP tub walls & snap-on lid + latches
+  M.tubBase = buildBox(W, T, D, 0, T/2, 0);
+  M.tubBack = buildBox(W, H, T, 0, H/2, -D/2+T/2);
+  M.tubFront = buildBox(W, H, T, 0, H/2, D/2-T/2);
+  M.tubLeft = buildBox(T, H, D-2*T, -W/2+T/2, H/2, 0);
+  M.tubRight = buildBox(T, H, D-2*T, W/2-T/2, H/2, 0);
+  M.tubRimF = buildBox(W+0.024, 0.014, 0.016, 0, H, D/2+0.002);
+  M.tubRimB = buildBox(W+0.024, 0.014, 0.016, 0, H, -D/2-0.002);
+  M.tubRimL = buildBox(0.016, 0.014, D+0.020, -W/2-0.002, H, 0);
+  M.tubRimR = buildBox(0.016, 0.014, D+0.020, W/2+0.002, H, 0);
+  M.lidPlate = buildBox(W+0.026, 0.014, D+0.026, 0, H+0.012, 0);
+  M.lidLatchL = buildBox(0.016, 0.044, 0.092, -W/2-0.016, H+0.002, 0);
+  M.lidLatchR = buildBox(0.016, 0.044, 0.092, W/2+0.016, H+0.002, 0);
+  M.ledBar = buildBox(0.320, 0.012, 0.024, 0, H+0.026, 0);
+  M.ledGlow = buildBox(0.300, 0.004, 0.016, 0, H+0.018, 0);
+
+  // 6 FAE holes + white micropore discs (4 low on long walls + 2 high on short walls)
+  M.faeDisc = buildCyl(0.028, 0.028, -0.004, 0.004, 24, true);
+  M.faeHole = buildCyl(0.018, 0.018, -0.005, 0.005, 20, true);
+  M.hygroBody = buildBox(0.022, 0.046, 0.046, W/2-0.022, 0.205, -D/2+0.055);
+  M.hygroScr = buildBox(0.005, 0.028, 0.032, W/2-0.033, 0.208, -D/2+0.055);
+
+  // Build 18 realistic Cubensis mushrooms in natural clusters!
+  let s=42; const rnd=()=>(s=(s*16807)%2147483647,(s-1)/2147483646);
+  const mushData = [
+    // Hero center-left cluster
+    [-0.08, 0.02, 0.135, 0.038, 0.02], [-0.04, 0.05, 0.115, 0.032, -0.03], [-0.11, -0.02, 0.095, 0.028, 0.04],
+    [-0.06, -0.04, 0.062, 0.017, -0.01], // young pin
+    // Right cluster
+    [0.10, -0.03, 0.145, 0.042, -0.03], [0.14, 0.01, 0.118, 0.034, 0.04], [0.07, 0.04, 0.085, 0.024, 0.02],
+    [0.13, -0.06, 0.055, 0.016, -0.02],
+    // Back-left cluster
+    [-0.17, -0.09, 0.125, 0.036, 0.03], [-0.14, -0.12, 0.092, 0.026, -0.02], [-0.20, -0.07, 0.068, 0.019, 0.02],
+    // Front-right cluster
+    [0.16, 0.09, 0.112, 0.031, -0.02], [0.19, 0.07, 0.078, 0.022, 0.03],
+    // Front-left cluster
+    [-0.16, 0.09, 0.108, 0.030, 0.03], [-0.13, 0.11, 0.064, 0.018, -0.02],
+    // Center-back & stragglers
+    [0.01, -0.09, 0.130, 0.036, 0.01], [0.03, -0.06, 0.088, 0.025, -0.03], [-0.01, 0.09, 0.096, 0.027, 0.02],
+  ];
+  const stipes=[], caps=[], capTops=[], rings=[], gills=[];
+  for(const[mx,mz,mh,mr,lean]of mushData){
+    const topX = mx + lean, topZ = mz + (rnd()-0.5)*0.022, topY = CASE_TOP + mh;
+    const pts = catmull([[mx,CASE_TOP-0.004,mz],[mx+lean*0.3,CASE_TOP+mh*0.36,mz+0.006],[mx+lean*0.75,CASE_TOP+mh*0.72,topZ-0.004],[topX,topY-0.004,topZ]],6);
+    stipes.push(buildTube(pts, mr*0.24, 9));
+    // Annulus skirt ring near upper stipe (for mature fruiting bodies)
+    if(mh > 0.085) rings.push({ mesh: buildCyl(mr*0.34, mr*0.24, 0, 0.009, 12, true), x: mx+lean*0.72, y: CASE_TOP+mh*0.70, z: topZ-0.002 });
+    const capH = mr * 0.62;
+    caps.push({ mesh: buildCap(mr, capH, 16), x: topX, y: topY - capH*0.28, z: topZ, tilt: lean*2.6 });
+    capTops.push({ mesh: buildSphere(mr*0.28, 5, 8), x: topX, y: topY + capH*0.60, z: topZ });
+    gills.push({ mesh: buildCyl(mr*0.92, mr*0.22, -0.002, 0.004, 14, true), x: topX, y: topY - capH*0.29, z: topZ });
+  }
+  M.part = buildSphere(0.0075, 5, 7);
+
+  const BGS=[{name:'Escuro',clear:[0.07,0.09,0.12],grid:[0.28,0.36,0.46]},{name:'Claro',clear:[0.89,0.91,0.94],grid:[0.58,0.64,0.72]}];
+  let bgIdx=0; const btnBg=document.getElementById('btn-bg');
+  btnBg.addEventListener('click',()=>{ bgIdx=(bgIdx+1)%BGS.length; btnBg.textContent=`Fundo: ${BGS[bgIdx].name}`; });
+
+  const state={cut:true,lid:true,fae:true,pins:true,grid:true,spin:false,explode:0,xray:0.26,activeId:null};
+  const pinEls=PARTS.map(p=>{ const el=document.createElement('button'); el.className='pin-badge'; el.textContent=p.id; el.title=p.title; el.addEventListener('click',e=>{e.stopPropagation();selectPart(p.id,true);}); pinsLayer.appendChild(el); return {p,el}; });
+  function selectPart(id,move){ state.activeId=(state.activeId===id&&!move)?null:id; rowEls.forEach((b,k)=>b.classList.toggle('active',k===state.activeId)); pinEls.forEach(({p,el})=>el.classList.toggle('active',p.id===state.activeId)); const f=PARTS.find(x=>x.id===state.activeId); if(f){tip.classList.add('show');tipTitle.textContent=`${f.id}. ${f.title} — ${f.price}`;tipDesc.textContent=f.desc;if(move&&f.cam)applyPreset(f.cam,false);}else tip.classList.remove('show'); }
+
+  let yaw=0.52,pitch=0.34,dist=1.08,target=[0,0.16,0],tYaw=yaw,tPitch=pitch,tDist=dist,tTarget=[...target],vp=mat4I();
+  const PRESETS={
+    iso34:{yaw:0.52,pitch:0.34,dist:1.08,target:[0,0.16,0],cut:true,lid:true},
+    closed:{yaw:0.56,pitch:0.32,dist:1.12,target:[0,0.16,0],cut:false,lid:true},
+    side:{yaw:0.0,pitch:0.08,dist:0.98,target:[0,0.16,0],cut:true,lid:true},
+    top:{yaw:0.0,pitch:1.48,dist:0.92,target:[0,0.16,0],cut:false,lid:false},
+    fae:{yaw:1.22,pitch:0.20,dist:0.86,target:[0.22,0.18,0],cut:false,lid:true},
+    cake:{yaw:0.38,pitch:0.20,dist:0.68,target:[-0.08,0.10,0.06],cut:true,lid:true},
+  };
+  const chkCut=document.getElementById('chk-cut'),chkLid=document.getElementById('chk-lid'),chkFae=document.getElementById('chk-fae'),chkPins=document.getElementById('chk-pins'),chkGrid=document.getElementById('chk-grid'),chkSpin=document.getElementById('chk-spin');
+  const rngEx=document.getElementById('rng-explode'),exV=document.getElementById('explode-val'),rngXr=document.getElementById('rng-xray'),xrV=document.getElementById('xray-val');
+  const applyPreset=(name,hl=true)=>{ const p=PRESETS[name]; if(!p)return; tYaw=p.yaw;tPitch=p.pitch;tDist=p.dist;tTarget=[...p.target]; if(p.cut!==undefined){state.cut=p.cut;chkCut.checked=p.cut;} if(p.lid!==undefined){state.lid=p.lid;chkLid.checked=p.lid;} if(hl)document.querySelectorAll('.cam-btn').forEach(b=>b.classList.toggle('active',b.dataset.cam===name)); };
+  document.querySelectorAll('.cam-btn').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.cam)));
+  document.getElementById('btn-reset').onclick=()=>{state.explode=0;rngEx.value=0;exV.textContent='0%';state.xray=0.26;rngXr.value=26;xrV.textContent='26%';selectPart(null,false);applyPreset('iso34');};
+  chkCut.onchange=()=>state.cut=chkCut.checked; chkLid.onchange=()=>state.lid=chkLid.checked; chkFae.onchange=()=>state.fae=chkFae.checked; chkPins.onchange=()=>state.pins=chkPins.checked; chkGrid.onchange=()=>state.grid=chkGrid.checked; chkSpin.onchange=()=>state.spin=chkSpin.checked;
+  rngEx.oninput=()=>{state.explode=rngEx.value/100;exV.textContent=`${rngEx.value}%`;}; rngXr.oninput=()=>{state.xray=rngXr.value/100;xrV.textContent=`${rngXr.value}%`;};
+  document.getElementById('btn-zoom-in').onclick=()=>tDist=Math.max(0.42,tDist*0.84);
+  document.getElementById('btn-zoom-out').onclick=()=>tDist=Math.min(2.8,tDist*1.18);
+
+  let drag=false,lx=0,ly=0,ps=0;
+  canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;tYaw-=(e.clientX-lx)*0.0085;tPitch=Math.max(-1.4,Math.min(1.52,tPitch+(e.clientY-ly)*0.0085));lx=e.clientX;ly=e.clientY;});
+  canvas.addEventListener('pointerup',()=>drag=false);
+  canvas.addEventListener('wheel',e=>{e.preventDefault();tDist=Math.max(0.42,Math.min(2.8,tDist*(e.deltaY>0?1.08:0.92)));},{passive:false});
+  canvas.addEventListener('touchstart',e=>{if(e.touches.length===2)ps=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
+  canvas.addEventListener('touchmove',e=>{if(e.touches.length===2&&ps>0){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);tDist=Math.max(0.42,Math.min(2.8,tDist*(ps/d)));ps=d;}},{passive:true});
+
+  function draw(mesh,model,col,o={}){
+    gl.uniformMatrix4fv(uModel,false,model); gl.uniformMatrix4fv(uMVP,false,mat4Mul(vp,model));
+    gl.uniform3fv(uColor,col); gl.uniform1f(uShininess,o.shine??32); gl.uniform1f(uSpec,o.spec??0.22);
+    gl.uniform1f(uEmit,o.emit??0); gl.uniform1f(uAlpha,o.alpha??1); gl.uniform1f(uLedOn,o.led??0);
+    gl.uniform1f(uMycelium,o.myc??0); gl.uniform1f(uCasing,o.cas??0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,mesh.vbo); gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,0,0); gl.enableVertexAttribArray(aPos);
+    gl.bindBuffer(gl.ARRAY_BUFFER,mesh.nbo); gl.vertexAttribPointer(aNorm,3,gl.FLOAT,false,0,0); gl.enableVertexAttribArray(aNorm);
+    gl.drawArrays(mesh.mode,0,mesh.count);
+  }
+  const resize=()=>{ const dpr=Math.min(window.devicePixelRatio||1,2),w=stage.clientWidth,h=stage.clientHeight; if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);} gl.viewport(0,0,canvas.width,canvas.height); };
+
+  const t0=performance.now();
+  function frame(now){
+    const t=(now-t0)/1000; resize();
+    if(state.spin&&!drag)tYaw+=0.0045;
+    yaw+=(tYaw-yaw)*0.14; pitch+=(tPitch-pitch)*0.14; dist+=(tDist-dist)*0.14;
+    for(let i=0;i<3;i++)target[i]+=(tTarget[i]-target[i])*0.14;
+    const eye=[target[0]+dist*Math.cos(pitch)*Math.sin(yaw),target[1]+dist*Math.sin(pitch),target[2]+dist*Math.cos(pitch)*Math.cos(yaw)];
+    vp=mat4Mul(mat4Persp(Math.PI/4.2,canvas.width/Math.max(1,canvas.height),0.02,20),mat4LookAt(eye,target,[0,1,0]));
+
+    const bg=BGS[bgIdx];
+    gl.clearColor(bg.clear[0],bg.clear[1],bg.clear[2],1);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform3fv(uEye,eye);
+
+    const I=mat4I(),ex=state.explode,mLid=mat4T(0,ex*0.24,0),mCake=mat4T(0,ex*0.04,0),mMush=mat4T(0,ex*0.11,0),ledOn=(state.lid||ex>0.1)?1:0;
+
+    if(state.grid)draw(M.wireGrid,I,bg.grid,{emit:0.9});
+
+    // Opaque colonized bulk substrate cake + casing + black liner + flush of Cubensis!
+    draw(M.cake,mCake,[0.90,0.90,0.88],{myc:1,shine:8,spec:0.04,led:ledOn});
+    draw(M.casing,mCake,[0.24,0.16,0.10],{cas:1,shine:6,spec:0.03,led:ledOn});
+    const blk=[0.09,0.10,0.11];
+    draw(M.linerBot,I,blk,{shine:22,spec:0.15});
+    draw(M.linerBack,I,blk,{shine:22,spec:0.15});
+    if(!state.cut)draw(M.linerFront,I,blk,{shine:22,spec:0.15});
+    draw(M.linerLeft,I,blk,{shine:22,spec:0.15});
+    draw(M.linerRight,I,blk,{shine:22,spec:0.15});
+
+    // Flush of Cubensis mushrooms
+    for(const st of stipes)draw(st,mMush,[0.90,0.86,0.78],{shine:14,spec:0.06,led:ledOn});
+    for(const rg of rings)draw(rg.mesh,mat4Mul(mMush,mat4T(rg.x,rg.y,rg.z)),[0.82,0.77,0.68],{shine:10,spec:0.04,led:ledOn});
+    for(const gl2 of gills)draw(gl2.mesh,mat4Mul(mMush,mat4T(gl2.x,gl2.y,gl2.z)),[0.24,0.16,0.18],{shine:8,spec:0.02});
+    for(const cp of caps)draw(cp.mesh,mat4Mul(mMush,mat4Mul(mat4T(cp.x,cp.y,cp.z),mat4RZ(cp.tilt))),[0.74,0.46,0.18],{shine:38,spec:0.28,led:ledOn});
+    for(const ct of capTops)draw(ct.mesh,mat4Mul(mMush,mat4T(ct.x,ct.y,ct.z)),[0.58,0.32,0.11],{shine:42,spec:0.32,led:ledOn});
+
+    // Digital thermo-hygrometer mounted on right back wall
+    draw(M.hygroBody,I,[0.12,0.13,0.16],{shine:32,spec:0.2});
+    draw(M.hygroScr,I,[0.18,0.88,0.62],{emit:0.85});
+
+    // 6 FAE holes + white micropore discs
+    const faeLowX = [-0.145, 0.145];
+    for(const fx of faeLowX){
+      const mB = mat4Mul(mat4T(fx, 0.135, -D/2-0.001), mat4RX(Math.PI/2));
+      draw(M.faeDisc,mB,[0.96,0.96,0.94],{shine:10,spec:0.04});
+      draw(M.faeHole,mB,[0.74,0.76,0.79],{shine:4,spec:0.02});
+      if(!state.cut){
+        const mF = mat4Mul(mat4T(fx, 0.135, D/2+0.001), mat4RX(Math.PI/2));
+        draw(M.faeDisc,mF,[0.96,0.96,0.94],{shine:10,spec:0.04});
+        draw(M.faeHole,mF,[0.74,0.76,0.79],{shine:4,spec:0.02});
+      }
+    }
+    for(const sx of [-W/2-0.001, W/2+0.001]){
+      const mS = mat4Mul(mat4T(sx, 0.235, 0), mat4RZ(Math.PI/2));
+      draw(M.faeDisc,mS,[0.96,0.96,0.94],{shine:10,spec:0.04});
+      draw(M.faeHole,mS,[0.74,0.76,0.79],{shine:4,spec:0.02});
+    }
+
+    // Translucent PP tub & lid (user controls X-Ray transparency!)
+    const op = state.xray;
+    gl.depthMask(false);
+    const pp=[0.80,0.88,0.94], ppRim=[0.66,0.76,0.84];
+    draw(M.tubBase,I,pp,{shine:48,spec:0.35,alpha:Math.min(0.65,op+0.12)});
+    draw(M.tubBack,I,pp,{shine:48,spec:0.35,alpha:op});
+    draw(M.tubLeft,I,pp,{shine:48,spec:0.35,alpha:op});
+    draw(M.tubRight,I,pp,{shine:48,spec:0.35,alpha:op});
+    if(!state.cut)draw(M.tubFront,I,pp,{shine:48,spec:0.35,alpha:op});
+    draw(M.tubRimB,I,ppRim,{shine:48,spec:0.35,alpha:Math.min(0.85,op+0.25)});
+    draw(M.tubRimL,I,ppRim,{shine:48,spec:0.35,alpha:Math.min(0.85,op+0.25)});
+    draw(M.tubRimR,I,ppRim,{shine:48,spec:0.35,alpha:Math.min(0.85,op+0.25)});
+    if(!state.cut)draw(M.tubRimF,I,ppRim,{shine:48,spec:0.35,alpha:Math.min(0.85,op+0.25)});
+
+    if(state.lid){
+      draw(M.lidPlate,mLid,pp,{shine:56,spec:0.4,alpha:Math.min(0.65,op+0.10)});
+      gl.depthMask(true);
+      draw(M.lidLatchL,mLid,[0.20,0.24,0.28],{shine:38,spec:0.25});
+      draw(M.lidLatchR,mLid,[0.20,0.24,0.28],{shine:38,spec:0.25});
+      draw(M.ledBar,mLid,[0.86,0.89,0.92],{shine:56,spec:0.4});
+      draw(M.ledGlow,mLid,[0.82,0.96,1.0],{emit:0.98});
+      gl.depthMask(false);
+    }
+
+    // Animated FAE & Humidity mist particles (cyan O₂ entering high, soft white mist, faint violet CO₂ exiting low)
+    if(state.fae){
+      for(let i=0;i<20;i++){
+        const u=((t*0.24)+i/20)%1;
+        let x,y,z,col;
+        if(i%3===0){
+          // O2 entering high short walls
+          const side=i%2===0?-1:1;
+          x=side*(W/2+0.10-u*0.28); y=0.235+Math.sin(u*6+i)*0.018; z=Math.cos(i*2.1)*0.06; col=[0.14,0.88,0.98];
+        } else if(i%3===1){
+          // Soft humidity mist hovering above casing
+          x=(Math.sin(t*0.4+i*1.7))*0.20; y=CASE_TOP+0.025+u*0.14; z=(Math.cos(t*0.35+i*2.3))*0.12; col=[0.90,0.96,1.0];
+        } else {
+          // CO2 drifting out low holes
+          const fx=i%2===0?-0.145:0.145;
+          x=fx; y=0.135-u*0.03; z=-(D/2+u*0.12); col=[0.98,0.72,0.24];
+        }
+        draw(M.part,mat4T(x,y,z),col,{emit:0.95,alpha:0.78});
+      }
+    }
+    gl.depthMask(true);
+
+    const w=stage.clientWidth,h=stage.clientHeight;
+    for(const{p,el}of pinEls){ const vis=state.pins&&(!p.show||p.show(state)); if(!vis){el.style.display='none';continue;} const pt=project(p.pos(state.explode),vp,w,h); if(!pt){el.style.display='none';continue;} el.style.display='flex'; el.style.left=pt[0]+'px'; el.style.top=pt[1]+'px'; }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
