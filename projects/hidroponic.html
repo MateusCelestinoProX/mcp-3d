@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hidroponic Full System v2 — 500L Tilápia + 3×100L RAS/Embrapa</title>
+  <title>Tilápia 1.000L — Chácara SV (Real 3D)</title>
   <style>
     :root {
       --glass: rgba(255, 255, 255, 0.06);
@@ -100,8 +100,8 @@
     .lbl-chip.mid   { border-color: rgba(250, 204, 21, 0.80); color: #fef08a; background: rgba(66, 32, 6, 0.80); }
     .lbl-chip.clean { border-color: rgba(34, 211, 238, 0.82); color: #a5f3fc; background: rgba(8, 47, 73, 0.82); }
     .lbl-chip.ret   { border-color: rgba(52, 211, 153, 0.82); color: #a7f3d0; background: rgba(6, 78, 59, 0.82); }
-    .lbl-chip.nft   { border-color: rgba(192, 132, 252, 0.82); color: #e9d5ff; background: rgba(59, 7, 100, 0.80); }
-    .lbl-chip.air   { border-color: rgba(226, 232, 240, 0.72); color: #f8fafc; background: rgba(30, 41, 59, 0.80); }
+    .lbl-chip.air   { border-color: rgba(226, 232, 240, 0.78); color: #f8fafc; background: rgba(30, 41, 59, 0.82); }
+    .lbl-chip.brick { border-color: rgba(248, 113, 113, 0.78); color: #fecaca; background: rgba(69, 10, 10, 0.80); }
     .flow-legend {
       position: absolute; top: 10px; right: 10px;
       display: flex; flex-direction: column; gap: 4px;
@@ -112,13 +112,13 @@
       -webkit-backdrop-filter: blur(12px);
       font-size: 10px; color: #e2e8f0;
       pointer-events: none; z-index: 5;
-      max-width: 245px;
+      max-width: 255px;
     }
     .flow-legend-title { font-size: 9.5px; font-weight: 800; letter-spacing: 0.10em; text-transform: uppercase; color: rgba(255,255,255,0.58); margin-bottom: 1px; }
     .fl-item { display: flex; align-items: center; gap: 6px; line-height: 1.25; }
     .fl-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
     .tip {
-      position: absolute; top: 10px; left: 10px; max-width: min(340px, calc(100% - 260px));
+      position: absolute; top: 10px; left: 10px; max-width: min(350px, calc(100% - 270px));
       padding: 9px 12px; border-radius: 12px; font-size: 12px; line-height: 1.38;
       background: rgba(8,14,24,0.92); border: 1px solid rgba(34,211,238,0.50);
       backdrop-filter: blur(12px); display: none; pointer-events: none; z-index: 6;
@@ -177,15 +177,16 @@
     <div class="bar">
       <div class="btn-row">
         <button data-cam="overview" class="cam-btn active">Visão Geral</button>
-        <button data-cam="tank" class="cam-btn">500L + SLO</button>
-        <button data-cam="rfs" class="cam-btn">G1 Decantador</button>
-        <button data-cam="mbbr" class="cam-btn">G2 Biológico</button>
-        <button data-cam="sump" class="cam-btn">G3 Sump</button>
+        <button data-cam="tank" class="cam-btn">1.000L + Overflow</button>
+        <button data-cam="decant" class="cam-btn">G1 Decantador</button>
+        <button data-cam="filter" class="cam-btn">G2 Filtro</button>
+        <button data-cam="sump" class="cam-btn">G3 Sump + JTB</button>
+        <button data-cam="venturi" class="cam-btn">Venturi 3/8"</button>
         <button data-cam="top" class="cam-btn">Topo</button>
       </div>
       <div class="toggles">
         <label><input id="chk-cut" type="checkbox" checked />Corte</label>
-        <label><input id="chk-lid" type="checkbox" />Tampa 500L</label>
+        <label><input id="chk-lid" type="checkbox" />Tampa 1000L</label>
         <label><input id="chk-flow" type="checkbox" checked />Água/Ar</label>
         <label><input id="chk-labels" type="checkbox" checked />Legendas</label>
         <label><input id="chk-pins" type="checkbox" checked />Pinos</label>
@@ -200,16 +201,16 @@
       <div class="labels-layer" id="labels-layer"></div>
       <div class="pins-layer" id="pins-layer"></div>
       <div class="flow-legend" id="flow-legend">
-        <div class="flow-legend-title">Ciclo RAS / Embrapa (500L + 3×100L)</div>
-        <div class="fl-item"><span class="fl-dot" style="background:#fb923c"></span><span>Laranja (32–40 mm): SLO fundo → G1</span></div>
-        <div class="fl-item"><span class="fl-dot" style="background:#facc15"></span><span>Amarelo (40–50 mm): G1 → G2 (gravidade)</span></div>
-        <div class="fl-item"><span class="fl-dot" style="background:#22d3ee"></span><span>Ciano (40–50 mm): G2 → G3 (gravidade)</span></div>
-        <div class="fl-item"><span class="fl-dot" style="background:#34d399"></span><span>Verde (25 mm): bomba 750–1.000 L/h → 500L</span></div>
-        <div class="fl-item"><span class="fl-dot" style="background:#c084fc"></span><span>Roxo: derivação p/ hortaliças (NFT)</span></div>
-        <div class="fl-item"><span class="fl-dot" style="background:#f8fafc"></span><span>Branco: ar 40–60 L/min (24h)</span></div>
+        <div class="flow-legend-title">Chácara SV (1.000L + 3×80L Real)</div>
+        <div class="fl-item"><span class="fl-dot" style="background:#fb923c"></span><span>Laranja (50 mm): Overflow → G1 fundo (turbilhão)</span></div>
+        <div class="fl-item"><span class="fl-dot" style="background:#facc15"></span><span>Amarelo (50 mm): G1 topo → G2 topo</span></div>
+        <div class="fl-item"><span class="fl-dot" style="background:#22d3ee"></span><span>Ciano (50 mm): G2 fundo → G3 Sump</span></div>
+        <div class="fl-item"><span class="fl-dot" style="background:#34d399"></span><span>Verde (25 mm): JTB 3000 → Venturi</span></div>
+        <div class="fl-item"><span class="fl-dot" style="background:#f8fafc"></span><span>Branco: ar sugado no Venturi (arruela 3/8")</span></div>
+        <div class="fl-item"><span class="fl-dot" style="background:#ef4444"></span><span>Vermelho: registros dreno 50 mm / 32 mm</span></div>
       </div>
       <div class="tip" id="tip"><strong id="tip-title"></strong><span id="tip-desc"></span></div>
-      <div class="hud">Hidroponic v2 • Giro 1–2×/h (500–1.000 L/h) • 15–20 tilápias (máx 10–15 kg) • O₂ &gt;4–5 mg/L • pH 6,5–7,5 • Queda gravitacional</div>
+      <div class="hud">Chácara SV • 1.000L + 3×80L • Bomba JTB 3000 • Overflow 50 mm (galão 20L) • Venturi 25 mm (arruela 3/8") • 60 tilápias • R$ 1.559,84</div>
     </div>
 
     <div class="controls-bottom">
@@ -268,7 +269,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     powerPreference: IS_PREVIEW ? 'low-power' : 'high-performance'
   });
   if (!gl) {
-    showStageError('WebGL indisponível neste navegador para renderizar o Hidroponic Full System 3D.');
+    showStageError('WebGL indisponível neste navegador para renderizar o sistema Tilápia 1.000L 3D.');
     return;
   }
 
@@ -279,39 +280,45 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   canvas.addEventListener('webglcontextrestored', () => { contextLost = false; window.location.reload(); });
 
   // =========================================================
-  // SISTEMA RAS / AQUAPONIA v2 (Embrapa + Padrão Internacional)
-  // 1 Caixa 500L + 3 Galões 100L + SLO + RFS + MBBR K1 + Sump
+  // SISTEMA REAL — CHÁCARA SV / SOBREVIVENCIALISMO (kO1466GX1FE)
+  // 1 Caixa 1.000L sobre base de madeira + 3 Bombonas 80L
+  // Overflow 50 mm c/ galão 20L + Decantador turbilhão
+  // + Filtro (tijolo / bidim / tijolo / argila expandida)
+  // + Sump c/ bomba JTB 3000 + Retorno 25 mm Venturi (arruela 3/8")
   // =========================================================
-  const TK_X = -0.84, TK_Z = 0.0;
-  const TK_RB = 0.44, TK_RT = 0.56, TK_H = 0.64;
+  const TK_X = -0.88, TK_Z = 0.0;
+  const TK_Y = 0.14;                     // Base de madeira eleva a caixa 1.000L
+  const TK_RB = 0.48, TK_RT = 0.60, TK_H = 0.68;
 
-  const G_H = 0.72, G_R = 0.22;
-  const G1_X = 0.14, G1_Z = -0.10;   // G1: Radial Flow Settler (RFS) c/ poço calmante
-  const G2_X = 0.68, G2_Z = -0.10;   // G2: MBBR (leito móvel ~20L K1 + anel de ar)
-  const G3_X = 1.22, G3_Z = -0.10;   // G3: Sump + manta polimento + bomba 750–1.000 L/h
+  const G_H = 0.68, G_R = 0.21;
+  const G1_X = 0.18, G1_Z = -0.06;       // G1 (80L): Decantador c/ joelho 90° (turbilhão)
+  const G2_X = 0.72, G2_Z = -0.06;       // G2 (80L): Filtro (tijolo, bidim, tijolo, argila expandida)
+  const G3_X = 1.26, G3_Z = -0.06;       // G3 (80L): Sump c/ tampa + bomba submersa JTB 3000
 
   const PARTS = [
-    { id: 1, title: 'Caixa 500L (15–20 tilápias)', price: 'R$ 250–380', desc: 'Embrapa: comece com 15–20 juvenis (máx. 10–15 kg de biomassa final). Superlotar gera pico de amônia e queda de O₂.', cam: 'tank', pos: (ex) => [TK_X, TK_H + 0.04 + ex*0.08, TK_Z] },
-    { id: 2, title: 'Captação SLO (fundo → G1)', price: 'R$ 35–55', desc: 'Solids-Lifting Overflow em PVC 32–40 mm: puxa fezes pesadas direto do fundo da caixa 500L e leva ao G1 por gravidade (sem 2ª bomba).', cam: 'tank', pos: () => [TK_X + 0.20, 0.30, -0.06] },
-    { id: 3, title: 'G1 (100L) — Decantador RFS', price: 'R$ 75–130', desc: 'Radial Flow Settler com poço calmante central: a água cai dentro do tubo largo, perde velocidade e os sólidos afundam no fundo antes de subir limpa.', cam: 'rfs', pos: (ex) => [G1_X, G_H + 0.04 + ex*0.14, G1_Z] },
-    { id: 4, title: 'G2 (100L) — MBBR (~20L K1)', price: 'R$ 130–240', desc: 'Reator biológico com mídia K1 em movimento constante (30–40% do volume) agitada por anel difusor de ar. Bactérias convertem NH₃ → NO₂ → NO₃.', cam: 'mbbr', pos: (ex) => [G2_X, G_H + 0.04 + ex*0.14, G2_Z] },
-    { id: 5, title: 'G3 (100L) — Sump + Polimento', price: 'R$ 180–310', desc: 'Manta/esponja no topo segura finos. Bomba submersa real de 750–1.000 L/h (giro 1–2×/h da 500L). Única caixa onde o nível varia.', cam: 'sump', pos: (ex) => [G3_X, G_H + 0.04 + ex*0.14, G3_Z] },
-    { id: 6, title: 'Interligações 40–50 mm', price: 'R$ 45–80', desc: 'Regra de ouro: canos de gravidade entre galões (40–50 mm) DEVEM ser iguais ou maiores que a entrada (32–40 mm) para nunca transbordar.', cam: 'rfs', pos: () => [0.41, 0.56, -0.10] },
-    { id: 7, title: 'Retorno 25 mm + Spray Bar', price: 'R$ 30–60', desc: 'Linha pressurizada verde (25 mm) devolve a água em barra-choveiro acima da lâmina d’água para oxigenar. Tem derivação opcional roxa para NFT.', cam: 'overview', pos: () => [TK_X + 0.36, 0.88, 0.22] },
-    { id: 8, title: 'Compressor 40–60 L/min (24h)', price: 'R$ 120–240', desc: 'Crítico: mantém O₂ > 4–5 mg/L na caixa 500L (pedra porosa) e agita a mídia K1 no G2. Tenha aerador a bateria para quedas de luz.', cam: 'mbbr', pos: () => [-0.18, 0.14, 0.40] },
+    { id: 1, title: "Caixa d'Água 1.000L + Base", price: 'R$ 394,56', desc: "Caixa plástica 1.000L assentada sobre base baixa de madeira/tábuas para ganhar altura gravitacional sobre as 3 bombonas de 80L.", cam: 'tank', pos: (ex) => [TK_X, TK_Y + TK_H + 0.05 + ex*0.08, TK_Z] },
+    { id: 2, title: 'Dreno Fundo 50 mm + Registro', price: 'R$ 24,93+', desc: 'Flange soldável 50 mm + registro de esfera no fundo lateral da caixa 1.000L para esvaziamento e limpeza rápida.', cam: 'tank', pos: () => [TK_X - 0.12, TK_Y + 0.07, TK_RB + 0.12] },
+    { id: 3, title: 'Overflow 50 mm + Galão 20L', price: 'PVC 50 mm', desc: 'Tubo 50 mm dentro de galão de 20L cortado (fresta no fundo suga dejetos sem sugar peixes) + tee 50 mm de segurança no topo + curvas 90°.', cam: 'tank', pos: () => [TK_X + 0.22, TK_Y + 0.42, -0.06] },
+    { id: 4, title: 'G1 (80L) — Decantador Turbilhão', price: 'R$ 60,00', desc: 'Bombona reta de 80L: entrada 50 mm desce perto do fundo com joelho 90° interno criando turbilhão para os sólidos decantarem no fundo.', cam: 'decant', pos: (ex) => [G1_X, G_H + 0.05 + ex*0.14, G1_Z] },
+    { id: 5, title: 'Dreno de Lodo 32 mm + Registro', price: 'R$ 43,45', desc: 'Flange 32 mm (R$ 23,25) + registro 32 mm (R$ 20,20) na base do decantador G1 para purga periódica do lodo.', cam: 'decant', pos: () => [G1_X, 0.07, G1_Z + G_R + 0.10] },
+    { id: 6, title: 'G2 (80L) — Filtro Tijolo/Bidim/Argila', price: 'R$ 132,53', desc: 'Fluxo de cima para baixo. De baixo p/ cima: pedaços de tijolo → manta bidim geotêxtil (3 m) → tijolo → 20 kg argila expandida (c/ tijolos no topo p/ não boiar).', cam: 'filter', pos: (ex) => [G2_X, G_H + 0.05 + ex*0.14, G2_Z] },
+    { id: 7, title: 'G3 (80L) — Sump com Tampa', price: 'R$ 60,00', desc: '3ª bombona de 80L: recebe a água limpa do fundo do G2 por cano 50 mm. A tampa reduz evaporação e protege a saída do retorno 25 mm.', cam: 'sump', pos: (ex) => [G3_X, G_H + 0.05 + ex*0.14, G3_Z] },
+    { id: 8, title: 'Bomba Submersa JTB 3000', price: 'R$ 429,00', desc: 'Motor d’água JTB 3000 dentro do Sump (G3), adaptador 25 mm × 3/4" p/ PVC rígido 25 mm e 10 m de fio paralelo 1,5 mm.', cam: 'sump', pos: () => [G3_X, 0.18, G3_Z + 0.06] },
+    { id: 9, title: 'Retorno 25 mm + Venturi 3/8"', price: 'R$ 66,35', desc: 'Sem compressor de ar: luva 25 mm com arruela metálica 3/8" + tee 25 mm (tubo de ar acima da água) + joelho 45° geram microbolhas e giro silencioso.', cam: 'venturi', pos: () => [TK_X + 0.24, TK_Y + 0.72, 0.26] },
+    { id: 10, title: '60 Tilápias (Juvenis 50 dias)', price: 'R$ 45,00', desc: 'Meta inicial do vídeo: até 100 alevinos; estocagem real mostrada: 60 peixes (2 meses) aclimatados 10–15 min e ração 2 mm (24% proteína).', cam: 'tank', pos: () => [TK_X - 0.16, TK_Y + 0.34, 0.18] },
   ];
 
-  // Rótulos limpos e espaçados (validados sem sobreposição)
+  // Rótulos limpos e espaçados
   const LABELS = [
-    { text: '500L • 15–20 tilápias', cls: 'clean', pos: (ex) => [TK_X - 0.18, TK_H + 0.26 + ex*0.12, -0.05] },
-    { text: 'SLO fundo (32–40 mm)', cls: 'dirty', pos: () => [TK_X + 0.10, 0.08, 0.28] },
-    { text: 'G1 RFS • Poço calmante', cls: 'dirty', pos: (ex) => [G1_X, G_H + 0.14 + ex*0.14, G1_Z] },
-    { text: 'G2 MBBR • ~20L K1', cls: 'mid', pos: (ex) => [G2_X, G_H + 0.28 + ex*0.14, G2_Z] },
-    { text: 'G3 Sump • 750–1.000 L/h', cls: 'ret', pos: (ex) => [G3_X, G_H + 0.14 + ex*0.14, G3_Z] },
-    { text: '← Retorno 25 mm (choveiro)', cls: 'ret', pos: () => [0.22, 1.07, 0.22] },
-    { text: 'Derivação NFT →', cls: 'nft', pos: () => [G3_X + 0.22, 0.62, 0.30] },
-    { text: 'Ar 40–60 L/min (24h)', cls: 'air', pos: () => [-0.18, 0.02, 0.56] },
-    { text: 'Dreno lodo ↓', cls: 'dirty', pos: () => [G1_X, 0.06, G1_Z + G_R + 0.18] },
+    { text: '1.000L • 60 tilápias (sobre base)', cls: 'clean', pos: (ex) => [TK_X - 0.14, TK_Y + TK_H + 0.28 + ex*0.10, -0.02] },
+    { text: 'Galão 20L + Overflow 50 mm', cls: 'dirty', pos: () => [TK_X + 0.24, TK_Y + 0.20, 0.24] },
+    { text: 'Dreno 50 mm ↓', cls: 'brick', pos: () => [TK_X - 0.20, TK_Y - 0.02, TK_RB + 0.18] },
+    { text: 'G1 Decantador • Turbilhão', cls: 'dirty', pos: (ex) => [G1_X, G_H + 0.16 + ex*0.14, G1_Z] },
+    { text: 'Dreno lodo 32 mm ↓', cls: 'brick', pos: () => [G1_X, 0.02, G1_Z + G_R + 0.20] },
+    { text: 'G2 Filtro • Tijolo/Bidim/Argila', cls: 'mid', pos: (ex) => [G2_X, G_H + 0.30 + ex*0.14, G2_Z] },
+    { text: 'G3 Sump • Bomba JTB 3000', cls: 'ret', pos: (ex) => [G3_X, G_H + 0.16 + ex*0.14, G3_Z] },
+    { text: '← Retorno 25 mm (JTB 3000)', cls: 'ret', pos: () => [0.22, 1.07, 0.24] },
+    { text: 'Venturi (arruela 3/8" + ar)', cls: 'air', pos: () => [TK_X + 0.30, TK_Y + 0.88, 0.30] },
   ];
 
   const partsGrid = document.getElementById('parts-grid');
@@ -363,7 +370,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
 
   function compile(t,s) {
     const sh=gl.createShader(t); gl.shaderSource(sh,s); gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh,gl.COMPILE_STATUS)) { console.error('[Hidroponic v2] Shader error:', gl.getShaderInfoLog(sh)); return null; }
+    if (!gl.getShaderParameter(sh,gl.COMPILE_STATUS)) { console.error('[Tilapia 1000L] Shader error:', gl.getShaderInfoLog(sh)); return null; }
     return sh;
   }
   const vs=compile(gl.VERTEX_SHADER,VS), fs=compile(gl.FRAGMENT_SHADER,FS);
@@ -387,19 +394,21 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   const project=(p,m,w,h)=>{const cx=m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],cy=m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],cz=m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14],cw=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];if(cw<=0.01)return null;const nx=cx/cw,ny=cy/cw,nz=cz/cw;if(Math.abs(nx)>1.08||Math.abs(ny)>1.08||nz<-1||nz>1)return null;return[(nx*0.5+0.5)*w,(-ny*0.5+0.5)*h];};
 
   const I=mat4SetI(new Float32Array(16)), mProj=new Float32Array(16), mView=new Float32Array(16), vp=new Float32Array(16);
-  const mMVP=new Float32Array(16), mLid=new Float32Array(16), mBar=new Float32Array(16), mK1=new Float32Array(16), mFish=new Float32Array(16), mPart=new Float32Array(16);
+  const mMVP=new Float32Array(16), mLid=new Float32Array(16), mBar=new Float32Array(16), mFish=new Float32Array(16), mPart=new Float32Array(16);
   const eye=new Float32Array(3);
 
   // Colors
-  const C_TANK=new Float32Array([0.08,0.36,0.78]), C_TANK_RIM=new Float32Array([0.06,0.28,0.62]);
-  const C_W_MAIN=new Float32Array([0.10,0.64,0.86]), C_W_G1=new Float32Array([0.52,0.42,0.26]), C_W_G2=new Float32Array([0.14,0.56,0.74]), C_W_G3=new Float32Array([0.08,0.72,0.78]);
-  const C_B1=new Float32Array([0.18,0.44,0.82]), C_B2=new Float32Array([0.10,0.56,0.76]), C_B3=new Float32Array([0.10,0.62,0.54]);
-  const C_SLUDGE=new Float32Array([0.28,0.20,0.12]), C_WELL=new Float32Array([0.78,0.82,0.88]), C_BIO=new Float32Array([0.94,0.90,0.76]);
-  const C_PAD=new Float32Array([0.82,0.92,0.98]), C_PUMP=new Float32Array([0.14,0.16,0.20]), C_AIRP=new Float32Array([0.20,0.24,0.30]);
-  const C_VALVE=new Float32Array([0.92,0.22,0.18]), C_RING=new Float32Array([0.24,0.82,0.96]);
+  const C_TANK=new Float32Array([0.07,0.36,0.80]), C_TANK_RIM=new Float32Array([0.05,0.26,0.62]);
+  const C_WOOD=new Float32Array([0.48,0.32,0.18]), C_JUG=new Float32Array([0.82,0.90,0.96]);
+  const C_W_MAIN=new Float32Array([0.10,0.64,0.86]), C_W_G1=new Float32Array([0.50,0.40,0.25]), C_W_G2=new Float32Array([0.14,0.56,0.74]), C_W_G3=new Float32Array([0.08,0.72,0.78]);
+  const C_B1=new Float32Array([0.12,0.40,0.82]), C_B2=new Float32Array([0.10,0.44,0.82]), C_B3=new Float32Array([0.08,0.42,0.78]);
+  const C_SLUDGE=new Float32Array([0.28,0.20,0.12]);
+  const C_BRICK=new Float32Array([0.68,0.30,0.18]), C_BIDIM=new Float32Array([0.84,0.86,0.88]), C_CLAY=new Float32Array([0.42,0.24,0.14]);
+  const C_PUMP=new Float32Array([0.14,0.16,0.20]), C_METAL=new Float32Array([0.80,0.84,0.88]);
+  const C_VALVE=new Float32Array([0.92,0.22,0.18]);
   const C_FISH=new Float32Array([0.82,0.86,0.90]), C_FISH2=new Float32Array([0.58,0.66,0.74]);
   const C_DIRTY=new Float32Array([0.98,0.56,0.20]), C_MID=new Float32Array([0.96,0.78,0.14]), C_CLEAN=new Float32Array([0.14,0.82,0.96]);
-  const C_RET=new Float32Array([0.16,0.84,0.54]), C_NFT=new Float32Array([0.75,0.52,0.98]), C_AIR=new Float32Array([0.94,0.97,1.0]);
+  const C_RET=new Float32Array([0.16,0.84,0.54]), C_AIR=new Float32Array([0.94,0.97,1.0]);
   const C_DECK=new Float32Array([0.15,0.19,0.25]);
 
   // Geometry helpers
@@ -414,99 +423,170 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   const catmull=(ctrl,subs=8)=>{const out=[];for(let i=0;i<ctrl.length-1;i++){const p0=ctrl[Math.max(0,i-1)],p1=ctrl[i],p2=ctrl[i+1],p3=ctrl[Math.min(ctrl.length-1,i+2)];for(let s=0;s<subs;s++){const t=s/subs,t2=t*t,t3=t2*t,cr=(a,b,c,d)=>0.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);out.push([cr(p0[0],p1[0],p2[0],p3[0]),cr(p0[1],p1[1],p2[1],p3[1]),cr(p0[2],p1[2],p2[2],p3[2])]);}}out.push(ctrl[ctrl.length-1]);return out;};
   const addTube=(buf,pts,r,segs=10)=>{const F=[];for(let i=0;i<pts.length;i++){const p=pts[i],pv=pts[Math.max(0,i-1)],nx=pts[Math.min(pts.length-1,i+1)];let tx=nx[0]-pv[0],ty=nx[1]-pv[1],tz=nx[2]-pv[2];const tl=Math.hypot(tx,ty,tz)||1;tx/=tl;ty/=tl;tz/=tl;const ref=Math.abs(ty)<0.9?[0,1,0]:[1,0,0];let ux=ty*ref[2]-tz*ref[1],uy=tz*ref[0]-tx*ref[2],uz=tx*ref[1]-ty*ref[0];const ul=Math.hypot(ux,uy,uz)||1;ux/=ul;uy/=ul;uz/=ul;F.push({p,n:[ux,uy,uz],b:[ty*uz-tz*uy,tz*ux-tx*uz,tx*uy-ty*ux]});}for(let i=0;i<F.length-1;i++){const f0=F[i],f1=F[i+1];for(let j=0;j<segs;j++){const a0=j/segs*Math.PI*2,a1=(j+1)/segs*Math.PI*2,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);const dir=(f,c,s)=>[f.n[0]*c+f.b[0]*s,f.n[1]*c+f.b[1]*s,f.n[2]*c+f.b[2]*s],vx=(f,n)=>[f.p[0]+n[0]*r,f.p[1]+n[1]*r,f.p[2]+n[2]*r],n0=dir(f0,c0,s0),n1=dir(f0,c1,s1),n2=dir(f1,c1,s1),n3=dir(f1,c0,s0);pushQuad(buf,vx(f0,n0),vx(f0,n1),vx(f1,n2),vx(f1,n3),n0,n1,n2,n3);}}};
   const buildCone=(r,h,ox,oy,oz,dx,dy,dz)=>{const b=createBuf(),len=Math.hypot(dx,dy,dz)||1;dx/=len;dy/=len;dz/=len;const ref=Math.abs(dy)<0.9?[0,1,0]:[1,0,0];let ux=dy*ref[2]-dz*ref[1],uy=dz*ref[0]-dx*ref[2],uz=dx*ref[1]-dy*ref[0];const ul=Math.hypot(ux,uy,uz)||1;ux/=ul;uy/=ul;uz/=ul;const bx=dy*uz-dz*uy,by=dz*ux-dx*uz,bz=dx*uy-dy*ux,tip=[ox+dx*h,oy+dy*h,oz+dz*h];for(let i=0;i<12;i++){const a0=i/12*Math.PI*2,a1=(i+1)/12*Math.PI*2,p0=[ox+(ux*Math.cos(a0)+bx*Math.sin(a0))*r,oy+(uy*Math.cos(a0)+by*Math.sin(a0))*r,oz+(uz*Math.cos(a0)+bz*Math.sin(a0))*r],p1=[ox+(ux*Math.cos(a1)+bx*Math.sin(a1))*r,oy+(uy*Math.cos(a1)+by*Math.sin(a1))*r,oz+(uz*Math.cos(a1)+bz*Math.sin(a1))*r];pushTri(b,p0,p1,tip);pushTri(b,[ox,oy,oz],p1,p0,[-dx,-dy,-dz],[-dx,-dy,-dz],[-dx,-dy,-dz]);}return makeMesh(b.P,b.N);};
-  const buildWireGrid=()=>{const P=[],N=[];for(let k=-6;k<=6;k++){const c=k*0.26;P.push(-1.58,0,c,1.58,0,c,c*1.25,0,-1.0,c*1.25,0,1.0);N.push(0,1,0,0,1,0,0,1,0,0,1,0);}return makeMesh(P,N,gl.LINES);};
+  const buildWireGrid=()=>{const P=[],N=[];for(let k=-6;k<=6;k++){const c=k*0.26;P.push(-1.62,0,c,1.62,0,c,c*1.25,0,-1.0,c*1.25,0,1.0);N.push(0,1,0,0,1,0,0,1,0,0,1,0);}return makeMesh(P,N,gl.LINES);};
   const buildBarrel=(x,z,full=true)=>{const b=createBuf();addWallArc(b,G_R,G_R,0,G_H,0.010,full?0:Math.PI*0.85,full?Math.PI*2:Math.PI*2.15,34,x,z);addWallArc(b,G_R+0.010,G_R+0.010,0.02,0.055,0.012,0,Math.PI*2,32,x,z);addWallArc(b,G_R+0.010,G_R+0.010,0.34,0.375,0.012,0,Math.PI*2,32,x,z);addWallArc(b,G_R+0.010,G_R+0.010,G_H-0.032,G_H,0.014,0,Math.PI*2,32,x,z);addCyl(b,G_R,G_R,0,0.014,28,true,x,0,z);return makeMesh(b.P,b.N);};
-  const buildFishMesh=()=>{const b=createBuf(),lat=6,lon=10,rx=0.068,ry=0.028,rz=0.016;for(let i=0;i<lat;i++){const p0=i/lat*Math.PI,p1=(i+1)/lat*Math.PI;for(let j=0;j<lon;j++){const t0=j/lon*Math.PI*2,t1=(j+1)/lon*Math.PI*2,pt=(p,t)=>[Math.cos(p)*rx,Math.sin(p)*Math.cos(t)*ry,Math.sin(p)*Math.sin(t)*rz];pushQuad(b,pt(p0,t0),pt(p0,t1),pt(p1,t1),pt(p1,t0));}}pushTri(b,[-rx+0.008,0,0],[-rx-0.034,0.028,0],[-rx-0.034,-0.028,0],[0,0,1],[0,0,1],[0,0,1]);pushTri(b,[0.025,ry-0.002,0],[-0.038,ry+0.016,0],[-0.030,ry-0.002,0],[0,0,1],[0,0,1],[0,0,1]);return makeMesh(b.P,b.N);};
+  const buildFishMesh=()=>{const b=createBuf(),lat=6,lon=10,rx=0.064,ry=0.026,rz=0.015;for(let i=0;i<lat;i++){const p0=i/lat*Math.PI,p1=(i+1)/lat*Math.PI;for(let j=0;j<lon;j++){const t0=j/lon*Math.PI*2,t1=(j+1)/lon*Math.PI*2,pt=(p,t)=>[Math.cos(p)*rx,Math.sin(p)*Math.cos(t)*ry,Math.sin(p)*Math.sin(t)*rz];pushQuad(b,pt(p0,t0),pt(p0,t1),pt(p1,t1),pt(p1,t0));}}pushTri(b,[-rx+0.008,0,0],[-rx-0.032,0.026,0],[-rx-0.032,-0.026,0],[0,0,1],[0,0,1],[0,0,1]);pushTri(b,[0.022,ry-0.002,0],[-0.034,ry+0.015,0],[-0.028,ry-0.002,0],[0,0,1],[0,0,1],[0,0,1]);return makeMesh(b.P,b.N);};
 
   // =========================================================
-  // BUILD SCENE MESHES
+  // BUILD SCENE MESHES (REAL CHÁCARA SV LAYOUT)
   // =========================================================
   const M = {};
   M.wireGrid = buildWireGrid();
-  const bDeck = createBuf(); addBox(bDeck, 3.08, 0.025, 1.38, 0.19, -0.014, 0.0); M.deck = makeMesh(bDeck.P, bDeck.N);
+  const bDeck = createBuf(); addBox(bDeck, 3.16, 0.025, 1.46, 0.20, -0.014, 0.0); M.deck = makeMesh(bDeck.P, bDeck.N);
 
-  // 500L Main Fish Tank
+  // Wooden plank platform elevating the 1.000L tank
+  const bWood = createBuf();
+  addBox(bWood, 1.08, 0.04, 1.08, TK_X, 0.12, TK_Z);
+  for (let i=-1; i<=1; i++) addBox(bWood, 0.12, 0.10, 1.04, TK_X + i*0.42, 0.05, TK_Z);
+  M.woodBase = makeMesh(bWood.P, bWood.N);
+
+  // 1.000L Main Fish Tank (elevated at TK_Y)
   const bTkFull=createBuf(), bTkCut=createBuf(), bTkRim=createBuf(), bTkLid=createBuf();
-  addWallArc(bTkFull,TK_RB,TK_RT,0,TK_H,0.016,0,Math.PI*2,48,TK_X,TK_Z); addCyl(bTkFull,TK_RB,TK_RB,0,0.018,42,true,TK_X,0,TK_Z);
-  addWallArc(bTkCut,TK_RB,TK_RT,0,TK_H,0.016,Math.PI*0.86,Math.PI*2.14,40,TK_X,TK_Z); addCyl(bTkCut,TK_RB,TK_RB,0,0.018,42,true,TK_X,0,TK_Z);
-  addWallArc(bTkRim,TK_RT+0.020,TK_RT+0.020,TK_H-0.035,TK_H+0.008,0.032,0,Math.PI*2,48,TK_X,TK_Z);
-  addCyl(bTkLid,TK_RT+0.028,TK_RT+0.028,TK_H+0.006,TK_H+0.030,48,true,TK_X,0,TK_Z);
+  addWallArc(bTkFull,TK_RB,TK_RT,TK_Y,TK_Y+TK_H,0.016,0,Math.PI*2,48,TK_X,TK_Z); addCyl(bTkFull,TK_RB,TK_RB,TK_Y,TK_Y+0.018,42,true,TK_X,0,TK_Z);
+  addWallArc(bTkCut,TK_RB,TK_RT,TK_Y,TK_Y+TK_H,0.016,Math.PI*0.86,Math.PI*2.14,40,TK_X,TK_Z); addCyl(bTkCut,TK_RB,TK_RB,TK_Y,TK_Y+0.018,42,true,TK_X,0,TK_Z);
+  addWallArc(bTkRim,TK_RT+0.020,TK_RT+0.020,TK_Y+TK_H-0.035,TK_Y+TK_H+0.008,0.032,0,Math.PI*2,48,TK_X,TK_Z);
+  addCyl(bTkLid,TK_RT+0.028,TK_RT+0.028,TK_Y+TK_H+0.006,TK_Y+TK_H+0.030,48,true,TK_X,0,TK_Z);
   M.tankFull=makeMesh(bTkFull.P,bTkFull.N); M.tankCut=makeMesh(bTkCut.P,bTkCut.N); M.tankRim=makeMesh(bTkRim.P,bTkRim.N); M.tankLid=makeMesh(bTkLid.P,bTkLid.N);
 
-  // 3 × 100L Barrels
+  // Tank bottom 50 mm drain pipe + red ball valve
+  const bTkDrain = createBuf();
+  addTube(bTkDrain, [[TK_X-0.12, TK_Y+0.07, TK_RB-0.04], [TK_X-0.12, TK_Y+0.07, TK_RB+0.14]], 0.025, 10);
+  M.tankDrain = makeMesh(bTkDrain.P, bTkDrain.N);
+  const bTkValve = createBuf();
+  addBox(bTkValve, 0.055, 0.055, 0.08, TK_X-0.12, TK_Y+0.07, TK_RB+0.10);
+  addBox(bTkValve, 0.10, 0.018, 0.022, TK_X-0.12, TK_Y+0.115, TK_RB+0.10);
+  M.tankValve = makeMesh(bTkValve.P, bTkValve.N);
+
+  // Cut 20L jug ("galão 20L cortado") guarding bottom overflow intake
+  const bJug = createBuf();
+  addWallArc(bJug, 0.105, 0.105, TK_Y+0.045, TK_Y+0.34, 0.008, 0, Math.PI*2, 24, TK_X+0.20, -0.06);
+  M.jug20 = makeMesh(bJug.P, bJug.N);
+
+  // 3 × 80L Straight-Walled Bombonas
   M.g1Full=buildBarrel(G1_X,G1_Z,true); M.g1Cut=buildBarrel(G1_X,G1_Z,false);
   M.g2Full=buildBarrel(G2_X,G2_Z,true); M.g2Cut=buildBarrel(G2_X,G2_Z,false);
   M.g3Full=buildBarrel(G3_X,G3_Z,true); M.g3Cut=buildBarrel(G3_X,G3_Z,false);
 
-  // G1 internal RFS Stilling Well (poço calmante central!) + sludge zone
-  const bWell = createBuf();
-  addWallArc(bWell, 0.095, 0.095, 0.24, 0.61, 0.008, 0, Math.PI*2, 26, G1_X, G1_Z);
-  M.rfsWell = makeMesh(bWell.P, bWell.N);
-  const bSludge = createBuf(); addCyl(bSludge, G_R-0.018, G_R-0.030, 0.016, 0.14, 24, true, G1_X, 0, G1_Z); M.sludge = makeMesh(bSludge.P, bSludge.N);
+  // G3 Sump Lid (real video has lid with 25 mm return pipe passing through)
+  const bG3Lid = createBuf();
+  addCyl(bG3Lid, G_R+0.015, G_R+0.015, G_H, G_H+0.024, 30, true, G3_X, 0, G3_Z);
+  M.g3Lid = makeMesh(bG3Lid.P, bG3Lid.N);
 
-  // G2 internal aeration ring + K1 media batch (rotating continuously!)
-  const bRing = createBuf();
-  const rPts = []; for (let i=0;i<=24;i++){ const a=i/24*Math.PI*2; rPts.push([G2_X+Math.cos(a)*0.11, 0.09, G2_Z+Math.sin(a)*0.11]); }
-  addTube(bRing, rPts, 0.012, 8);
-  M.airRing = makeMesh(bRing.P, bRing.N);
+  // G1 Sludge bed + 32 mm bottom drain valve
+  const bSludge = createBuf(); addCyl(bSludge, G_R-0.018, G_R-0.030, 0.016, 0.13, 24, true, G1_X, 0, G1_Z); M.sludge = makeMesh(bSludge.P, bSludge.N);
+  const bG1Valve = createBuf();
+  addTube(bG1Valve, [[G1_X, 0.06, G1_Z+G_R-0.01], [G1_X, 0.06, G1_Z+G_R+0.12]], 0.018, 10);
+  M.g1Drain = makeMesh(bG1Valve.P, bG1Valve.N);
+  const bValve = createBuf();
+  addBox(bValve, 0.048, 0.048, 0.075, G1_X, 0.06, G1_Z+G_R+0.07);
+  addBox(bValve, 0.088, 0.016, 0.020, G1_X, 0.10, G1_Z+G_R+0.07);
+  M.valve = makeMesh(bValve.P, bValve.N);
+
+  // G2 REAL FILTER LAYERS (bottom -> top):
+  // 1) pedaços de tijolo -> 2) manta bidim -> 3) camada de tijolo -> 4) 20kg argila expandida -> 5) tijolos peso no topo
+  const bBrick1 = createBuf(); addCyl(bBrick1, G_R-0.018, G_R-0.018, 0.02, 0.14, 24, true, G2_X, 0, G2_Z); M.brick1 = makeMesh(bBrick1.P, bBrick1.N);
+  const bBidim  = createBuf(); addCyl(bBidim, G_R-0.016, G_R-0.016, 0.14, 0.18, 24, true, G2_X, 0, G2_Z); M.bidim = makeMesh(bBidim.P, bBidim.N);
+  const bBrick2 = createBuf(); addCyl(bBrick2, G_R-0.018, G_R-0.018, 0.18, 0.29, 24, true, G2_X, 0, G2_Z); M.brick2 = makeMesh(bBrick2.P, bBrick2.N);
 
   let seed=9; const rnd=()=>(seed=(seed*16807)%2147483647,(seed-1)/2147483646);
-  const bBio = createBuf();
-  for (let i=0;i<38;i++) {
-    const r=(G_R-0.052)*Math.sqrt(rnd()), a=rnd()*Math.PI*2, yy=0.14+rnd()*0.36;
-    addSphere(bBio, 0.024, 4, 6, Math.cos(a)*r, yy, Math.sin(a)*r);
+  const bClay = createBuf();
+  for (let i=0;i<46;i++) {
+    const r=(G_R-0.042)*Math.sqrt(rnd()), a=rnd()*Math.PI*2, yy=0.31+rnd()*0.15;
+    addSphere(bClay, 0.026, 4, 6, G2_X+Math.cos(a)*r, yy, G2_Z+Math.sin(a)*r);
   }
-  M.bioLocal = makeMesh(bBio.P, bBio.N);
+  M.clay = makeMesh(bClay.P, bClay.N);
 
-  // G3 polishing pad (manta acrílica/esponja) + submerged pump
-  const bPad = createBuf(); addCyl(bPad, G_R-0.022, G_R-0.022, 0.42, 0.455, 24, true, G3_X, 0, G3_Z); M.polishPad = makeMesh(bPad.P, bPad.N);
-  const bPump = createBuf(); addBox(bPump, 0.13, 0.13, 0.11, G3_X, 0.085, G3_Z); addCyl(bPump, 0.022, 0.022, 0.15, 0.19, 12, true, G3_X, 0, G3_Z); M.pump = makeMesh(bPump.P, bPump.N);
+  const bTopBricks = createBuf();
+  addBox(bTopBricks, 0.12, 0.048, 0.075, G2_X-0.05, 0.505, G2_Z-0.04);
+  addBox(bTopBricks, 0.11, 0.048, 0.075, G2_X+0.06, 0.505, G2_Z+0.05);
+  M.topBricks = makeMesh(bTopBricks.P, bTopBricks.N);
 
-  // Air compressor + G1 sludge ball valve
-  const bAirP = createBuf(); addBox(bAirP, 0.15, 0.095, 0.105, -0.18, 0.048, 0.36); M.airPump = makeMesh(bAirP.P, bAirP.N);
-  const bValve = createBuf(); addBox(bValve, 0.05, 0.05, 0.08, G1_X, 0.055, G1_Z+G_R+0.055); addBox(bValve, 0.09, 0.016, 0.02, G1_X, 0.095, G1_Z+G_R+0.070); M.valve = makeMesh(bValve.P, bValve.N);
+  // G3 Submerged Pump JTB 3000 + adapter 25 mm x 3/4"
+  const bPump = createBuf();
+  addBox(bPump, 0.14, 0.13, 0.11, G3_X, 0.085, G3_Z);
+  addCyl(bPump, 0.024, 0.024, 0.15, 0.20, 12, true, G3_X, 0, G3_Z);
+  M.pump = makeMesh(bPump.P, bPump.N);
 
-  // Water volumes — strict descending hydraulic head for real gravity flow!
-  // 500L (0.58 m) -> SLO crest (0.55 m) -> G1 (0.53 m) -> crest (0.50 m) -> G2 (0.48 m) -> crest (0.45 m) -> G3 sump (0.40 m)
-  const bWMain=createBuf(); addCyl(bWMain,TK_RB-0.022,TK_RT-0.020,0.024,0.58,40,true,TK_X,0,TK_Z); M.waterMain=makeMesh(bWMain.P,bWMain.N);
+  // Water volumes (strict real gravity drop from elevated 1.000L tank -> G1 -> G2 -> G3)
+  const bWMain=createBuf(); addCyl(bWMain,TK_RB-0.022,TK_RT-0.020,TK_Y+0.024,TK_Y+0.60,40,true,TK_X,0,TK_Z); M.waterMain=makeMesh(bWMain.P,bWMain.N);
   const bW1=createBuf(), bW2=createBuf(), bW3=createBuf();
-  addCyl(bW1, G_R-0.015, G_R-0.015, 0.08, 0.53, 28, true, G1_X, 0, G1_Z);
-  addCyl(bW2, G_R-0.015, G_R-0.015, 0.02, 0.48, 28, true, G2_X, 0, G2_Z);
-  addCyl(bW3, G_R-0.015, G_R-0.015, 0.02, 0.40, 28, true, G3_X, 0, G3_Z);
+  addCyl(bW1, G_R-0.015, G_R-0.015, 0.08, 0.60, 28, true, G1_X, 0, G1_Z);
+  addCyl(bW2, G_R-0.015, G_R-0.015, 0.02, 0.56, 28, true, G2_X, 0, G2_Z);
+  addCyl(bW3, G_R-0.015, G_R-0.015, 0.02, 0.46, 28, true, G3_X, 0, G3_Z);
   M.w1=makeMesh(bW1.P,bW1.N); M.w2=makeMesh(bW2.P,bW2.N); M.w3=makeMesh(bW3.P,bW3.N);
 
-  // PVC Pipes — real gravity-fed head drop (500L 0.58 -> SLO 0.55 -> G1 0.53 -> 0.50 -> G2 0.48 -> 0.45 -> G3 0.40)
-  const ptsSLO   = catmull([[TK_X+0.04,0.06,TK_Z-0.04],[TK_X+0.26,0.06,TK_Z-0.08],[TK_X+0.44,0.08,-0.10],[TK_X+0.48,0.55,-0.10],[-0.08,0.55,-0.10],[G1_X,0.55,G1_Z],[G1_X,0.34,G1_Z]], 8);
-  const ptsMid   = catmull([[G1_X+0.18,0.50,G1_Z],[0.41,0.50,-0.10],[G2_X-0.14,0.50,G2_Z],[G2_X-0.14,0.18,G2_Z]], 8);
-  const ptsClean = catmull([[G2_X+0.18,0.45,G2_Z],[0.95,0.45,-0.10],[G3_X-0.12,0.45,G3_Z],[G3_X-0.12,0.43,G3_Z]], 8);
-  const ptsRet   = catmull([[G3_X,0.18,G3_Z],[G3_X,0.88,0.08],[G3_X,0.88,0.22],[0.20,0.88,0.22],[TK_X+0.18,0.88,0.22],[TK_X+0.18,0.62,0.22]], 8);
-  const ptsNFT   = catmull([[G3_X,0.72,0.14],[G3_X+0.18,0.66,0.26],[G3_X+0.30,0.60,0.32]], 6);
-  const ptsAir1  = catmull([[-0.18,0.09,0.36],[-0.55,0.22,0.38],[TK_X-0.18,0.68,0.20],[TK_X-0.18,0.10,0.18]], 8);
-  const ptsAir2  = catmull([[-0.12,0.09,0.36],[0.42,0.28,0.26],[G2_X,0.74,0.08],[G2_X+0.11,0.09,G2_Z]], 8);
+  // PVC Pipes (exact Chácara SV diameters & routing)
+  // Overflow 50 mm inside 20L jug -> curves 90° -> G1 bottom with internal elbow 90° (swirl)
+  const ptsOverflow = catmull([
+    [TK_X+0.20, TK_Y+0.07, -0.06],
+    [TK_X+0.20, TK_Y+0.44, -0.06],
+    [TK_X+0.20, 0.62, -0.06],
+    [TK_X+0.56, 0.62, -0.06],
+    [-0.12, 0.62, -0.06],
+    [G1_X-0.14, 0.60, G1_Z],
+    [G1_X-0.14, 0.18, G1_Z],
+    [G1_X-0.06, 0.18, G1_Z+0.09]
+  ], 8);
+  // Safety tee 50 mm vertical stub inside tank
+  const bSafetyTee = createBuf();
+  addTube(bSafetyTee, [[TK_X+0.20, 0.58, -0.06], [TK_X+0.20, 0.72, -0.06]], 0.025, 10);
+  M.safetyTee = makeMesh(bSafetyTee.P, bSafetyTee.N);
+
+  // G1 top (56 cm) -> G2 top (58 cm entry downflow) in 50 mm
+  const ptsMid = catmull([
+    [G1_X+0.18, 0.56, G1_Z],
+    [0.45, 0.56, -0.06],
+    [G2_X-0.10, 0.56, G2_Z],
+    [G2_X-0.10, 0.52, G2_Z]
+  ], 8);
+
+  // G2 bottom (12 cm) -> riser -> G3 Sump (48 cm) in 50 mm
+  const ptsClean = catmull([
+    [G2_X+0.18, 0.12, G2_Z],
+    [0.98, 0.12, -0.06],
+    [0.98, 0.48, -0.06],
+    [G3_X-0.14, 0.48, G3_Z]
+  ], 8);
+
+  // Return 25 mm pressurized: G3 pump -> through lid -> overhead -> tank upper wall -> Venturi (joelho 45°)
+  const ptsRet = catmull([
+    [G3_X, 0.20, G3_Z],
+    [G3_X, 0.94, G3_Z],
+    [G3_X, 0.94, 0.24],
+    [0.24, 0.94, 0.24],
+    [TK_X+0.26, 0.94, 0.24],
+    [TK_X+0.26, TK_Y+0.58, 0.24],
+    [TK_X+0.14, TK_Y+0.52, 0.20]
+  ], 8);
+
+  // Venturi air intake tee + snorkel tube rising above water surface
+  const ptsAirV = catmull([
+    [TK_X+0.26, TK_Y+0.58, 0.24],
+    [TK_X+0.26, TK_Y+0.82, 0.24]
+  ], 4);
 
   const mkPipe=(pts,r)=>{const b=createBuf();addTube(b,pts,r,10);return makeMesh(b.P,b.N);};
-  M.pSLO=mkPipe(ptsSLO,0.022);      // 32–40 mm
-  M.pMid=mkPipe(ptsMid,0.028);      // 40–50 mm (larger!)
-  M.pClean=mkPipe(ptsClean,0.028);  // 40–50 mm (larger!)
-  M.pRet=mkPipe(ptsRet,0.018);      // 25 mm pressurized
-  M.pNFT=mkPipe(ptsNFT,0.016);      // Optional NFT grow bed branch
-  M.pAir1=mkPipe(ptsAir1,0.008);
-  M.pAir2=mkPipe(ptsAir2,0.008);
+  M.pOverflow = mkPipe(ptsOverflow, 0.026);   // 50 mm
+  M.pMid      = mkPipe(ptsMid, 0.026);        // 50 mm
+  M.pClean    = mkPipe(ptsClean, 0.026);      // 50 mm
+  M.pRet      = mkPipe(ptsRet, 0.017);        // 25 mm
+  M.pAirV     = mkPipe(ptsAirV, 0.013);       // Tee 25 mm air intake
 
-  // Spray bar above 500L water surface (0.62 m -> drops into 0.58 m for oxygenation)
-  const bBar = createBuf(); addBox(bBar, 0.34, 0.024, 0.024, TK_X+0.12, 0.62, 0.22); M.sprayBar = makeMesh(bBar.P, bBar.N);
+  // Metallic 3/8" washer collar visible on the Venturi line
+  const bWasher = createBuf();
+  addCyl(bWasher, 0.030, 0.030, TK_Y+0.57, TK_Y+0.60, 18, true, TK_X+0.26, 0, 0.24);
+  M.washer = makeMesh(bWasher.P, bWasher.N);
 
-  // 3D directional arrows aligned to real pipe heights
-  M.arrDirty=buildCone(0.042,0.085,-0.12,0.55,-0.10,1,0,0);
-  M.arrMid=buildCone(0.042,0.085,0.41,0.50,-0.10,1,0,0);
-  M.arrClean=buildCone(0.042,0.085,0.95,0.45,-0.10,1,0,0);
-  M.arrRet=buildCone(0.038,0.085,0.22,0.88,0.22,-1,0,0);
-  M.arrNFT=buildCone(0.034,0.070,G3_X+0.30,0.60,0.32,0.6,-0.25,0.5);
+  // 3D directional arrows
+  M.arrDirty = buildCone(0.042, 0.085, -0.14, 0.62, -0.06, 1, 0, 0);
+  M.arrMid   = buildCone(0.042, 0.085, 0.45, 0.56, -0.06, 1, 0, 0);
+  M.arrClean = buildCone(0.040, 0.082, 0.98, 0.34, -0.06, 0, 1, 0);
+  M.arrRet   = buildCone(0.036, 0.082, 0.24, 0.94, 0.24, -1, 0, 0);
 
-  // Swimming tilapia school (8 juveniles)
+  // 10 visible swimming tilapias (representing 60 juveniles)
   M.fish = buildFishMesh();
   const fishes = [];
-  for (let i=0;i<8;i++) fishes.push({ r:0.14+(i%3)*0.09, y:0.16+(i%4)*0.075, speed:(i%2===0?1:-1)*(0.45+rnd()*0.35), phase:i*0.82 });
+  for (let i=0;i<10;i++) fishes.push({ r:0.15+(i%3)*0.11, y:TK_Y+0.14+(i%4)*0.095, speed:(i%2===0?1:-1)*(0.52+rnd()*0.30), phase:i*0.64 });
 
   const bP=createBuf(); addSphere(bP,0.017,4,6); M.part=makeMesh(bP.P,bP.N);
   const bBub=createBuf(); addSphere(bBub,0.010,4,6); M.bubble=makeMesh(bBub.P,bBub.N);
@@ -534,14 +614,15 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   }
   window.addEventListener('message',e=>{const d=e.data;if(!d||d.project!=='hidroponic')return;if(d.type==='MCP3D_FOCUS')selectPart(d.id,true,true);if(d.type==='MCP3D_PRESET')applyPreset(d.preset,true);});
 
-  let yaw=0.22,pitch=0.34,dist=3.20,target=[0.18,0.38,0.0],tYaw=yaw,tPitch=pitch,tDist=dist,tTarget=[...target];
+  let yaw=0.24,pitch=0.34,dist=3.35,target=[0.18,0.44,0.0],tYaw=yaw,tPitch=pitch,tDist=dist,tTarget=[...target];
   const PRESETS={
-    overview:{yaw:0.22,pitch:0.34,dist:3.20,target:[0.18,0.38,0.0],cut:true},
-    tank:{yaw:-0.32,pitch:0.28,dist:1.85,target:[TK_X,0.32,0.0],cut:true},
-    rfs:{yaw:0.18,pitch:0.24,dist:1.55,target:[G1_X,0.36,-0.08],cut:true},
-    mbbr:{yaw:0.22,pitch:0.24,dist:1.55,target:[G2_X,0.36,-0.08],cut:true},
-    sump:{yaw:0.42,pitch:0.26,dist:1.65,target:[G3_X,0.36,-0.05],cut:true},
-    top:{yaw:0.0,pitch:1.48,dist:3.15,target:[0.18,0.30,0.0],cut:false},
+    overview:{yaw:0.24,pitch:0.34,dist:3.35,target:[0.18,0.44,0.0],cut:true},
+    tank:{yaw:-0.30,pitch:0.26,dist:1.95,target:[TK_X,TK_Y+0.34,0.0],cut:true},
+    decant:{yaw:0.20,pitch:0.24,dist:1.55,target:[G1_X,0.34,-0.06],cut:true},
+    filter:{yaw:0.20,pitch:0.26,dist:1.55,target:[G2_X,0.34,-0.06],cut:true},
+    sump:{yaw:0.42,pitch:0.26,dist:1.62,target:[G3_X,0.34,-0.04],cut:true},
+    venturi:{yaw:-0.12,pitch:0.22,dist:1.30,target:[TK_X+0.26,TK_Y+0.64,0.24],cut:true},
+    top:{yaw:0.0,pitch:1.48,dist:3.25,target:[0.18,0.34,0.0],cut:false},
   };
   const chkCut=document.getElementById('chk-cut'),chkLid=document.getElementById('chk-lid'),chkFlow=document.getElementById('chk-flow'),chkLabels=document.getElementById('chk-labels'),chkPins=document.getElementById('chk-pins'),chkGrid=document.getElementById('chk-grid'),chkSpin=document.getElementById('chk-spin');
   const rngEx=document.getElementById('rng-explode'),exV=document.getElementById('explode-val'),rngXr=document.getElementById('rng-xray'),xrV=document.getElementById('xray-val');
@@ -552,16 +633,16 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   chkLabels.onchange=()=>{state.labels=chkLabels.checked;flowLegend.style.display=state.labels?'flex':'none';};
   chkPins.onchange=()=>state.pins=chkPins.checked; chkGrid.onchange=()=>state.grid=chkGrid.checked; chkSpin.onchange=()=>state.spin=chkSpin.checked;
   rngEx.oninput=()=>{state.explode=rngEx.value/100;exV.textContent=`${rngEx.value}%`;}; rngXr.oninput=()=>{state.xray=rngXr.value/100;xrV.textContent=`${rngXr.value}%`;};
-  document.getElementById('btn-zoom-in').onclick=()=>tDist=Math.max(0.9,tDist*0.84);
-  document.getElementById('btn-zoom-out').onclick=()=>tDist=Math.min(6.0,tDist*1.18);
+  document.getElementById('btn-zoom-in').onclick=()=>tDist=Math.max(0.8,tDist*0.84);
+  document.getElementById('btn-zoom-out').onclick=()=>tDist=Math.min(6.2,tDist*1.18);
 
   let drag=false,lx=0,ly=0,ps=0;
   canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener('pointermove',e=>{if(!drag)return;tYaw-=(e.clientX-lx)*0.008;tPitch=Math.max(-0.2,Math.min(1.52,tPitch+(e.clientY-ly)*0.008));lx=e.clientX;ly=e.clientY;});
   canvas.addEventListener('pointerup',()=>drag=false);
-  canvas.addEventListener('wheel',e=>{e.preventDefault();tDist=Math.max(0.9,Math.min(6.0,tDist*(e.deltaY>0?1.08:0.92)));},{passive:false});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();tDist=Math.max(0.8,Math.min(6.2,tDist*(e.deltaY>0?1.08:0.92)));},{passive:false});
   canvas.addEventListener('touchstart',e=>{if(e.touches.length===2)ps=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
-  canvas.addEventListener('touchmove',e=>{if(e.touches.length===2&&ps>0){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);tDist=Math.max(0.9,Math.min(6.0,tDist*(ps/d)));ps=d;}},{passive:true});
+  canvas.addEventListener('touchmove',e=>{if(e.touches.length===2&&ps>0){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);tDist=Math.max(0.8,Math.min(6.2,tDist*(ps/d)));ps=d;}},{passive:true});
 
   function draw(mesh,model,col,shine=32,spec=0.22,emit=0,alpha=1,water=0){
     mat4MulInto(mMVP,vp,model);
@@ -606,60 +687,71 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     const ex=state.explode;
     mat4SetT(mLid,0,ex*0.28,0);
     mat4SetT(mBar,0,ex*0.14,0);
-    mat4SetTYRot(mK1, G2_X, ex*0.14 + Math.sin(t*1.2)*0.012, G2_Z, t*0.85);
 
     if(state.grid)draw(M.wireGrid,I,bg.grid,32,0.2,0.9);
     draw(M.deck,I,C_DECK,18,0.12,0,USE_ALPHA?0.52:1.0);
+    draw(M.woodBase,I,C_WOOD,12,0.06);
 
-    // Solid internal hardware (RFS stilling well, K1 tumbling bed, air ring, polish pad, pump, valve)
+    // G1 Sludge & Drain Valve 32mm
     draw(M.sludge,mBar,C_SLUDGE,8,0.04);
-    draw(M.rfsWell,mBar,C_WELL,38,0.28);
-    draw(M.airRing,mBar,C_RING,36,0.25,0.45);
-    draw(M.bioLocal,mK1,C_BIO,14,0.08);
-    draw(M.polishPad,mBar,C_PAD,18,0.10,0,0.88);
-    draw(M.pump,mBar,C_PUMP,38,0.28);
-    draw(M.airPump,I,C_AIRP,34,0.22);
+    draw(M.g1Drain,mBar,C_DIRTY,34,0.22);
     draw(M.valve,mBar,C_VALVE,42,0.30);
 
-    // Swimming tilapias inside 500L tank
+    // Tank Drain 50mm + Red Ball Valve
+    draw(M.tankDrain,I,C_DIRTY,34,0.22);
+    draw(M.tankValve,I,C_VALVE,42,0.30);
+
+    // G2 Real Filter Layers (tijolo -> bidim -> tijolo -> argila expandida -> tijolos peso)
+    draw(M.brick1,mBar,C_BRICK,10,0.05);
+    draw(M.bidim,mBar,C_BIDIM,8,0.04);
+    draw(M.brick2,mBar,C_BRICK,10,0.05);
+    draw(M.clay,mBar,C_CLAY,14,0.08);
+    draw(M.topBricks,mBar,C_BRICK,12,0.06);
+
+    // G3 Submerged Pump JTB 3000
+    draw(M.pump,mBar,C_PUMP,38,0.28);
+
+    // Swimming tilapias inside elevated 1.000L tank
     for(let i=0;i<fishes.length;i++){
       const f=fishes[i],ang=t*f.speed+f.phase;
       mat4SetTYRot(mFish,TK_X+Math.cos(ang)*f.r,f.y+Math.sin(t*2.2+i)*0.015,TK_Z+Math.sin(ang)*f.r,f.speed>0?-(ang+Math.PI/2):-(ang-Math.PI/2));
       draw(M.fish,mFish,i%2===0?C_FISH:C_FISH2,46,0.34);
     }
 
-    // PVC Pipes & 3D directional cones
-    draw(M.pSLO,I,C_DIRTY,36,0.25);
+    // PVC Pipes & Venturi hardware
+    draw(M.pOverflow,I,C_DIRTY,36,0.25);
+    draw(M.safetyTee,I,C_DIRTY,36,0.25);
     draw(M.pMid,I,C_MID,36,0.25);
     draw(M.pClean,I,C_CLEAN,36,0.25);
     draw(M.pRet,I,C_RET,36,0.25);
-    draw(M.pNFT,I,C_NFT,34,0.22);
-    draw(M.sprayBar,I,C_RET,36,0.25);
-    draw(M.pAir1,I,C_AIR,28,0.18);
-    draw(M.pAir2,I,C_AIR,28,0.18);
+    draw(M.pAirV,I,C_AIR,30,0.20);
+    draw(M.washer,I,C_METAL,60,0.55);
+
+    // 3D directional arrows
     draw(M.arrDirty,I,C_DIRTY,24,0.2,0.55);
     draw(M.arrMid,I,C_MID,24,0.2,0.55);
     draw(M.arrClean,I,C_CLEAN,24,0.2,0.55);
     draw(M.arrRet,I,C_RET,24,0.2,0.60);
-    draw(M.arrNFT,I,C_NFT,24,0.2,0.58);
 
     // Translucent water & shells
     const op=state.xray;
     gl.depthMask(false);
-    draw(M.waterMain,I,C_W_MAIN,60,0.45,0.10,0.32,1);
+    draw(M.waterMain,I,C_W_MAIN,60,0.45,0.10,0.30,1);
+    draw(M.jug20,I,C_JUG,48,0.32,0.08,0.34);
     draw(M.w1,mBar,C_W_G1,48,0.30,0.05,0.36,1);
-    draw(M.w2,mBar,C_W_G2,54,0.35,0.08,0.32,1);
+    draw(M.w2,mBar,C_W_G2,54,0.35,0.08,0.26,1);
     draw(M.w3,mBar,C_W_G3,58,0.40,0.10,0.34,1);
     draw(state.cut?M.tankCut:M.tankFull,I,C_TANK,48,0.34,0,Math.min(0.95,op+0.20));
     draw(M.tankRim,I,C_TANK_RIM,42,0.28,0,Math.min(1,op+0.36));
     draw(state.cut?M.g1Cut:M.g1Full,mBar,C_B1,44,0.30,0,op+0.12);
     draw(state.cut?M.g2Cut:M.g2Full,mBar,C_B2,44,0.30,0,op+0.12);
     draw(state.cut?M.g3Cut:M.g3Full,mBar,C_B3,44,0.30,0,op+0.12);
+    draw(M.g3Lid,mLid,C_B3,46,0.30,0,Math.min(0.85,op+0.28));
     if(state.lid)draw(M.tankLid,mLid,C_TANK_RIM,46,0.30,0,Math.min(0.9,op+0.30));
 
-    // Animated flow particles + O2 bubbles + spray droplets
+    // Animated flow particles + G1 swirl + Venturi microbubbles
     if(state.flow){
-      const defs=[[ptsSLO,C_DIRTY,5,0.30],[ptsMid,C_MID,3,0.32],[ptsClean,C_CLEAN,3,0.32],[ptsRet,C_RET,5,0.36],[ptsNFT,C_NFT,2,0.40]];
+      const defs=[[ptsOverflow,C_DIRTY,6,0.30],[ptsMid,C_MID,3,0.32],[ptsClean,C_CLEAN,4,0.30],[ptsRet,C_RET,5,0.38]];
       for(let d=0;d<defs.length;d++){
         const[pts,col,cnt,spd]=defs[d];
         for(let i=0;i<cnt;i++){
@@ -668,19 +760,20 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
           draw(M.part,mPart,col,24,0.2,0.96,0.92);
         }
       }
-      for(let i=0;i<14;i++){
-        const u=((t*0.50)+i/14)%1;
-        const inTank=i<6;
-        const bx=(inTank?TK_X-0.18:G2_X)+Math.sin(t*2+i*1.9)*(inTank?0.06:0.10);
-        const bz=(inTank?0.18:G2_Z)+Math.cos(t*1.7+i*1.4)*(inTank?0.06:0.10);
-        mat4SetT(mPart,bx,0.10+u*(inTank?0.46:0.36),bz);
-        draw(M.bubble,mPart,C_AIR,24,0.2,0.95,0.85);
+      // G1 Decantador swirl (turbilhão)
+      for(let i=0;i<6;i++){
+        const a=t*2.1 + i*1.04;
+        mat4SetT(mPart,G1_X+Math.cos(a)*0.11,0.18+(i%3)*0.05,G1_Z+Math.sin(a)*0.11);
+        draw(M.bubble,mPart,C_DIRTY,24,0.2,0.75,0.78);
       }
-      // Spray-bar splash droplets falling into 500L tank (0.62 -> 0.56 m)
-      for(let i=0;i<4;i++){
-        const u=((t*1.6)+i/4)%1;
-        mat4SetT(mPart,TK_X-0.02+i*0.09,0.62-u*0.07,0.22);
-        draw(M.bubble,mPart,C_RET,24,0.2,0.95,0.88);
+      // Venturi air-intake bubbles pulled down and jetted inside 1.000L tank
+      for(let i=0;i<12;i++){
+        const u=((t*0.85)+i/12)%1;
+        const bx=TK_X+0.14 - u*0.32 + Math.sin(t*3+i)*0.03;
+        const by=TK_Y+0.52 - u*0.12 + Math.cos(t*2+i)*0.03;
+        const bz=0.20 - u*0.14;
+        mat4SetT(mPart,bx,by,bz);
+        draw(M.bubble,mPart,C_AIR,24,0.2,0.95,0.88);
       }
     }
     gl.depthMask(true);

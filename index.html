@@ -516,17 +516,17 @@
           </div>
         </article>
 
-        <!-- HERO 03: HIDROPONIC FULL SYSTEM (500L TILÁPIA + 3×100L) -->
+        <!-- HERO 03: TILÁPIA 1.000L — CHÁCARA SV (REAL) -->
         <article class="netflix-card hydro" data-open="hidroponic">
           <div class="card-preview">
-            <iframe data-src="projects/hidroponic?mode=preview" src="projects/hidroponic?mode=preview" title="Preview 3D Hidroponic Full System" loading="eager"></iframe>
+            <iframe data-src="projects/hidroponic?mode=preview" src="projects/hidroponic?mode=preview" title="Preview 3D Tilápia 1.000L Chácara SV" loading="eager"></iframe>
           </div>
           <div class="card-body">
-            <span class="eyebrow">03 • Aquaponia / RAS v2</span>
-            <h2 class="card-title">Hidroponic Full System</h2>
-            <p class="card-desc">Referência Embrapa/RAS para iniciantes: 500L tilápia + SLO de fundo + G1 decantador radial (RFS) + G2 MBBR K1 + G3 sump 750–1.000 L/h e derivação NFT.</p>
+            <span class="eyebrow">03 • Piscicultura Real (Chácara SV)</span>
+            <h2 class="card-title">Tilápia 1.000L</h2>
+            <p class="card-desc">Baseado no vídeo real do canal Sobrevivencialismo: caixa 1.000L sobre base, overflow 50 mm c/ galão 20L, 3 bombonas 80L (decantador, tijolo/bidim/argila, sump JTB 3000) e Venturi 3/8".</p>
             <div class="card-foot">
-              <span class="card-meta">500L + 3×100L • ~R$ 865–1.515</span>
+              <span class="card-meta">1.000L + 3×80L • R$ 1.559,84</span>
               <span class="cta">Explorar em 3D →</span>
             </div>
           </div>
@@ -639,25 +639,25 @@
       },
       'hidroponic': {
         cls: 'hydro',
-        eyebrow: '03 • Aquaponia / RAS v2 (Embrapa)',
-        title: 'Hidroponic Full System',
-        subtitle: 'Sistema RAS/Aquaponia dimensionado para iniciantes com referências Embrapa: caixa d’água 500L (15–20 tilápias), captação de fundo (SLO), decantador radial (RFS), reator biológico MBBR K1 e sump com bomba 750–1.000 L/h.',
+        eyebrow: '03 • Piscicultura Real (Chácara SV • Sobrevivencialismo)',
+        title: 'Tilápia 1.000L',
+        subtitle: 'Projeto adaptado fielmente ao vídeo real (youtu.be/kO1466GX1FE): caixa 1.000L elevada em base de madeira, overflow 50 mm dentro de galão 20L, 3 bombonas 80L (decantador turbilhão, filtro tijolo/bidim/argila e sump c/ bomba JTB 3000) e retorno Venturi 25 mm.',
         src: 'projects/hidroponic?mode=stage',
         fullUrl: 'projects/hidroponic',
-        total: '~R$ 865 – R$ 1.515',
+        total: 'R$ 1.559,84 (ref. fev/2021)',
         kpis: [
-          ['Volume / Giro', '800L • 500–1.000 L/h'],
-          ['Lotação (500L)', '15–20 tilápias (≤15 kg)'],
-          ['Água Ideal', 'pH 6,5–7,5 • 24–28 °C'],
-          ['Oxigênio / NH₃', 'O₂ >4–5 mg/L • NH₃ 0'],
+          ['Volume Real', '1.000L + 3×80L (1.240L)'],
+          ['Bomba / Vazão', 'JTB 3000 (submersa)'],
+          ['Lotação (Vídeo)', '60 juvenis (meta 100)'],
+          ['Oxigenação', 'Venturi 25 mm (arruela 3/8")'],
         ],
-        flowTitle: 'Queda Gravitacional Validada (PVC)',
+        flowTitle: 'Circuito Hidráulico Real (PVC Soldável)',
         flows: [
-          ['500L (58 cm)', 'SLO 32–40 mm', 'G1 RFS (53 cm)'],
-          ['G1 (53 cm)', 'PVC 40–50 mm', 'G2 MBBR (48 cm)'],
-          ['G2 (48 cm)', 'PVC 40–50 mm', 'G3 Sump (40 cm)'],
-          ['G3 Bomba', 'Retorno 25 mm', 'Choveiro 500L (62 cm)'],
-          ['Roxo (opcional)', 'Derivação c/ registro', 'Hortaliças (NFT)'],
+          ['1.000L (base)', 'Overflow 50 mm + Galão 20L', 'G1 Decantador (fundo)'],
+          ['G1 (turbilhão)', 'PVC 50 mm (topo)', 'G2 Filtro (descendente)'],
+          ['G2 (camadas)', 'PVC 50 mm (fundo)', 'G3 Sump (tampa)'],
+          ['G3 JTB 3000', 'Retorno 25 mm rígido', 'Venturi 3/8" + Joelho 45°'],
+          ['Drenos (purga)', '50 mm (caixa) • 32 mm (G1)', 'Registros soldáveis'],
         ],
         flowColors: [
           ['cyan', 'amber', 'amber'],
@@ -667,20 +667,22 @@
           ['purple', '', 'purple'],
         ],
         parts: [
-          [1, 'Caixa 500L (15–20 tilápias)', 'R$ 250–380', 'Embrapa: comece com 15–20 juvenis (biomassa máx. 10–15 kg na colheita). Evite superlotar para não gerar pico de amônia.'],
-          [2, 'Captação SLO (fundo → G1)', 'R$ 35–55', 'Solids-Lifting Overflow em PVC 32–40 mm: puxa fezes e ração do fundo da 500L e leva por gravidade até o G1.'],
-          [3, 'G1 (100L) — Decantador RFS', 'R$ 75–130', 'Radial Flow Settler com poço calmante central: a água desacelera no tubo largo, o lodo afunda para purga pelo registro vermelho.'],
-          [4, 'G2 (100L) — MBBR (~20L K1)', 'R$ 130–240', 'Leito móvel biológico (30–40% de K1) girando com anel difusor de ar. Bactérias convertem amônia tóxica em nitrato seguro.'],
-          [5, 'G3 (100L) — Sump + Polimento', 'R$ 180–310', 'Manta/esponja segura partículas finas. Bomba submersa real 750–1.000 L/h (giro 1–2×/h da 500L). Nível varia só aqui.'],
-          [6, 'Interligações 40–50 mm', 'R$ 45–80', 'Canos de gravidade entre galões iguais ou maiores que a entrada (32–40 mm) com flanges/Uniseal para evitar transbordo.'],
-          [7, 'Retorno 25 mm + Spray Bar', 'R$ 30–60', 'Tubo pressurizado verde com barra-choveiro sobre a 500L para oxigenar. Inclui saída opcional roxa para bancada NFT.'],
-          [8, 'Compressor 40–60 L/min (24h)', 'R$ 120–240', 'Obrigatório 24h/dia: alimenta pedra porosa na 500L e anel difusor no G2. Mantenha backup a bateria contra falta de luz.'],
+          [1, "Caixa d'Água 1.000L + Base", 'R$ 394,56', 'Caixa plástica 1.000L sobre base baixa de madeira/tábuas para ganhar altura gravitacional sobre as bombonas de 80L.'],
+          [2, 'Dreno Fundo 50 mm + Registro', 'R$ 24,93+', 'Flange 50 mm + registro soldável na base da caixa 1.000L para limpeza e esvaziamento.'],
+          [3, 'Overflow 50 mm + Galão 20L', 'PVC 50 mm', 'Tubo 50 mm dentro de galão 20L cortado (fresta inferior suga dejetos sem sugar peixes), tee 50 mm de segurança no topo e curvas 90°.'],
+          [4, 'G1 (80L) — Decantador Turbilhão', 'R$ 60,00', 'Bombona de parede reta (veda melhor os flanges): entrada 50 mm perto do fundo com joelho 90° interno gerando turbilhão.'],
+          [5, 'Dreno de Lodo 32 mm + Registro', 'R$ 43,45', 'Flange 32 mm (R$ 23,25) + registro 32 mm (R$ 20,20) na base do decantador G1.'],
+          [6, 'G2 (80L) — Tijolo / Bidim / Argila', 'R$ 132,53', 'Fluxo descendente: tijolo no fundo → manta bidim geotêxtil (3 m, R$ 32,53) → tijolo → 20 kg argila expandida (R$ 40,00) + tijolos de peso.'],
+          [7, 'G3 (80L) — Sump com Tampa', 'R$ 60,00', 'Recebe água limpa do fundo do G2 (50 mm). Tampa protege o retorno vertical de 25 mm.'],
+          [8, 'Bomba Submersa JTB 3000', 'R$ 429,00', 'Fica submersa no Sump (G3) com adaptador 25 mm × 3/4" e 10 m de fio paralelo 1,5 mm (R$ 36,30).'],
+          [9, 'Retorno 25 mm + Venturi 3/8"', 'R$ 66,35', 'Sem compressor nem choveiro: flange/registro 25 mm, luva com arruela 3/8" (R$ 0,45), tee de ar acima da água e joelho 45°.'],
+          [10, '60 Tilápias (Juvenis 50 dias)', 'R$ 45,00', 'Estocagem real mostrada no vídeo (meta inicial 100 alevinos), aclimatação de 10–15 min e ração 2 mm (24% proteína).'],
         ],
         notes: [
-          'Ciclagem obrigatória: rode vazio com bomba e ar por 7–10 dias iniciais (estabilização completa das bactérias em 3–4 semanas).',
-          'Vazão ideal: gire a caixa 500L de 1 a 2 vezes por hora (500–1.000 L/h reais descontando altura manométrica).',
-          'Hidráulica segura: entrada 32–40 mm (SLO) → interligações entre galões 40–50 mm (gravidade) → retorno 25 mm (pressurizado).',
-          'Suporte estrutural: 500L + 3×100L pesam mais de 800 kg cheios — use base nivelada e reforçada antes de encher.',
+          'Referência real: vídeo "Criação de TILÁPIA em caixa d’água? Vamos fazer juntos! - Chácara SV" (Sobrevivencialismo, fev/2021).',
+          'Furação dos flanges de 50 mm feita com serra copo de 64 mm em bombonas de parede reta para vedação sem curva.',
+          'Sistema fechado sem injeção contínua de torneira: se encher com água da rede pública, use desclorificador antes dos peixes.',
+          'Total exato das peças da lista do vídeo: R$ 1.559,84 (inclui 4 m cano 50 mm, 1 m 32 mm, 6 m 25 mm, 7 flanges 50 mm, curvas, registros e conexões; peixes à parte).',
         ],
       },
     };
