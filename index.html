@@ -174,52 +174,21 @@
     }
     .netflix-card.grow:hover { box-shadow: 0 32px 80px rgba(147, 51, 234, 0.28), var(--inset); }
     .netflix-card.cube:hover { box-shadow: 0 32px 80px rgba(245, 158, 11, 0.24), var(--inset); }
-    .netflix-card.hydro {
-      cursor: default;
-    }
     .netflix-card.hydro:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 32px 80px rgba(34, 211, 238, 0.20), var(--inset);
+      transform: translateY(-6px) scale(1.012);
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 32px 80px rgba(34, 211, 238, 0.28), var(--inset);
     }
     .hydro .eyebrow {
-      border-color: rgba(34, 211, 238, 0.40);
-      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.42);
+      background: rgba(34, 211, 238, 0.16);
       color: #67e8f9;
     }
     .hydro .cta {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(34, 211, 238, 0.35);
-      color: #a5f3fc;
-      box-shadow: none;
-    }
-    .coming-soon-stage {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.14) 0%, rgba(16, 185, 129, 0.06) 42%, transparent 74%);
-    }
-    .coming-soon-pill {
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #a5f3fc;
-      background: rgba(6, 182, 212, 0.14);
-      border: 1px solid rgba(34, 211, 238, 0.42);
-      box-shadow: 0 0 28px rgba(34, 211, 238, 0.18), var(--inset);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-    .coming-soon-sub {
-      font-size: 12px;
-      color: var(--muted);
-      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, rgba(6,182,212,0.92), rgba(16,185,129,0.88));
+      border-color: rgba(255,255,255,0.3);
+      color: #04161a;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
     }
 
     .card-preview {
@@ -419,6 +388,11 @@
       border-color: rgba(251, 191, 36, 0.62);
       box-shadow: 0 0 18px rgba(245, 158, 11, 0.20);
     }
+    .glass-panel.hydro .part-item.active {
+      background: rgba(34, 211, 238, 0.20);
+      border-color: rgba(103, 232, 249, 0.65);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.22);
+    }
     .part-num {
       width: 22px; height: 22px; flex-shrink: 0; border-radius: 999px;
       background: rgba(255, 255, 255, 0.92); color: #0f172a;
@@ -482,6 +456,7 @@
         <button id="nav-back" class="nav-btn hidden">← Home</button>
         <button id="nav-grow" class="nav-btn" data-open="growbox">GrowBox</button>
         <button id="nav-cube" class="nav-btn" data-open="cubensis-box">Cubensis Box</button>
+        <button id="nav-hydro" class="nav-btn" data-open="hidroponic">Hidroponic 500L</button>
         <a id="nav-full" class="nav-btn hidden" target="_blank" rel="noopener">Tela Cheia ↗</a>
       </div>
 
@@ -538,21 +513,18 @@
           </div>
         </article>
 
-        <!-- HERO 03: HIDROPONIC FULL SYSTEM (EM BREVE) -->
-        <article class="netflix-card hydro" aria-disabled="true">
+        <!-- HERO 03: HIDROPONIC FULL SYSTEM (500L TILÁPIA + 3×100L) -->
+        <article class="netflix-card hydro" data-open="hidroponic">
           <div class="card-preview">
-            <div class="coming-soon-stage">
-              <span class="coming-soon-pill">Em breve</span>
-              <span class="coming-soon-sub">Modelo 3D em preparação</span>
-            </div>
+            <iframe data-src="projects/hidroponic?mode=preview" src="projects/hidroponic?mode=preview" title="Preview 3D Hidroponic Full System" loading="eager"></iframe>
           </div>
           <div class="card-body">
-            <span class="eyebrow">03 • Hidroponia Completa</span>
+            <span class="eyebrow">03 • Aquaponia / Tilápia</span>
             <h2 class="card-title">Hidroponic Full System</h2>
-            <p class="card-desc">Em breve</p>
+            <p class="card-desc">Guia visual para iniciantes: 1 caixa d’água 500L com tilápias + 3 galões 100L (decantador, filtro biológico e sump com bomba) e fluxo de água colorido.</p>
             <div class="card-foot">
-              <span class="card-meta">Status: Em breve</span>
-              <span class="cta">Em breve</span>
+              <span class="card-meta">500L + 3×100L • ~R$ 830–1.480</span>
+              <span class="cta">Explorar em 3D →</span>
             </div>
           </div>
         </article>
@@ -632,15 +604,17 @@
           ['CO₂ / UR Alvo', '<800 ppm • 90→85% UR'],
           ['Luz / Temp.', '6500K 2–5k lux • 21–24,5°C'],
         ],
-        flowTitle: 'Troca Gasosa Passiva (Efeito Chaminé)',
+        flowTitle: 'Guia Visual de Fluxo (Ciano / Âmbar / Branco)',
         flows: [
-          ['O₂ entra', '2 altos (y=24,8 cm; ~5 cm tampa)', 'Topo / Pins'],
-          ['CO₂ desce', '4 baixos (y=16,5 cm; ~2,5 cm bolo)', 'Polyfill ajustável'],
+          ['Ciano: O₂ entra', '2 furos altos (24,8 cm)', 'Ar fresco no topo'],
+          ['Âmbar: CO₂ sai', '4 furos baixos (16,5 cm)', 'Polyfill ajustável'],
+          ['Branco: Umidade', 'Evaporação no casing', 'Gatilho de pinning'],
           ['Liner 11,8 cm', 'Encolhe com o bolo', 'Zero gap lateral'],
         ],
         flowColors: [
-          ['cyan', 'cyan', 'amber'],
-          ['amber', '', 'green'],
+          ['cyan', 'cyan', 'cyan'],
+          ['amber', 'amber', 'green'],
+          ['', '', 'green'],
           ['', 'green', 'green'],
         ],
         parts: [
@@ -660,6 +634,50 @@
           'Entre flushes, reidrate o bolo submerso em água fria limpa por 6–12 h e escorra completamente antes de fechar.',
         ],
       },
+      'hidroponic': {
+        cls: 'hydro',
+        eyebrow: '03 • Aquaponia / Tilápia (Iniciante)',
+        title: 'Hidroponic Full System',
+        subtitle: 'Sistema de recirculação (RAS) didático com 1 caixa d’água de 500L para cultivo de tilápia + 3 galões de 100L em sequência (filtro mecânico, filtro biológico e sump com bomba).',
+        src: 'projects/hidroponic?mode=stage',
+        fullUrl: 'projects/hidroponic',
+        total: '~R$ 830 – R$ 1.480',
+        kpis: [
+          ['Volume Total', '500L + 3×100L (800L)'],
+          ['Água Ideal', 'pH 6,8–7,5 • 24–28 °C'],
+          ['Oxigênio (O₂)', '> 5 mg/L contínuo'],
+          ['Amônia / Nitrito', '0 ppm (pós-ciclagem)'],
+        ],
+        flowTitle: 'Ciclo da Água (Cores no 3D)',
+        flows: [
+          ['Laranja: Água suja', 'Caixa 500L (peixes)', 'G1 Decantador'],
+          ['Amarelo: Pré-limpa', 'Sólidos ficam no G1', 'G2 Biológico'],
+          ['Ciano: Filtrada', 'Bactérias limpam NH₃', 'G3 Sump + Bomba'],
+          ['Verde: Retorno', 'Bomba devolve c/ O₂', 'Caixa 500L'],
+        ],
+        flowColors: [
+          ['amber', 'cyan', 'amber'],
+          ['amber', '', 'amber'],
+          ['cyan', 'green', 'cyan'],
+          ['green', 'green', 'cyan'],
+        ],
+        parts: [
+          [1, 'Caixa d’Água 500L (Tilápias)', 'R$ 250–380', 'Onde ficam os peixes. Para aprender sem sustos, comece com 15–25 juvenis e aumente só após o sistema estabilizar.'],
+          [2, 'Galão 1 (100L) — Decantador', 'R$ 60–110', 'Filtro mecânico: a água entra devagar, fezes e restos de ração afundam no fundo para não entupir o filtro biológico.'],
+          [3, 'Galão 2 (100L) — Filtro Biológico', 'R$ 80–160', 'Contém mídia K1 ou argila expandida onde vivem bactérias benéficas que transformam amônia tóxica em nitrato seguro.'],
+          [4, 'Galão 3 (100L) — Sump + Bomba', 'R$ 180–320', 'Reservatório final com bomba submersa (~2.000 L/h). É o único ponto onde o nível da água baixa com a evaporação.'],
+          [5, 'Tubo Laranja (Overflow 50 mm)', 'R$ 30–50', 'Leva a água suja da caixa 500L para o Galão 1 apenas por gravidade (sem gastar energia com segunda bomba).'],
+          [6, 'Tubo Verde (Retorno 25–32 mm)', 'R$ 140–260', 'Devolve a água limpa do Galão 3 para a caixa 500L com queda d’água para oxigenar os peixes naturalmente.'],
+          [7, 'Compressor de Ar + Pedras Porosas', 'R$ 70–140', 'Injeta bolhas de O₂ (linhas brancas) na caixa 500L e no Galão 2 — essencial para as tilápias e para as bactérias.'],
+          [8, 'Registro de Drenagem (Lodo)', 'R$ 25–45', 'Torneira no fundo do Galão 1 para escoar o lodo acumulado 1–2×/semana (ótimo adubo líquido para plantas).'],
+        ],
+        notes: [
+          'Ciclagem antes dos peixes: rode o sistema vazio com ar e bomba ligados por 3–4 semanas para criar bactérias no Galão 2.',
+          'Ordem obrigatória: Caixa 500L → G1 (sólidos) → G2 (bactérias) → G3 (bomba) → Caixa 500L. Nunca mande água suja direto ao biológico.',
+          'Medição básica para iniciantes: teste semanalmente pH (6,8–7,5), amônia (NH₃ = 0 ppm) e temperatura (24–28 °C).',
+          'Segurança elétrica e falta de luz: tenha aerador a bateria de emergência; tilápia sente falta de O₂ rapidamente em queda de energia.',
+        ],
+      },
     };
 
     const homeView = document.getElementById('home-view');
@@ -669,6 +687,7 @@
     const navBack = document.getElementById('nav-back');
     const navGrow = document.getElementById('nav-grow');
     const navCube = document.getElementById('nav-cube');
+    const navHydro = document.getElementById('nav-hydro');
     const navFull = document.getElementById('nav-full');
 
     let activeProject = null;
@@ -757,6 +776,7 @@
       navFull.classList.add('hidden');
       navGrow.classList.remove('active');
       navCube.classList.remove('active');
+      navHydro.classList.remove('active');
       stageFrame.src = 'about:blank';
       setPreviewsActive(true);
     }
@@ -774,6 +794,7 @@
       navFull.href = PROJECTS[key].fullUrl;
       navGrow.classList.toggle('active', key === 'growbox');
       navCube.classList.toggle('active', key === 'cubensis-box');
+      navHydro.classList.toggle('active', key === 'hidroponic');
       stageFrame.src = PROJECTS[key].src;
       renderGlassPanel(key);
     }
