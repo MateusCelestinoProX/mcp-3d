@@ -222,6 +222,16 @@
         <label><input id="chk-pins" type="checkbox" checked />Pinos</label>
         <label><input id="chk-grid" type="checkbox" checked />Grade</label>
         <label><input id="chk-spin" type="checkbox" />Giro</label>
+        <label title="LED USB 5V externo (1–3 W)">LED USB
+          <select id="sel-led-color" style="font-size:11px;padding:3px 6px;border-radius:7px;border:1px solid var(--border);background:rgba(15,23,42,0.85);color:#f1f5f9;cursor:pointer;">
+            <option value="blue" selected>Azul 470nm</option>
+            <option value="white">Branco 6500K</option>
+            <option value="cyan">Ciano</option>
+            <option value="purple">Roxo</option>
+            <option value="green">Verde</option>
+            <option value="amber">Âmbar</option>
+          </select>
+        </label>
         <button id="btn-bg" class="util-btn">Fundo: Escuro</button>
       </div>
     </div>
@@ -239,7 +249,7 @@
         <div class="fl-item"><span class="fl-dot" style="background:#22d3ee"></span><span>Ciano: difusão de O₂ para dentro</span></div>
         <div class="fl-item"><span class="fl-dot" style="background:#facc15"></span><span>Âmbar: difusão de CO₂ para fora</span></div>
         <div class="fl-item"><span class="fl-dot" style="background:#f8fafc"></span><span>Branco: evaporação superficial (microgotas)</span></div>
-        <div class="fl-item"><span class="fl-dot" style="background:#bae6fd"></span><span>LED 6500K 12/12 (luz indireta basta; ref. 2–5k lux)</span></div>
+        <div class="fl-item"><span class="fl-dot" style="background:#bae6fd"></span><span>LED USB 1–3 W externo (12/12; azul/6500K guia crescimento)</span></div>
         <div class="fl-note">Setas duplas nos 6 furos: troca passiva ocorre por difusão + convecção térmica (o sentido líquido varia conforme a temperatura interna vs. ambiente).</div>
       </div>
       <div class="tip" id="tip"><strong id="tip-title"></strong><span id="tip-desc"></span></div>
@@ -328,11 +338,11 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   const CAKE_TOP = CAKE_BASE + CAKE_H;       // 0.110 m (11,0 cm)
   const CASE_H = 0.008;                      // 0,8 cm (opcional, 0,6–1,3 cm)
   const CASE_TOP = CAKE_TOP + CASE_H;        // 0.118 m (11,8 cm)
-  const LINER_H = CASE_TOP;                  // 11,8 cm (rente ao topo do casing)
+  const LINER_H = CASE_TOP;                  // 11,8 cm (aparar rente ao topo p/ não acumular condensação)
   const FAE_HOLE_R = 0.0225;                 // Ø 4,5 cm (1,75", faixa 3,8–5,1 cm)
   const FAE_DISC_R = 0.032;                  // Polyfill / disco filtrante sintético
   const HYGRO_Y = 0.148;                     // Altura do bolo/cogumelos jovens (evita viés do topo)
-  const FAE_LOW_Y = 0.165;                   // Borda inf.: 14,25 cm (vão 2,45 cm acima do casing)
+  const FAE_LOW_Y = 0.165;                   // Borda inf.: 14,25 cm (vão 2,45 cm acima de 11,8 cm / 3,25 cm s/ base)
   const FAE_HIGH_Y = 0.248;                  // Borda sup.: 27,05 cm (4,95 cm abaixo da tampa)
 
   const PHASE_INFO = {
@@ -343,7 +353,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     },
     fruiting: {
       title: 'Fase: Frutificação (Pinning → Chapéus)',
-      body: '21–24,5 °C • UR 90–95% (pin) → 88–92% (chapéu) • CO₂ 500–800 ppm • Luz 6500K 12/12 (ambiente indireta basta)',
+      body: '21–24,5 °C • UR 90–95% (pin) → 88–92% (chapéu) • CO₂ 500–800 ppm • LED USB 1–3 W externo (12/12)',
       hud: 'Frutificação • 21–24,5 °C • CO₂ 500–800 ppm (<1.000; pin inicial: até 1.200–1.500 em algumas var.) • Polyfill firme embaixo / solto em cima',
     },
     harvest: {
@@ -355,10 +365,10 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
 
   const PARTS = [
     { id: 1, title: 'Caixa PP Transparente 55L', price: 'R$ 60–90', desc: 'Monotub transparente (não leitoso) 56 × 38 × 32 cm para melhor passagem de luz e leitura visual da condensação. Tampa com travas fechada sem vedação hermética (headspace livre: 20,2 cm).', cam: 'closed', pos: () => [-W/2, H*0.65, D/2] },
-    { id: 2, title: 'Tampa + LED 6500K (12/12)', price: 'R$ 25–40', desc: 'Ciclo 12/12 orienta o crescimento vertical e auxilia o pinning. Cogumelos não fazem fotossíntese: luz ambiente indireta já basta (2.000–5.000 lux é apenas ref. MycoHub).', cam: 'iso34', pos: (ex) => [0, H + 0.030 + ex*0.24, 0], show: (s) => s.lid },
-    { id: 3, title: '6 Furos Ø 4,5 cm (Polyfill / Filtro)', price: 'R$ 12–22', desc: '4 baixos (y=16,5 cm; vão 2,45 cm acima do casing) + 2 altos (y=24,8 cm; 4,95 cm da tampa). Rebarbar bordas (deburring). Fita não respirável na colonização; polyfill mais firme embaixo e mais solto em cima (ou disco sintético) na frutificação.', cam: 'fae', pos: () => [W/2 + 0.024, FAE_HIGH_Y + 0.008, 0.02] },
-    { id: 4, title: 'Liner Preto (11,8 cm, aderido)', price: 'R$ 0–5', desc: 'Rente ao topo do casing: encolhe junto com o substrato para eliminar o microclima úmido na parede (principal anti-side-pin) e bloqueia luz lateral.', cam: 'cake', pos: () => [-W/2 + 0.030, LINER_H*0.62, D/2 - 0.018] },
-    { id: 5, title: 'Substrato Bulk CVG 10,2 cm (~21,7 L)', price: 'R$ 35–55', desc: 'Volume teórico ~21,7 L (56×38×10,2 cm, sem afunilamento): ~7,2 L spawn + 14,5 L CVG (1:2) ou 5,4 L + 16,3 L (1:3) em field capacity. Receita ref. (Bucket Tek): 650 g coco lavado (baixo sal) + ~1,9 L vermiculita média/grossa + 1 xíc. gesso agrícola (ou 1:1 vol. + 1–2 col. sopa gesso). Escorra qualquer água parada no fundo.', cam: 'cake', pos: () => [-0.14, CAKE_BASE + CAKE_H*0.55, D/2 - 0.032] },
+    { id: 2, title: 'Tampa + LED USB 5V (externo, 12/12)', price: 'R$ 15–35', desc: 'Fita/mini-barra LED USB fraca (1–3 W) montada POR FORA sobre a tampa: estética colorida sem gerar calor interno. Azul/branco 6500K (~450–480 nm) dão o melhor guia vertical; cores quentes são estéticas e inofensivas. Ciclo 12/12 na frutificação.', cam: 'iso34', pos: (ex) => [0, H + 0.038 + ex*0.24, 0], show: (s) => s.lid },
+    { id: 3, title: '6 Furos Ø 4,5 cm (Polyfill / Filtro)', price: 'R$ 12–22', desc: '4 baixos (centro y=16,5 cm; borda inf. 14,25 cm → vão 2,45 cm acima de 11,8 cm c/ base 0,8 cm, ou 3,25 cm s/ casing) + 2 altos (y=24,8 cm; 4,95 cm da tampa). Rebarbar bordas. Fita não respirável na colonização; polyfill firme embaixo / solto em cima na frutificação.', cam: 'fae', pos: () => [W/2 + 0.024, FAE_HIGH_Y + 0.008, 0.02] },
+    { id: 4, title: 'Liner Preto (aparar rente)', price: 'R$ 0–5', desc: 'Aparar RENTE à superfície (11,8 cm c/ casing ou 11,0 cm s/ casing — nunca deixar sobra acima). Encolhe com o bolo eliminando o microclima úmido na parede (principal anti-side-pin).', cam: 'cake', pos: () => [-W/2 + 0.030, LINER_H*0.62, D/2 - 0.018] },
+    { id: 5, title: 'Substrato Bulk CVG 10,2 cm (~14,8 L reais)', price: 'R$ 35–55', desc: 'Caixa 55L é afunilada (base est. ~44,4×30,2 cm): 10,2 cm = ~14,8 L reais (não 21,7 L retangular). Proporção 1:2 = ~4,9 L spawn + ~9,9 L CVG (ou 1:3 = 3,7 + 11,1 L). Bucket Tek (1 lote ≈ 7,6–9,5 L hidratados): 650 g coco baixo sal + ~1,9 L vermiculita + 1 xíc. gesso + 3,8–4,3 L água fervente. Balde fechado 12–24 h até esfriar. Squeeze test: 1–3 gotas ao apertar forte.', cam: 'cake', pos: () => [-0.14, CAKE_BASE + CAKE_H*0.55, D/2 - 0.032] },
     { id: 6, title: 'Casing Fino 0,8 cm (opcional)', price: 'R$ 8–12', desc: 'Camada fina (0,6–1,3 cm) opcional para reter microgotas uniformes. Casing espesso em bolo raso produz frutos mais moles.', cam: 'top', pos: (ex) => [0.16, CASE_TOP + 0.008 + ex*0.04, 0.12] },
     { id: 7, title: 'Psilocybe cubensis (morfologia)', price: 'Inóculo R$ 35–55', desc: 'Estipes creme com anel (ânulo), lamelas marrom-arroxeadas e chapéus convexos dourado-âmbar. Colha logo antes/no rompimento do véu parcial (chapéus totalmente abertos indicam colheita tardia com queda de esporos).', cam: 'top', pos: (ex) => [0.0, CASE_TOP + 0.135 + ex*0.06, 0.0] },
     { id: 8, title: 'Termo-Higrômetro (altura do bolo)', price: 'R$ 18–28', desc: 'Posicionado em ~14,8 cm (nível dos cogumelos, evitando viés quente/úmido do topo). Calibre com teste do sal (75% UR / 6 h). Combine sempre com a leitura visual de condensação nas paredes e morfologia.', cam: 'side', pos: () => [W/2 - 0.045, HYGRO_Y, -D/2 + 0.055] },
@@ -373,10 +383,10 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     { text: 'Furos vedados (fita não respirável)', cls: 'tape', phaseOnly: 'colonization', pos: () => [ W/2 + 0.18, FAE_HIGH_Y + 0.095, -0.06] },
     { text: 'Evaporação + condensação ↑', cls: 'mist', phaseOnly: 'fruiting', pos: (ex) => [-0.15, CASE_TOP + 0.155 + ex*0.06, 0.04] },
     { text: 'Colher antes/no rasgar do véu', cls: 'warn', phaseOnly: 'harvest', pos: (ex) => [-0.13, CASE_TOP + 0.155 + ex*0.06, 0.04] },
-    { text: 'LED 6500K 12/12 (luz indireta basta) ↓', cls: 'led', phaseHide: 'colonization', pos: (ex) => [0.0, H + 0.115 + ex*0.24, 0.0], show: (s) => s.lid },
+    { text: 'LED USB 1–3 W externo (12/12) ↓', cls: 'led', phaseHide: 'colonization', pos: (ex) => [0.0, H + 0.115 + ex*0.24, 0.0], show: (s) => s.lid },
     { text: 'LED desligado na colonização', cls: 'tape', phaseOnly: 'colonization', pos: (ex) => [0.0, H + 0.115 + ex*0.24, 0.0], show: (s) => s.lid },
-    { text: 'Bulk CVG 10,2 cm (~21,7 L)', cls: 'mist', pos: (ex) => [0.02, CAKE_BASE + 0.025 + ex*0.04, D/2 + 0.055] },
-    { text: 'Liner 11,8 cm (encolhe c/ bolo)', cls: 'mist', pos: () => [-W/2 - 0.15, 0.035, D/2 + 0.04] },
+    { text: 'Bulk CVG 10,2 cm (~14,8 L reais)', cls: 'mist', pos: (ex) => [0.02, CAKE_BASE + 0.025 + ex*0.04, D/2 + 0.055] },
+    { text: 'Liner (aparar rente ao topo)', cls: 'mist', pos: () => [-W/2 - 0.15, 0.035, D/2 + 0.04] },
   ];
 
   // Cotas dimensionais validadas (toggle "Medidas" — afastadas do pino 8!)
@@ -507,6 +517,17 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   const C_POLY_LOOSE=new Float32Array([0.96,0.97,0.99]), C_POLY_TIGHT=new Float32Array([0.74,0.80,0.86]), C_TAPE=new Float32Array([0.42,0.46,0.52]), C_FAE_HOLE=new Float32Array([0.66,0.72,0.79]);
   const C_TAPE_SEAL=new Float32Array([0.30,0.34,0.40]);
   const C_PP=new Float32Array([0.84,0.92,0.98]), C_PP_RIM=new Float32Array([0.68,0.79,0.88]), C_LATCH=new Float32Array([0.20,0.24,0.28]);
+  const LED_COLORS = {
+    blue:   new Float32Array([0.36, 0.72, 1.00]),
+    white:  new Float32Array([0.92, 0.97, 1.00]),
+    cyan:   new Float32Array([0.18, 0.92, 0.98]),
+    purple: new Float32Array([0.74, 0.36, 1.00]),
+    green:  new Float32Array([0.24, 0.95, 0.56]),
+    amber:  new Float32Array([1.00, 0.72, 0.22]),
+  };
+  let activeLedColor = LED_COLORS.blue;
+  const selLedColor = document.getElementById('sel-led-color');
+  if (selLedColor) selLedColor.addEventListener('change', () => { activeLedColor = LED_COLORS[selLedColor.value] || LED_COLORS.blue; });
   const C_LED_BAR=new Float32Array([0.86,0.89,0.92]), C_LED_ON=new Float32Array([0.82,0.96,1.0]), C_LED_OFF=new Float32Array([0.26,0.30,0.34]);
   const C_O2=new Float32Array([0.14,0.88,0.98]), C_CO2=new Float32Array([0.98,0.72,0.24]), C_MIST=new Float32Array([0.90,0.96,1.0]), C_DIM=new Float32Array([0.98,0.78,0.22]);
 
@@ -590,8 +611,9 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   addBox(bLatch, 0.016, 0.044, 0.092, -W/2-0.016, H+0.002, 0);
   addBox(bLatch, 0.016, 0.044, 0.092, W/2+0.016, H+0.002, 0);
   M.lidLatches = makeMesh(bLatch.P, bLatch.N);
-  M.ledBar = singleBox(0.320, 0.012, 0.024, 0, H+0.026, 0);
-  M.ledGlow = singleBox(0.300, 0.004, 0.016, 0, H+0.018, 0);
+  // LED USB 5V (1–3 W) montado EXTERNAMENTE sobre a tampa (zero calor interno)
+  M.ledBar = singleBox(0.320, 0.012, 0.024, 0, H+0.034, 0);
+  M.ledGlow = singleBox(0.300, 0.005, 0.018, 0, H+0.026, 0);
 
   M.hygroBody = singleBox(0.022, 0.046, 0.046, W/2-0.022, HYGRO_Y, -D/2+0.055);
   M.hygroScr = singleBox(0.005, 0.028, 0.032, W/2-0.033, HYGRO_Y+0.003, -D/2+0.055);
@@ -887,11 +909,11 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     draw(M.faeHoleStatic, I, holeCol, 4, 0.02);
     if(!state.cut){ draw(M.faeDiscFront, I, discLowCol, 10, 0.04); draw(M.faeHoleFront, I, holeCol, 4, 0.02); }
 
-    // Lid + LED 6500K bar
+    // Lid + external low-power USB colored LED bar
     if(state.lid){
       draw(M.lidLatches, mLid, C_LATCH, 38, 0.25);
       draw(M.ledBar, mLid, C_LED_BAR, 56, 0.40);
-      draw(M.ledGlow, mLid, isColonizing ? C_LED_OFF : C_LED_ON, 32, 0.22, isColonizing ? 0.1 : 0.98);
+      draw(M.ledGlow, mLid, isColonizing ? C_LED_OFF : activeLedColor, 32, 0.22, isColonizing ? 0.1 : 0.98);
     }
 
     // Depth-sorted transparent PP tub walls
