@@ -18,12 +18,34 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0c1015;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: #080a10;
       color: var(--text);
       overflow-x: hidden;
     }
-    body.embedded { background: transparent; }
+    body.stage-mode { background: transparent; overflow: hidden; }
+    body.stage-mode .app { height: 100vh; padding: 14px; gap: 10px; justify-content: space-between; }
+    body.stage-mode .legend { display: none; }
+    body.stage-mode .stage {
+      flex: 1;
+      height: auto;
+      min-height: 0;
+      border: 0;
+      border-radius: 22px;
+      background: transparent !important;
+    }
+    body.stage-mode .bar, body.stage-mode .controls-bottom {
+      background: rgba(12, 14, 24, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+    }
+    body.stage-mode .hud { background: rgba(10, 12, 20, 0.48); backdrop-filter: blur(12px); }
+    body.stage-mode #btn-bg { display: none; }
+    body.preview-mode { background: transparent; overflow: hidden; }
+    body.preview-mode .app { height: 100vh; padding: 0; gap: 0; }
+    body.preview-mode .bar, body.preview-mode .controls-bottom, body.preview-mode .legend, body.preview-mode .hud, body.preview-mode .pins-layer, body.preview-mode .tip { display: none !important; }
+    body.preview-mode .stage { flex: 1; height: 100%; border: 0; border-radius: 0; background: transparent !important; }
     .app {
       display: flex;
       flex-direction: column;
@@ -213,7 +235,14 @@
   </div>
 
 <script>
-if (window.self !== window.top) document.body.classList.add('embedded');
+const params = new URLSearchParams(window.location.search);
+const VIEW_MODE = params.get('mode') || '';
+const IS_STAGE = VIEW_MODE === 'stage';
+const IS_PREVIEW = VIEW_MODE === 'preview';
+if (IS_STAGE) document.body.classList.add('stage-mode');
+if (IS_PREVIEW) document.body.classList.add('preview-mode');
+if (window.self !== window.top && !IS_STAGE && !IS_PREVIEW) document.body.classList.add('stage-mode');
+const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
 (function() {
   const stage = document.getElementById('stage');
   const canvas = document.getElementById('gl-canvas');
@@ -222,7 +251,7 @@ if (window.self !== window.top) document.body.classList.add('embedded');
   const tipTitle = document.getElementById('tip-title');
   const tipDesc = document.getElementById('tip-desc');
 
-  const gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: USE_ALPHA, premultipliedAlpha: false, powerPreference: 'high-performance' });
   if (!gl) return;
 
   const R_BOT=0.2725, R_TOP=0.2900, WALL_T=0.008, H_BODY=0.665, H_LID=0.690;
@@ -431,9 +460,28 @@ if (window.self !== window.top) document.body.classList.add('embedded');
   let bgIdx=0; const btnBg=document.getElementById('btn-bg');
   btnBg.addEventListener('click',()=>{ bgIdx=(bgIdx+1)%BGS.length; btnBg.textContent=`Fundo: ${BGS[bgIdx].name}`; });
 
-  const state={cut:true,lid:true,air:true,pins:true,grid:true,spin:false,explode:0,xray:1,activeId:null};
+  const state={cut:true,lid:true,air:true,pins:!IS_PREVIEW,grid:!IS_PREVIEW,spin:IS_PREVIEW,explode:0,xray:1,activeId:null};
   const pinEls=PARTS.map(p=>{ const el=document.createElement('button'); el.className='pin-badge'; el.textContent=p.id; el.title=p.title; el.addEventListener('click',e=>{ e.stopPropagation(); selectPart(p.id,true); }); pinsLayer.appendChild(el); return {p,el}; });
-  function selectPart(id,move){ state.activeId=(state.activeId===id&&!move)?null:id; rowEls.forEach((b,k)=>b.classList.toggle('active',k===state.activeId)); pinEls.forEach(({p,el})=>el.classList.toggle('active',p.id===state.activeId)); const f=PARTS.find(x=>x.id===state.activeId); if(f){ tip.classList.add('show'); tipTitle.textContent=`${f.id}. ${f.title} — ${f.price}`; tipDesc.textContent=f.desc; if(move&&f.cam)applyPreset(f.cam,false); }else tip.classList.remove('show'); }
+  function selectPart(id,move,fromParent=false){
+    state.activeId=(state.activeId===id&&!move&&!fromParent)?null:id;
+    rowEls.forEach((b,k)=>b.classList.toggle('active',k===state.activeId));
+    pinEls.forEach(({p,el})=>el.classList.toggle('active',p.id===state.activeId));
+    const f=PARTS.find(x=>x.id===state.activeId);
+    if(f){
+      if(!IS_STAGE && !IS_PREVIEW){ tip.classList.add('show'); tipTitle.textContent=`${f.id}. ${f.title} — ${f.price}`; tipDesc.textContent=f.desc; }
+      else tip.classList.remove('show');
+      if(move&&f.cam)applyPreset(f.cam,false);
+    } else tip.classList.remove('show');
+    if(!fromParent && window.parent && window.parent !== window){
+      window.parent.postMessage({ type: 'MCP3D_SELECT', project: 'growbox', id: state.activeId }, '*');
+    }
+  }
+  window.addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || d.project !== 'growbox') return;
+    if (d.type === 'MCP3D_FOCUS') selectPart(d.id, true, true);
+    if (d.type === 'MCP3D_PRESET') applyPreset(d.preset, true);
+  });
 
   let yaw=0.42,pitch=0.24,dist=1.54,target=[0.07,0.35,0],tYaw=yaw,tPitch=pitch,tDist=dist,tTarget=[...target],vp=mat4I();
   const PRESETS={
@@ -488,7 +536,7 @@ if (window.self !== window.top) document.body.classList.add('embedded');
     vp=mat4Mul(mat4Persp(Math.PI/4.2,canvas.width/Math.max(1,canvas.height),0.03,25),mat4LookAt(eye,target,[0,1,0]));
 
     const bg=BGS[bgIdx];
-    gl.clearColor(bg.clear[0],bg.clear[1],bg.clear[2],1);
+    if(USE_ALPHA){ gl.clearColor(0,0,0,0); } else { gl.clearColor(bg.clear[0],bg.clear[1],bg.clear[2],1); }
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
