@@ -121,14 +121,14 @@
       box-shadow: 0 0 14px rgba(255, 255, 255, 0.16);
     }
 
-    /* ============ HOME VIEW (NETFLIX 2-HERO SHOWCASE) ============ */
+    /* ============ HOME VIEW (NETFLIX 3-HERO SHOWCASE) ============ */
     #home-view {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
       padding: 26px 20px 32px;
-      max-width: 1320px;
+      max-width: 1460px;
       width: 100%;
       margin: 0 auto;
       gap: 24px;
@@ -149,8 +149,8 @@
     }
     .hero-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 22px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
     }
     .netflix-card {
       position: relative;
@@ -174,6 +174,53 @@
     }
     .netflix-card.grow:hover { box-shadow: 0 32px 80px rgba(147, 51, 234, 0.28), var(--inset); }
     .netflix-card.cube:hover { box-shadow: 0 32px 80px rgba(245, 158, 11, 0.24), var(--inset); }
+    .netflix-card.hydro {
+      cursor: default;
+    }
+    .netflix-card.hydro:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 32px 80px rgba(34, 211, 238, 0.20), var(--inset);
+    }
+    .hydro .eyebrow {
+      border-color: rgba(34, 211, 238, 0.40);
+      background: rgba(34, 211, 238, 0.14);
+      color: #67e8f9;
+    }
+    .hydro .cta {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(34, 211, 238, 0.35);
+      color: #a5f3fc;
+      box-shadow: none;
+    }
+    .coming-soon-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.14) 0%, rgba(16, 185, 129, 0.06) 42%, transparent 74%);
+    }
+    .coming-soon-pill {
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #a5f3fc;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.18), var(--inset);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .coming-soon-sub {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
 
     .card-preview {
       position: relative;
@@ -401,16 +448,21 @@
 
     .hidden { display: none !important; }
 
-    /* Responsive Mobile */
+    /* Responsive Tablet / Mobile */
+    @media (max-width: 1120px) {
+      .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 960px) {
-      .hero-grid { grid-template-columns: 1fr; }
-      .netflix-card { min-height: 410px; }
       #detail-view {
         height: auto;
         grid-template-columns: 1fr;
       }
       .stage-pane { height: 62vh; min-height: 420px; }
       .glass-panel { max-height: none; }
+    }
+    @media (max-width: 760px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .netflix-card { min-height: 410px; }
     }
   </style>
 </head>
@@ -476,12 +528,31 @@
             <iframe data-src="projects/cubensis-box?mode=preview" src="projects/cubensis-box?mode=preview" title="Preview 3D Cubensis Box" loading="eager"></iframe>
           </div>
           <div class="card-body">
-            <span class="eyebrow">02 • Micologia / Monotub</span>
+            <span class="eyebrow">02 • Micologia / Monotub v2</span>
             <h2 class="card-title">Cubensis Box</h2>
-            <p class="card-desc">Monotub translúcido PP 55L com 6 furos FAE + micropore, liner preto anti-side-pin, substrato colonizado, casing, LED 6500K e termo-higrômetro.</p>
+            <p class="card-desc">Monotub transparente 55L otimizado: bulk 10,2 cm, casing 0,8 cm, liner 11,8 cm, 6 furos FAE Ø 4,5 cm com polyfill, CO₂ &lt;800 ppm e LED 6500K (2–5k lux).</p>
             <div class="card-foot">
-              <span class="card-meta">56 × 38 × 32 cm • ~R$ 160–240</span>
+              <span class="card-meta">56 × 38 × 32 cm • ~R$ 168–260</span>
               <span class="cta">Explorar em 3D →</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- HERO 03: HIDROPONIC FULL SYSTEM (EM BREVE) -->
+        <article class="netflix-card hydro" aria-disabled="true">
+          <div class="card-preview">
+            <div class="coming-soon-stage">
+              <span class="coming-soon-pill">Em breve</span>
+              <span class="coming-soon-sub">Modelo 3D em preparação</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="eyebrow">03 • Hidroponia Completa</span>
+            <h2 class="card-title">Hidroponic Full System</h2>
+            <p class="card-desc">Em breve</p>
+            <div class="card-foot">
+              <span class="card-meta">Status: Em breve</span>
+              <span class="cta">Em breve</span>
             </div>
           </div>
         </article>
@@ -549,43 +620,44 @@
       },
       'cubensis-box': {
         cls: 'cube',
-        eyebrow: '02 • Micologia / Monotub',
+        eyebrow: '02 • Micologia / Monotub v2',
         title: 'Cubensis Box',
-        subtitle: 'Monotub translúcido em polipropileno 55L para frutificação controlada de Psilocybe cubensis. Troca gasosa passiva por 6 furos FAE com micropore, liner preto e microclima estável.',
+        subtitle: 'Monotub transparente em polipropileno 55L otimizado para microclima estável: substrato bulk 10,2 cm, liner preto aderido de 11,8 cm, 6 furos FAE Ø 4,5 cm com polyfill ajustável e controle por estágio.',
         src: 'projects/cubensis-box?mode=stage',
         fullUrl: 'projects/cubensis-box',
-        total: '~R$ 160 – R$ 240',
+        total: '~R$ 168 – R$ 260',
         kpis: [
           ['Dimensões', '56 × 38 × 32 cm (55L)'],
-          ['Umidade Alvo', 'UR 90–95% constante'],
-          ['Temperatura', '22–25 °C frutificação'],
-          ['Iluminação', 'LED 6500K • 12/12'],
+          ['Furos FAE', '6 × Ø 4,5 cm (polyfill)'],
+          ['CO₂ / UR Alvo', '<800 ppm • 90→85% UR'],
+          ['Luz / Temp.', '6500K 2–5k lux • 21–24,5°C'],
         ],
-        flowTitle: 'Troca Gasosa Passiva (FAE)',
+        flowTitle: 'Troca Gasosa Passiva (Efeito Chaminé)',
         flows: [
-          ['O₂ entra', '2 furos altos (pontas)', 'Topo / Pins'],
-          ['CO₂ desce', '4 furos baixos (laterais)', 'Sai pela micropore'],
-          ['Liner preto', 'Bloqueia luz lateral', 'Zero side-pins'],
+          ['O₂ entra', '2 altos (y=24,8 cm; ~5 cm tampa)', 'Topo / Pins'],
+          ['CO₂ desce', '4 baixos (y=16,5 cm; ~2,5 cm bolo)', 'Polyfill ajustável'],
+          ['Liner 11,8 cm', 'Encolhe com o bolo', 'Zero gap lateral'],
         ],
         flowColors: [
           ['cyan', 'cyan', 'amber'],
-          ['amber', '', ''],
+          ['amber', '', 'green'],
           ['', 'green', 'green'],
         ],
         parts: [
-          [1, 'Caixa PP Transparente 55L', 'R$ 55–80', 'Monotub translúcido reforçado com travas laterais herméticas.'],
-          [2, 'Tampa + Barra LED 6500K', 'R$ 20–35', 'Luz fria suave apenas para orientar o crescimento vertical (ciclo 12/12).'],
-          [3, '6 Furos FAE + Micropore', 'R$ 10–18', '4 furos baixos nas laterais longas + 2 altos nas pontas vedados com fita micropore.'],
-          [4, 'Liner Preto (Base)', 'R$ 0–5', 'Saco preto fino aderido ao bolo que evita pinagem lateral indesejada.'],
-          [5, 'Substrato Bulk Colonizado', 'R$ 30–50', 'Fibra de coco + vermiculita + gesso 100% colonizados por micélio branco.'],
-          [6, 'Camada Casing', 'R$ 10–15', 'Cobertura fina úmida mantendo microgotas na superfície sem empoçar.'],
-          [7, 'Flush de Cubensis (18 un)', 'Inóculo R$ 35–55', 'Estipes creme com anel, chapéus dourado-âmbar e lamelas escuras.'],
-          [8, 'Termo-Higrômetro Digital', 'R$ 18–28', 'Monitoramento contínuo de UR (90–95%) e temperatura (22–25 °C).'],
+          [1, 'Caixa PP Transparente 55L', 'R$ 60–90', 'Transparente (não leitosa) para maior passagem de luz, 56 × 38 × 32 cm com travas laterais.'],
+          [2, 'Tampa + LED 6500K (2–5k lux)', 'R$ 25–40', 'Ciclo 12/12 como gatilho de pinning e orientação vertical dos corpos.'],
+          [3, '6 Furos FAE Ø 4,5 cm + Polyfill', 'R$ 12–22', '4 baixos (borda ~2,5 cm acima do casing) + 2 altos (~5 cm abaixo da borda). Polyfill ajustável na frutificação.'],
+          [4, 'Liner Preto (11,8 cm, aderido)', 'R$ 0–5', 'Rente ao topo do casing: encolhe junto com o substrato evitando o microclima úmido na parede (além de barrar luz).'],
+          [5, 'Substrato Bulk 10,2 cm (~4")', 'R$ 35–55', 'Spawn:bulk 1:2–1:3 em field capacity (coco + vermiculita + gesso); faixa ótima 10–12,7 cm para frutos firmes.'],
+          [6, 'Casing Fino 0,8 cm (opcional)', 'R$ 8–12', 'Camada fina (0,6–1,3 cm) opcional para microgotas homogêneas sem amolecer o flush.'],
+          [7, 'Flush de Cubensis (18 un)', 'Inóculo R$ 35–55', 'CO₂ 500–800 ppm evita caules alongados e fuzzy feet. UR: 90–95% (pin) → 88–92% → 85–90% (pré-colheita).'],
+          [8, 'Termo-Higrômetro (+ CO₂)', 'R$ 18–28', 'Colonização 24–27 °C (80–90% UR); frutificação 21–24,5 °C. Avalie gotículas, morfologia ou sensor CO₂ NDIR.'],
         ],
         notes: [
-          'Higienize caixa, tampas e ferramentas com álcool 70% antes de montar o substrato.',
-          'Durante a colonização mantenha os furos vedados; libere troca gasosa (micropore) na fase de frutificação.',
-          'Microgotas finas na superfície são ideais — nunca deixe água empoçada sobre o micélio.',
+          'Colonização: vede os furos com fita não respirável (24–27 °C, UR 80–90%); consolide por 3–7 dias após 100% antes de frutificar.',
+          'Frutificação: troque por polyfill (mais denso embaixo, mais solto em cima) ou filtros sintéticos para manter CO₂ <800–1.000 ppm.',
+          'Higienize tudo com álcool 70%, garanta field capacity no teste do aperto e mantenha microgotas finas (nunca água empoçada).',
+          'Entre flushes, reidrate o bolo submerso em água fria limpa por 6–12 h e escorra completamente antes de fechar.',
         ],
       },
     };
