@@ -5,7 +5,7 @@ const ALLOWED_HOSTS = new Set([
 ]);
 
 const ALLOWED_PARAMS = new Set([
-  'project', 'theme', 'shader', 'panel', 'cam', 'phase', 'rotate', 'pins', 'ui',
+  'project', 'theme', 'shader', 'panel', 'cam', 'phase', 'rotate', 'pins', 'ui', 'k',
 ]);
 
 const TITLES = {

@@ -383,6 +383,12 @@
     const navCube = document.getElementById('nav-cube');
     const navHydro = document.getElementById('nav-hydro');
     const navFull = document.getElementById('nav-full');
+    const urlToken = new URLSearchParams(window.location.search).get('k') || '';
+    const withToken = (url) => {
+      if (!urlToken) return url;
+      const sep = url.includes('?') ? '&' : '?';
+      return `${url}${sep}k=${encodeURIComponent(urlToken)}`;
+    };
 
     let activeProject = null;
 
@@ -393,7 +399,7 @@
       card.dataset.open = p.id;
       card.innerHTML = `
         <div class="card-preview">
-          <iframe data-src="${p.file}?mode=preview" src="${p.file}?mode=preview" title="Preview 3D ${p.title}" loading="eager"></iframe>
+          <iframe data-src="${withToken(`${p.file}?mode=preview`)}" src="${withToken(`${p.file}?mode=preview`)}" title="Preview 3D ${p.title}" loading="eager"></iframe>
         </div>
         <div class="card-body">
           <span class="eyebrow">${p.eyebrow.split('•').slice(0, 2).join('•').trim()}</span>
@@ -507,11 +513,11 @@
       detailView.classList.add('active');
       navBack.classList.remove('hidden');
       navFull.classList.remove('hidden');
-      navFull.href = PROJECTS[key].file;
+      navFull.href = withToken(PROJECTS[key].file);
       navGrow.classList.toggle('active', key === 'growbox');
       navCube.classList.toggle('active', key === 'cubensis-box');
       navHydro.classList.toggle('active', key === 'hidroponic');
-      stageFrame.src = `${PROJECTS[key].file}?mode=stage`;
+      stageFrame.src = withToken(`${PROJECTS[key].file}?mode=stage`);
       renderGlassPanel(key);
     }
 

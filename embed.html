@@ -391,6 +391,7 @@
     const initialPins = params.get('pins') !== '0';
     const initialCam = params.get('cam') || project.defaultCam || '';
     const initialPhase = params.get('phase') || '';
+    const embedToken = params.get('k') || '';
 
     document.body.classList.add(project.cls);
     if (theme === 'transparent') document.body.classList.add('theme-transparent');
@@ -400,7 +401,7 @@
 
     document.title = `${project.title} — MCP 3D (Notion Embed)`;
     document.getElementById('proj-name').textContent = project.title;
-    document.getElementById('btn-open-hub').href = `/#${projectKey}`;
+    document.getElementById('btn-open-hub').href = embedToken ? `/?k=${encodeURIComponent(embedToken)}#${projectKey}` : `/#${projectKey}`;
 
     const shell = document.getElementById('embed-shell');
     const viewer = document.getElementById('viewer');
@@ -434,6 +435,7 @@
     if (initialPhase) iframeUrl.searchParams.set('phase', initialPhase);
     if (initialRotate) iframeUrl.searchParams.set('rotate', '1');
     if (!initialPins) iframeUrl.searchParams.set('pins', '0');
+    if (embedToken) iframeUrl.searchParams.set('k', embedToken);
     viewer.src = iframeUrl.toString();
 
     const postToViewer = (msg) => viewer.contentWindow?.postMessage({ project: projectKey, ...msg }, window.location.origin);
