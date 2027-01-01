@@ -722,9 +722,10 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     const f=PARTS.find(x=>x.id===state.activeId);
     if (f) { if (!IS_PREVIEW) { tip.classList.add('show'); tipTitle.textContent=`${f.id}. ${f.title} — ${f.price}`; tipDesc.textContent=f.desc; } if (move&&f.cam) applyPreset(f.cam,false); }
     else tip.classList.remove('show');
-    if (!fromParent && window.parent && window.parent!==window) window.parent.postMessage({type:'MCP3D_SELECT',project:'hidroponic',id:state.activeId},'*');
+    if (!fromParent && window.parent && window.parent!==window) window.parent.postMessage({type:'MCP3D_SELECT',project:'hidroponic',id:state.activeId},window.location.origin);
   }
   window.addEventListener('message',e=>{
+    if(e.origin!==window.location.origin)return;
     const d=e.data;if(!d||d.project!=='hidroponic')return;
     if(d.type==='MCP3D_FOCUS')selectPart(d.id,true,true);
     if(d.type==='MCP3D_PRESET')applyPreset(d.preset,true);

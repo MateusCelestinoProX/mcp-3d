@@ -785,10 +785,11 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
       if (move && f.cam) applyPreset(f.cam, false);
     } else tip.classList.remove('show');
     if (!fromParent && window.parent && window.parent!==window) {
-      window.parent.postMessage({ type: 'MCP3D_SELECT', project: 'cubensis-box', id: state.activeId }, '*');
+      window.parent.postMessage({ type: 'MCP3D_SELECT', project: 'cubensis-box', id: state.activeId }, window.location.origin);
     }
   }
   window.addEventListener('message', (e) => {
+    if (e.origin !== window.location.origin) return;
     const d = e.data;
     if (!d || d.project!=='cubensis-box') return;
     if (d.type==='MCP3D_FOCUS') selectPart(d.id, true, true);

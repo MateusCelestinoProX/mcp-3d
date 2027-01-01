@@ -343,7 +343,7 @@
         <button id="nav-grow" class="nav-btn" data-open="growbox">GrowBox</button>
         <button id="nav-cube" class="nav-btn" data-open="cubensis-box">Cubensis Box</button>
         <button id="nav-hydro" class="nav-btn" data-open="hidroponic">Aquaponia 1.000L</button>
-        <a id="nav-full" class="nav-btn hidden" target="_blank" rel="noopener">Tela Cheia ↗</a>
+        <a id="nav-full" class="nav-btn hidden" target="_blank" rel="noopener noreferrer">Tela Cheia ↗</a>
       </div>
 
       <div class="topbar-right">
@@ -471,7 +471,7 @@
         btn.addEventListener('click', () => {
           const id = Number(btn.dataset.partId);
           highlightPart(id);
-          stageFrame.contentWindow?.postMessage({ type: 'MCP3D_FOCUS', project: key, id }, '*');
+          stageFrame.contentWindow?.postMessage({ type: 'MCP3D_FOCUS', project: key, id }, window.location.origin);
         });
       });
     }
@@ -516,6 +516,7 @@
     }
 
     window.addEventListener('message', (e) => {
+      if (e.origin !== window.location.origin) return;
       const d = e.data;
       if (d && d.type === 'MCP3D_SELECT' && d.project === activeProject) highlightPart(d.id);
     });
