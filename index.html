@@ -343,7 +343,6 @@
         <button id="nav-grow" class="nav-btn" data-open="growbox">GrowBox</button>
         <button id="nav-cube" class="nav-btn" data-open="cubensis-box">Cubensis Box</button>
         <button id="nav-hydro" class="nav-btn" data-open="hidroponic">Aquaponia 1.000L</button>
-        <button id="btn-open-notion" class="nav-btn notion-btn" title="Gerar bloco 3D para colar no Notion">Integrar Notion</button>
         <a id="nav-full" class="nav-btn hidden" target="_blank" rel="noopener">Tela Cheia ↗</a>
       </div>
 
@@ -370,89 +369,9 @@
     </section>
   </div>
 
-  <!-- Notion Embed Generator Modal -->
-  <div id="notion-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="notion-modal-title">
-    <div class="modal">
-      <div class="modal-head">
-        <div>
-          <h3 id="notion-modal-title">Integrar 3D no Notion (`/embed`)</h3>
-          <p>Gera um bloco interativo completo com 3D, controles de câmera, fases e drawer de especificações dentro da sua página Notion.</p>
-        </div>
-        <button id="btn-close-notion" class="btn-secondary">Fechar ✕</button>
-      </div>
-
-      <div class="modal-grid">
-        <div class="field-group">
-          <div class="field">
-            <label for="nt-project">Projeto 3D</label>
-            <select id="nt-project"></select>
-          </div>
-          <div class="field">
-            <label for="nt-base">URL Base (auto-detectada p/ Vercel ou Self-Host)</label>
-            <input id="nt-base" type="text" />
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <div class="field">
-              <label for="nt-theme">Tema</label>
-              <select id="nt-theme">
-                <option value="dark">Dark Glass (leve)</option>
-                <option value="shader">Shader ao Vivo</option>
-                <option value="transparent">Transparente</option>
-                <option value="light">Claro</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="nt-cam">Câmera inicial</label>
-              <select id="nt-cam"></select>
-            </div>
-          </div>
-          <div id="nt-shader-wrap" class="field hidden">
-            <label for="nt-shader">Shader Binaural</label>
-            <select id="nt-shader"></select>
-          </div>
-          <div id="nt-phase-wrap" class="field hidden">
-            <label for="nt-phase">Fase inicial (Cubensis)</label>
-            <select id="nt-phase"></select>
-          </div>
-
-          <div class="checks-grid">
-            <label class="chk-pill"><input id="nt-panel" type="checkbox" />Abrir Specs</label>
-            <label class="chk-pill"><input id="nt-rotate" type="checkbox" />Auto-rotação</label>
-            <label class="chk-pill"><input id="nt-pins" type="checkbox" checked />Pins 3D</label>
-            <label class="chk-pill"><input id="nt-minimal" type="checkbox" />UI minimal</label>
-          </div>
-
-          <div class="field">
-            <label>URL pronta para `/embed` no Notion</label>
-            <div id="nt-url" class="url-box"></div>
-          </div>
-
-          <div class="copy-row">
-            <button id="btn-copy-url" class="btn-primary">Copiar Link Notion</button>
-            <button id="btn-copy-iframe" class="btn-secondary">Copiar &lt;iframe&gt;</button>
-            <button id="btn-copy-md" class="btn-secondary">Copiar Markdown</button>
-            <a id="btn-open-embed" class="btn-secondary" target="_blank" rel="noopener">Testar ↗</a>
-          </div>
-
-          <div class="notion-steps">
-            No Notion: digite <strong>/embed</strong> → cole o link acima → clique em <strong>Embed link</strong>. O 3D completo abre interativo dentro da página.
-          </div>
-        </div>
-
-        <div class="notion-preview-wrap">
-          <div class="notion-preview-bar">
-            <span>Pré-visualização do Bloco Notion (iframe real)</span>
-            <button id="btn-refresh-preview" class="btn-secondary" style="padding:4px 9px;font-size:11px;">Recarregar</button>
-          </div>
-          <iframe id="notion-preview-frame" title="Preview Notion Embed"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script type="module" src="js/webgl-backgrounds.js"></script>
   <script type="module">
-    import { PROJECTS, SHADERS, buildNotionEmbedUrl } from './js/projects-data.js';
+    import { PROJECTS, SHADERS } from './js/projects-data.js';
 
     const homeView = document.getElementById('home-view');
     const detailView = document.getElementById('detail-view');
@@ -473,7 +392,6 @@
       card.className = `netflix-card ${p.cls}`;
       card.dataset.open = p.id;
       card.innerHTML = `
-        <button class="card-notion-quick" data-notion="${p.id}" title="Gerar embed 3D para Notion">Notion ↗</button>
         <div class="card-preview">
           <iframe data-src="${p.file}?mode=preview" src="${p.file}?mode=preview" title="Preview 3D ${p.title}" loading="eager"></iframe>
         </div>
@@ -487,14 +405,7 @@
           </div>
         </div>
       `;
-      card.addEventListener('click', (e) => {
-        if (e.target.closest('[data-notion]')) return;
-        openProject(p.id);
-      });
-      card.querySelector('[data-notion]').addEventListener('click', (e) => {
-        e.stopPropagation();
-        openNotionModal(p.id);
-      });
+      card.addEventListener('click', () => openProject(p.id));
       heroGrid.appendChild(card);
     });
 
@@ -640,125 +551,6 @@
       else shaderTimer = setTimeout(() => startShader(desiredShader), 120);
     };
     startShader(savedShader);
-
-    // ============ NOTION INTEGRATION MODAL ============
-    const modal = document.getElementById('notion-modal');
-    const ntProject = document.getElementById('nt-project');
-    const ntBase = document.getElementById('nt-base');
-    const ntTheme = document.getElementById('nt-theme');
-    const ntCam = document.getElementById('nt-cam');
-    const ntShader = document.getElementById('nt-shader');
-    const ntShaderWrap = document.getElementById('nt-shader-wrap');
-    const ntPhase = document.getElementById('nt-phase');
-    const ntPhaseWrap = document.getElementById('nt-phase-wrap');
-    const ntPanel = document.getElementById('nt-panel');
-    const ntRotate = document.getElementById('nt-rotate');
-    const ntPins = document.getElementById('nt-pins');
-    const ntMinimal = document.getElementById('nt-minimal');
-    const ntUrl = document.getElementById('nt-url');
-    const previewFrame = document.getElementById('notion-preview-frame');
-    const btnOpenEmbed = document.getElementById('btn-open-embed');
-
-    Object.values(PROJECTS).forEach((p) => {
-      const opt = document.createElement('option');
-      opt.value = p.id;
-      opt.textContent = p.title;
-      ntProject.appendChild(opt);
-    });
-    SHADERS.forEach((s) => {
-      const opt = document.createElement('option');
-      opt.value = s.id;
-      opt.textContent = s.label;
-      ntShader.appendChild(opt);
-    });
-    ntBase.value = window.location.origin;
-
-    function syncProjectOptions() {
-      const p = PROJECTS[ntProject.value];
-      ntCam.innerHTML = p.cameras.map((c) => `<option value="${c.id}">${c.label}</option>`).join('');
-      ntCam.value = p.defaultCam;
-      if (p.phases?.length) {
-        ntPhaseWrap.classList.remove('hidden');
-        ntPhase.innerHTML = p.phases.map((ph) => `<option value="${ph.id}">${ph.label}</option>`).join('');
-        ntPhase.value = 'fruiting';
-      } else {
-        ntPhaseWrap.classList.add('hidden');
-      }
-      ntShaderWrap.classList.toggle('hidden', ntTheme.value !== 'shader');
-    }
-
-    function currentEmbedUrl() {
-      const p = PROJECTS[ntProject.value];
-      return buildNotionEmbedUrl(ntBase.value || window.location.origin, p.id, {
-        theme: ntTheme.value,
-        shader: ntShader.value,
-        panel: ntPanel.checked ? 'open' : 'closed',
-        cam: ntCam.value,
-        phase: p.phases?.length ? ntPhase.value : '',
-        rotate: ntRotate.checked,
-        pins: ntPins.checked,
-        ui: ntMinimal.checked ? 'minimal' : 'full',
-      });
-    }
-
-    function updateNotionModal(reloadPreview = true) {
-      ntShaderWrap.classList.toggle('hidden', ntTheme.value !== 'shader');
-      const url = currentEmbedUrl();
-      ntUrl.textContent = url;
-      btnOpenEmbed.href = url;
-      if (reloadPreview) {
-        // Preview always uses local origin so it works even if user edits base URL
-        const localPreview = new URL(url);
-        const previewPath = `./embed.html${localPreview.search}`;
-        previewFrame.src = previewPath;
-      }
-    }
-
-    function openNotionModal(key) {
-      ntProject.value = PROJECTS[key] ? key : (activeProject || 'growbox');
-      ntShader.value = desiredShader;
-      syncProjectOptions();
-      modal.classList.add('open');
-      updateNotionModal(true);
-    }
-
-    function closeNotionModal() {
-      modal.classList.remove('open');
-      previewFrame.src = 'about:blank';
-    }
-
-    document.getElementById('btn-open-notion').addEventListener('click', () => openNotionModal(activeProject || 'growbox'));
-    document.getElementById('btn-close-notion').addEventListener('click', closeNotionModal);
-    modal.addEventListener('click', (e) => { if (e.target === modal) closeNotionModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open')) closeNotionModal(); });
-
-    ntProject.addEventListener('change', () => { syncProjectOptions(); updateNotionModal(true); });
-    [ntTheme, ntCam, ntShader, ntPhase, ntPanel, ntRotate, ntPins, ntMinimal].forEach((el) => {
-      el.addEventListener('change', () => updateNotionModal(true));
-    });
-    ntBase.addEventListener('input', () => updateNotionModal(false));
-    document.getElementById('btn-refresh-preview').addEventListener('click', () => updateNotionModal(true));
-
-    const flashCopied = (btn, label) => {
-      const prev = btn.textContent;
-      btn.textContent = label;
-      setTimeout(() => (btn.textContent = prev), 1400);
-    };
-    document.getElementById('btn-copy-url').addEventListener('click', (e) => {
-      navigator.clipboard?.writeText(currentEmbedUrl());
-      flashCopied(e.currentTarget, 'Link copiado!');
-    });
-    document.getElementById('btn-copy-iframe').addEventListener('click', (e) => {
-      const url = currentEmbedUrl();
-      const snippet = `<iframe src="${url}" width="100%" height="560" style="border:0;border-radius:16px;overflow:hidden;" allow="fullscreen; xr-spatial-tracking" loading="lazy"></iframe>`;
-      navigator.clipboard?.writeText(snippet);
-      flashCopied(e.currentTarget, '<iframe> copiado!');
-    });
-    document.getElementById('btn-copy-md').addEventListener('click', (e) => {
-      const p = PROJECTS[ntProject.value];
-      navigator.clipboard?.writeText(`[Abrir ${p.title} em 3D](${currentEmbedUrl()})`);
-      flashCopied(e.currentTarget, 'Markdown copiado!');
-    });
 
     // Initial route
     const h = window.location.hash.replace('#', '');

@@ -427,9 +427,9 @@
       document.body.appendChild(s);
     }
 
-    // Build iframe URL
+    // Build iframe URL (embed mode hides duplicate inner bars while keeping full touch/pins/orbit)
     const iframeUrl = new URL(project.file, window.location.href);
-    iframeUrl.searchParams.set('mode', 'stage');
+    iframeUrl.searchParams.set('mode', 'embed');
     if (initialCam) iframeUrl.searchParams.set('cam', initialCam);
     if (initialPhase) iframeUrl.searchParams.set('phase', initialPhase);
     if (initialRotate) iframeUrl.searchParams.set('rotate', '1');

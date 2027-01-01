@@ -42,6 +42,10 @@
     body.preview-mode .hud, body.preview-mode .pins-layer, body.preview-mode .labels-layer,
     body.preview-mode .flow-legend, body.preview-mode .phase-badge, body.preview-mode .tip { display: none !important; }
     body.preview-mode .stage { flex: 1; height: 100%; border: 0; border-radius: 0; background: transparent !important; }
+    html.embed-mode, body.embed-mode { background: transparent !important; overflow: hidden; }
+    body.embed-mode .app { height: 100vh; padding: 0; gap: 0; }
+    body.embed-mode .bar, body.embed-mode .controls-bottom, body.embed-mode .legend, body.embed-mode .hud, body.embed-mode .flow-legend, body.embed-mode .phase-badge, body.embed-mode .tip { display: none !important; }
+    body.embed-mode .stage { flex: 1; height: 100%; border: 0; border-radius: 0; background: transparent !important; }
     .app { display: flex; flex-direction: column; min-height: 100%; padding: 10px; gap: 8px; }
     .bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px;
@@ -282,10 +286,12 @@ const params = new URLSearchParams(window.location.search);
 const VIEW_MODE = params.get('mode') || '';
 const IS_STAGE = VIEW_MODE === 'stage';
 const IS_PREVIEW = VIEW_MODE === 'preview';
+const IS_EMBED = VIEW_MODE === 'embed';
 if (IS_STAGE) { document.documentElement.classList.add('stage-mode'); document.body.classList.add('stage-mode'); }
 if (IS_PREVIEW) { document.documentElement.classList.add('preview-mode'); document.body.classList.add('preview-mode'); }
-if (window.self !== window.top && !IS_STAGE && !IS_PREVIEW) { document.documentElement.classList.add('stage-mode'); document.body.classList.add('stage-mode'); }
-const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
+if (IS_EMBED) { document.documentElement.classList.add('embed-mode'); document.body.classList.add('embed-mode'); }
+if (window.self !== window.top && !IS_STAGE && !IS_PREVIEW && !IS_EMBED) { document.documentElement.classList.add('stage-mode'); document.body.classList.add('stage-mode'); }
+const USE_ALPHA = IS_STAGE || IS_PREVIEW || IS_EMBED || (window.self !== window.top);
 const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
 
 (function() {
