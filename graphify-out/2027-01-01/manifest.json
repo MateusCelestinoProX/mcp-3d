@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798824975.8829412,
-    "seen": 1798824986.1653912,
-    "ast_hash": "e1fad5dd10d789e9fbae779f1da44ab9",
+    "mtime": 1798825189.7870443,
+    "seen": 1798825224.8304052,
+    "ast_hash": "f31b0e552f7d9739b530b7dee477808a",
     "semantic_hash": ""
   },
   "index.html": {
@@ -60,21 +60,15 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1798824979.785338,
-    "seen": 1798824986.1653829,
-    "ast_hash": "37c63e3e22347179c34a7ca2e0381449",
+    "mtime": 1798825189.777646,
+    "seen": 1798825224.83039,
+    "ast_hash": "c5b407068b99ab0a3933ec3855331de4",
     "semantic_hash": ""
   },
   "serve.sh": {
-    "mtime": 1798824968.3417583,
-    "seen": 1798824986.165386,
-    "ast_hash": "7695703a0c3ea66e065b9c1af9623642",
-    "semantic_hash": ""
-  },
-  "docker-compose.yml": {
-    "mtime": 1798824968.32278,
-    "seen": 1798824986.1653929,
-    "ast_hash": "6ae00634ef805d667b176aaa908a0bf5",
+    "mtime": 1798825189.7692084,
+    "seen": 1798825224.8303978,
+    "ast_hash": "55e469a415ae8171854d113b11702358",
     "semantic_hash": ""
   },
   "embed.html": {

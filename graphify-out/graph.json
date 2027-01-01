@@ -5052,7 +5052,7 @@
       "file_type": "code",
       "norm_label": "buildnotionembedurl()",
       "source_file": "js/projects-data.js",
-      "source_location": "L204"
+      "source_location": "L208"
     },
     {
       "id": "api_oembed_handler",
@@ -7538,7 +7538,7 @@
       "file_type": "code",
       "norm_label": "headers",
       "source_file": "vercel.json",
-      "source_location": "L11"
+      "source_location": "L10"
     },
     {
       "id": "vercel_outputdirectory",
@@ -17197,7 +17197,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "js/projects-data.js",
-      "source_location": "L204",
+      "source_location": "L208",
       "weight": 1.0
     },
     {
@@ -18154,7 +18154,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "vercel.json",
-      "source_location": "L11",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
@@ -22614,5 +22614,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "5a9f7f1cb454059276a965f3e4129f6234fc80f4"
+  "built_at_commit": "bf02bb2562ffb88618457287c1f20e5655c818cb"
 }
