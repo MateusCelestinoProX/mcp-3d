@@ -1,6 +1,6 @@
 # MCP 3D
 
-Hub interativo de engenharia 3D em **WebGL puro** (zero dependências de runtime), interface **VisionOS glassmorphism**, **self-hosting em 1 comando** e **embed nativo completo para páginas do Notion (`/embed`)**.
+Hub interativo de engenharia 3D em **WebGL puro** (zero dependências de runtime), interface **VisionOS glassmorphism** e **embed nativo completo para páginas do Notion (`/embed`)**.
 
 ## Projetos incluídos
 
@@ -19,22 +19,12 @@ Hub interativo de engenharia 3D em **WebGL puro** (zero dependências de runtime
 - Parâmetros suportados: `project`, `theme` (`dark`, `shader`, `transparent`, `light`), `shader`, `panel` (`open`/`closed`), `cam`, `phase`, `rotate` (`1`/`0`), `pins` (`1`/`0`), `ui` (`full`/`minimal`).
 - Endpoint oEmbed: `/api/oembed?url=...`.
 
-## Self-Hosting interno (1 comando)
+## Execução local / interna
 
-### Opção 1 — Docker Compose (recomendado para VPS/rede interna)
-```bash
-docker compose up -d --build
-# http://localhost:8080  (health: /healthz)
-```
-
-### Opção 2 — Script local (`python3` ou `npx serve`)
 ```bash
 ./serve.sh
 # ou: MCP3D_PORT=9000 ./serve.sh
 ```
-
-### Opção 3 — Vercel
-Deploy automático via `main` com `vercel.json` configurado com `Content-Security-Policy: frame-ancestors ...` (sem `X-Frame-Options: SAMEORIGIN`) para liberar o iframe dentro do Notion.
 
 ## Estrutura
 
@@ -44,10 +34,7 @@ mcp-3d/
 ├── embed.html                  # Player dedicado p/ bloco /embed do Notion (3D + drawer)
 ├── api/oembed.js               # Endpoint oEmbed 1.0 (Vercel serverless)
 ├── vercel.json                 # Headers Notion iframe + rewrites /embed/:project
-├── Dockerfile                  # Self-host nginx:alpine + healthcheck
-├── docker-compose.yml          # Subida em 1 comando
-├── nginx.conf                  # Gzip, clean URLs, /embed/:project e CSP Notion
-├── serve.sh                    # Launcher local (python3 / npx / docker)
+├── serve.sh                    # Launcher local (python3 / npx)
 ├── package.json                # Atalhos npm
 ├── js/
 │   ├── projects-data.js        # Catálogo unificado e gerador de URLs Notion

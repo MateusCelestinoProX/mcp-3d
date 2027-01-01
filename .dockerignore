@@ -1,9 +1,0 @@
-.git
-graphify-out
-node_modules
-.DS_Store
-README.md
-serve.sh
-docker-compose.yml
-vercel.json
-api
