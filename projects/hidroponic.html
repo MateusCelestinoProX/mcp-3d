@@ -212,7 +212,7 @@
         <div class="fl-item"><span class="fl-dot" style="background:#f8fafc"></span><span>Branco: ar sugado no Venturi (arruela 8 mm)</span></div>
       </div>
       <div class="tip" id="tip"><strong id="tip-title"></strong><span id="tip-desc"></span></div>
-      <div class="hud">Aquaponia 1.000L + 3×80L + Cama 100L (Sifão Sino) • 50 tilápias • Bomba 4.500–6.000 L/h • Recalque 32 mm • Overflow 50 mm</div>
+      <div class="hud">Aquaponia 1.000L + 3×80L + Cama 100L • 50 tilápias • Bomba 5.000–6.000 L/h • Total: R$ 2.555–3.960 (12 itens)</div>
     </div>
 
     <div class="controls-bottom">
@@ -302,18 +302,18 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   const SI_X = GB_X + 0.36, SI_Z = GB_Z;
 
   const PARTS = [
-    { id: 1, title: "Caixa d'Água 1.000L + Base", price: 'R$ 394,56', desc: "Caixa 1.000L sobre base baixa de madeira. Suporta 50 tilápias até ~800 g (ciclagem inicial: 2 peixes + 10 g ração/dia por 5 semanas).", cam: 'tank', pos: (ex) => [TK_X, TK_Y + TK_H + 0.05 + ex*0.08, TK_Z] },
-    { id: 2, title: 'Dreno Fundo 50 mm + Registro', price: 'R$ 24,93+', desc: 'Flange soldável 50 mm + registro de esfera no fundo lateral da caixa 1.000L para purga e limpeza rápida.', cam: 'tank', pos: () => [TK_X - 0.12, TK_Y + 0.07, TK_RB + 0.12] },
-    { id: 3, title: 'Overflow 50 mm (T anti-sifão)', price: 'PVC 50 mm', desc: 'Tubo 50 mm (fresta 5 mm do fundo) protegido por galão 20L + T externo anti-sifão. Regula o nível da caixa e evita travar o passaguá.', cam: 'tank', pos: () => [TK_X + 0.22, TK_Y + 0.42, -0.06] },
-    { id: 4, title: 'G1 (80L) — Decantador + Escovas', price: 'R$ 60,00+', desc: 'Entrada inferior em vórtice + 10 escovas filtrantes (fios 0,5 mm) + espuma de 25 cm na saída superior 50 mm para reter sólidos finos.', cam: 'decant', pos: (ex) => [G1_X, G_H + 0.05 + ex*0.14, G1_Z] },
-    { id: 5, title: 'Dreno de Lodo 32/40 mm', price: 'R$ 43,45', desc: 'Flange 32 mm (ou 40 mm c/ joelho a 5 mm do fundo) + registro de esfera na base do decantador G1 para descarte periódico do lodo.', cam: 'decant', pos: () => [G1_X, 0.07, G1_Z + G_R + 0.10] },
-    { id: 6, title: 'G2 (80L) — Filtro (-6 cm desnível)', price: 'R$ 132,53', desc: 'Desnível de 6 cm abaixo do G1 (mín. 3 cm). Camadas: tijolo → manta bidim → tijolo → argila expandida (1 kg trata até 400 L).', cam: 'filter', pos: (ex) => [G2_X, G_H + 0.05 + ex*0.14, G2_Z] },
-    { id: 7, title: 'G3 (80L) — Sump + Boia 20 mm', price: 'R$ 60,00+', desc: 'Nível mais baixo: recebe saída do G2 e retorno do sifão sino. Boia 20 mm mantém 20 cm de água acima para proteger a bomba.', cam: 'sump', pos: (ex) => [G3_X, G_H + 0.05 + ex*0.14, G3_Z] },
-    { id: 8, title: 'Bomba 4.500–6.000 L/h (bloco)', price: 'Upgrade', desc: 'Apoiada sobre bloco (evita resíduos). Para 1.000L + cama de cultivo o recomendado é 4.500–6.000 L/h (3.000 L/h fica abaixo do ideal).', cam: 'sump', pos: () => [G3_X, 0.22, G3_Z + 0.06] },
-    { id: 9, title: 'Recalque 32 mm + Venturi 25 mm', price: 'R$ 66,35+', desc: 'Linha 32 mm c/ T + 2 registros: ramo 25 mm vai tangencial ao Venturi na borda oposta ao overflow (arruela 8 mm + T ar + joelho 45°), gerando giro circular.', cam: 'venturi', pos: () => [TK_X - 0.30, TK_Y + 0.72, 0.42] },
-    { id: 10, title: '50 Tilápias (ciclagem 5 sem.)', price: 'R$ 45,00+', desc: 'Capacidade de 1.000L: até 50 tilápias (800 g). Iniciar com 2 peixes + 10 g ração/dia por 5 semanas para estabilizar a biologia.', cam: 'tank', pos: () => [TK_X - 0.16, TK_Y + 0.34, 0.18] },
-    { id: 11, title: 'Cama de Cultivo 100L + Plantas', price: 'Grow Bed', desc: 'Caixa 30 cm preenchida até 25 cm (3–5 cm livres) com brita (100 L/kg), cacos de telha (150 L/kg) e argila expandida (400 L/kg). Alface & hortelã.', cam: 'growbed', pos: (ex) => [GB_X - 0.16, GB_Y + GB_H + 0.14 + ex*0.08, GB_Z] },
-    { id: 12, title: 'Sifão Sino (Bell Siphon)', price: 'PVC 100/50/25', desc: 'Guarda Ø100 mm (35 cm) + sino Ø50 mm (27 cm) vedado c/ silicone e mangueira quebra-vácuo + standpipe Ø25 mm (22 cm). Ciclo maré ~5 min → retorno Sump.', cam: 'siphon', pos: (ex) => [SI_X, GB_Y + GB_H + 0.08 + ex*0.08, SI_Z] },
+    { id: 1, title: "Caixa d'Água 1.000L + Base", price: 'R$ 550–700', desc: "Caixa Fortlev 1.000L (R$ 490–580) + base baixa de madeira (R$ 60–120). Suporta 50 tilápias até ~800 g (ciclagem: 2 peixes + 10 g ração/dia por 5 sem.).", cam: 'tank', pos: (ex) => [TK_X, TK_Y + TK_H + 0.05 + ex*0.08, TK_Z] },
+    { id: 2, title: 'Dreno Fundo 50 mm + Registro', price: 'R$ 55–85', desc: 'Flange soldável 50 mm + registro de esfera no fundo lateral da caixa 1.000L para purga e limpeza rápida.', cam: 'tank', pos: () => [TK_X - 0.12, TK_Y + 0.07, TK_RB + 0.12] },
+    { id: 3, title: 'Overflow 50 mm (T anti-sifão)', price: 'R$ 100–160', desc: '4 m tubo PVC 50 mm, flanges, curvas 90° + T externo anti-sifão + galão 20L cortado (fresta 5 mm do fundo).', cam: 'tank', pos: () => [TK_X + 0.22, TK_Y + 0.42, -0.06] },
+    { id: 4, title: 'G1 (80L) — Decantador + Escovas', price: 'R$ 185–325', desc: 'Bombona 80L reúso (R$ 60–95) + kit 10 escovas filtrantes 0,5 mm (R$ 100–180) + espuma 25 cm (R$ 25–50).', cam: 'decant', pos: (ex) => [G1_X, G_H + 0.05 + ex*0.14, G1_Z] },
+    { id: 5, title: 'Dreno de Lodo 32/40 mm', price: 'R$ 45–70', desc: 'Flange 32 mm (ou 40 mm c/ joelho a 5 mm do fundo) + registro esfera na base do decantador G1.', cam: 'decant', pos: () => [G1_X, 0.07, G1_Z + G_R + 0.10] },
+    { id: 6, title: 'G2 (80L) — Filtro (-6 cm desnível)', price: 'R$ 160–295', desc: 'Bombona 80L (R$ 60–95) + bidim 3 m (R$ 45–90) + argila expandida 20 kg (R$ 40–80) + tijolos (R$ 15–30). Desnível real de -6 cm.', cam: 'filter', pos: (ex) => [G2_X, G_H + 0.05 + ex*0.14, G2_Z] },
+    { id: 7, title: 'G3 (80L) — Sump + Boia 20 mm', price: 'R$ 95–175', desc: 'Bombona 80L c/ tampa (R$ 60–95) + torneira boia 20 mm / 1/2" (R$ 20–50) + flange (R$ 15–30).', cam: 'sump', pos: (ex) => [G3_X, G_H + 0.05 + ex*0.14, G3_Z] },
+    { id: 8, title: 'Bomba 5.000–6.000 L/h (bloco)', price: 'R$ 700–1.100', desc: 'Bomba submersa econômica (ex.: SunSun JTP-5000/6000, 30–40 W) apoiada sobre bloco. Para 1.000L + cama 100L.', cam: 'sump', pos: () => [G3_X, 0.22, G3_Z + 0.06] },
+    { id: 9, title: 'Recalque 32 mm + Venturi 25 mm', price: 'R$ 145–235', desc: 'Canos 32/25/20 mm, T + 2 registros vermelhos, Venturi tangencial (arruela 8 mm + T ar + joelho 45°), suportes e cabo.', cam: 'venturi', pos: () => [TK_X - 0.30, TK_Y + 0.72, 0.42] },
+    { id: 10, title: '50 Tilápias + Ração Inicial', price: 'R$ 85–150', desc: '50 alevinos/juvenis (R$ 45–90) + ração inicial 2 mm (R$ 40–60). Ciclagem de 5 semanas com 2 peixes antes do povoamento total.', cam: 'tank', pos: () => [TK_X - 0.16, TK_Y + 0.34, 0.18] },
+    { id: 11, title: 'Cama de Cultivo 100L + Plantas', price: 'R$ 360–540', desc: 'Masseira 100L (R$ 230–290) + bancada/blocos (R$ 60–120) + brita/cacos telha/argila (R$ 50–90) + mudas alface/hortelã (R$ 20–40).', cam: 'growbed', pos: (ex) => [GB_X - 0.16, GB_Y + GB_H + 0.14 + ex*0.08, GB_Z] },
+    { id: 12, title: 'Sifão Sino (Bell Siphon)', price: 'R$ 75–125', desc: 'Guarda Ø100 mm (35 cm) + sino Ø50 mm (27 cm) + cap + mangueira quebra-vácuo + standpipe Ø25 mm (22 cm) + silicone e retorno ao Sump.', cam: 'siphon', pos: (ex) => [SI_X, GB_Y + GB_H + 0.08 + ex*0.08, SI_Z] },
   ];
 
   // Rótulos limpos e espaçados
