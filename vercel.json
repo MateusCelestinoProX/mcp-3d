@@ -5,8 +5,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/embed/:project", "destination": "/embed.html?project=:project" },
-    { "source": "/embed", "destination": "/embed.html" }
+    { "source": "/embed/:project", "destination": "/embed?project=:project" }
   ],
   "headers": [
     {

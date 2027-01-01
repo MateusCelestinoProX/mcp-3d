@@ -828,13 +828,22 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   document.getElementById('btn-zoom-in').onclick=()=>tDist=Math.max(0.42,tDist*0.84);
   document.getElementById('btn-zoom-out').onclick=()=>tDist=Math.min(2.8,tDist*1.18);
 
-  let drag=false,lx=0,ly=0,ps=0;
-  canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId);});
-  canvas.addEventListener('pointermove',e=>{if(!drag)return;tYaw-=(e.clientX-lx)*0.0085;tPitch=Math.max(-1.4,Math.min(1.52,tPitch+(e.clientY-ly)*0.0085));lx=e.clientX;ly=e.clientY;});
-  canvas.addEventListener('pointerup',()=>drag=false);
+  const ptrs=new Map(); let lastPinch=0;
+  const getPinch=()=>{ const [a,b]=[...ptrs.values()]; return Math.hypot(a.x-b.x,a.y-b.y); };
+  canvas.addEventListener('pointerdown',e=>{ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); try{canvas.setPointerCapture(e.pointerId);}catch(_){} if(ptrs.size===2) lastPinch=getPinch(); });
+  canvas.addEventListener('pointermove',e=>{
+    const prev=ptrs.get(e.pointerId); if(!prev) return;
+    const dx=e.clientX-prev.x, dy=e.clientY-prev.y;
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===1){ tYaw-=dx*0.0085; tPitch=Math.max(-1.4,Math.min(1.52,tPitch+dy*0.0085)); }
+    else if(ptrs.size===2){ const d=getPinch(); if(lastPinch>0) tDist=Math.max(0.42,Math.min(2.8,tDist*(lastPinch/d))); lastPinch=d; }
+  });
+  const endPtr=e=>{ ptrs.delete(e.pointerId); if(ptrs.size<2) lastPinch=0; };
+  canvas.addEventListener('pointerup',endPtr);
+  canvas.addEventListener('pointercancel',endPtr);
+  canvas.addEventListener('lostpointercapture',endPtr);
   canvas.addEventListener('wheel',e=>{e.preventDefault();tDist=Math.max(0.42,Math.min(2.8,tDist*(e.deltaY>0?1.08:0.92)));},{passive:false});
-  canvas.addEventListener('touchstart',e=>{if(e.touches.length===2)ps=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
-  canvas.addEventListener('touchmove',e=>{if(e.touches.length===2&&ps>0){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);tDist=Math.max(0.42,Math.min(2.8,tDist*(ps/d)));ps=d;}},{passive:true});
+  const isDragging=()=>ptrs.size>0;
 
   function draw(mesh,model,col,shine=32,spec=0.22,emit=0,alpha=1,led=0,myc=0,cas=0){
     mat4MulInto(mMVP,vp,model);
@@ -864,7 +873,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     lastRenderMs=now;
 
     const t=(now-t0)*0.001;
-    if(state.spin&&!drag)tYaw+=0.0045;
+    if(state.spin&&!isDragging())tYaw+=0.0045;
     yaw+=(tYaw-yaw)*0.14; pitch+=(tPitch-pitch)*0.14; dist+=(tDist-dist)*0.14;
     target[0]+=(tTarget[0]-target[0])*0.14; target[1]+=(tTarget[1]-target[1])*0.14; target[2]+=(tTarget[2]-target[2])*0.14;
     eye[0]=target[0]+dist*Math.cos(pitch)*Math.sin(yaw); eye[1]=target[1]+dist*Math.sin(pitch); eye[2]=target[2]+dist*Math.cos(pitch)*Math.cos(yaw);

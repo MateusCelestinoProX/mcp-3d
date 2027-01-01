@@ -531,13 +531,22 @@ const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
   document.getElementById('btn-zoom-in').onclick=()=>tDist=Math.max(0.45,tDist*0.84);
   document.getElementById('btn-zoom-out').onclick=()=>tDist=Math.min(3.4,tDist*1.18);
 
-  let drag=false,lx=0,ly=0,ps=0;
-  canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId);});
-  canvas.addEventListener('pointermove',e=>{if(!drag)return;tYaw-=(e.clientX-lx)*0.0085;tPitch=Math.max(-1.4,Math.min(1.52,tPitch+(e.clientY-ly)*0.0085));lx=e.clientX;ly=e.clientY;});
-  canvas.addEventListener('pointerup',()=>drag=false);
+  const ptrs=new Map(); let lastPinch=0;
+  const getPinch=()=>{ const [a,b]=[...ptrs.values()]; return Math.hypot(a.x-b.x,a.y-b.y); };
+  canvas.addEventListener('pointerdown',e=>{ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); try{canvas.setPointerCapture(e.pointerId);}catch(_){} if(ptrs.size===2) lastPinch=getPinch(); });
+  canvas.addEventListener('pointermove',e=>{
+    const prev=ptrs.get(e.pointerId); if(!prev) return;
+    const dx=e.clientX-prev.x, dy=e.clientY-prev.y;
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===1){ tYaw-=dx*0.0085; tPitch=Math.max(-1.4,Math.min(1.52,tPitch+dy*0.0085)); }
+    else if(ptrs.size===2){ const d=getPinch(); if(lastPinch>0) tDist=Math.max(0.45,Math.min(3.4,tDist*(lastPinch/d))); lastPinch=d; }
+  });
+  const endPtr=e=>{ ptrs.delete(e.pointerId); if(ptrs.size<2) lastPinch=0; };
+  canvas.addEventListener('pointerup',endPtr);
+  canvas.addEventListener('pointercancel',endPtr);
+  canvas.addEventListener('lostpointercapture',endPtr);
   canvas.addEventListener('wheel',e=>{e.preventDefault();tDist=Math.max(0.45,Math.min(3.4,tDist*(e.deltaY>0?1.08:0.92)));},{passive:false});
-  canvas.addEventListener('touchstart',e=>{if(e.touches.length===2)ps=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
-  canvas.addEventListener('touchmove',e=>{if(e.touches.length===2&&ps>0){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);tDist=Math.max(0.45,Math.min(3.4,tDist*(ps/d)));ps=d;}},{passive:true});
+  const isDragging=()=>ptrs.size>0;
 
   function draw(mesh,model,col,o={}){
     gl.uniformMatrix4fv(uModel,false,model); gl.uniformMatrix4fv(uMVP,false,mat4Mul(vp,model));
@@ -565,7 +574,7 @@ const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
     if (MIN_FRAME_MS && now - lastRenderMs < MIN_FRAME_MS) { rafId = requestAnimationFrame(frame); return; }
     lastRenderMs = now;
     const t=(now-t0)/1000;
-    if(state.spin&&!drag)tYaw+=0.0045;
+    if(state.spin&&!isDragging())tYaw+=0.0045;
     yaw+=(tYaw-yaw)*0.14; pitch+=(tPitch-pitch)*0.14; dist+=(tDist-dist)*0.14;
     for(let i=0;i<3;i++)target[i]+=(tTarget[i]-target[i])*0.14;
     const eye=[target[0]+dist*Math.cos(pitch)*Math.sin(yaw),target[1]+dist*Math.sin(pitch),target[2]+dist*Math.cos(pitch)*Math.cos(yaw)];
