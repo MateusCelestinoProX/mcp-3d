@@ -271,7 +271,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     powerPreference: IS_PREVIEW ? 'low-power' : 'high-performance'
   });
   if (!gl) {
-    showStageError('WebGL indisponível neste navegador para renderizar o sistema Tilápia 1.000L 3D.');
+    showStageError('WebGL indisponível neste navegador para renderizar o sistema Aquaponia 1.000L 3D.');
     return;
   }
 
@@ -310,7 +310,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     { id: 6, title: 'G2 (80L) — Filtro (-6 cm desnível)', price: 'R$ 132,53', desc: 'Desnível de 6 cm abaixo do G1 (mín. 3 cm). Camadas: tijolo → manta bidim → tijolo → argila expandida (1 kg trata até 400 L).', cam: 'filter', pos: (ex) => [G2_X, G_H + 0.05 + ex*0.14, G2_Z] },
     { id: 7, title: 'G3 (80L) — Sump + Boia 20 mm', price: 'R$ 60,00+', desc: 'Nível mais baixo: recebe saída do G2 e retorno do sifão sino. Boia 20 mm mantém 20 cm de água acima para proteger a bomba.', cam: 'sump', pos: (ex) => [G3_X, G_H + 0.05 + ex*0.14, G3_Z] },
     { id: 8, title: 'Bomba 4.500–6.000 L/h (bloco)', price: 'Upgrade', desc: 'Apoiada sobre bloco (evita resíduos). Para 1.000L + cama de cultivo o recomendado é 4.500–6.000 L/h (3.000 L/h fica abaixo do ideal).', cam: 'sump', pos: () => [G3_X, 0.22, G3_Z + 0.06] },
-    { id: 9, title: 'Recalque 32 mm + Venturi 25 mm', price: 'R$ 66,35+', desc: 'Linha principal 32 mm c/ T + registros: ramo 25 mm vai ao Venturi (arruela furo 8 mm + T ar + joelho 45°) gerando fluxo circular.', cam: 'venturi', pos: () => [TK_X + 0.24, TK_Y + 0.72, 0.26] },
+    { id: 9, title: 'Recalque 32 mm + Venturi 25 mm', price: 'R$ 66,35+', desc: 'Linha 32 mm c/ T + 2 registros: ramo 25 mm vai tangencial ao Venturi na borda oposta ao overflow (arruela 8 mm + T ar + joelho 45°), gerando giro circular.', cam: 'venturi', pos: () => [TK_X - 0.30, TK_Y + 0.72, 0.42] },
     { id: 10, title: '50 Tilápias (ciclagem 5 sem.)', price: 'R$ 45,00+', desc: 'Capacidade de 1.000L: até 50 tilápias (800 g). Iniciar com 2 peixes + 10 g ração/dia por 5 semanas para estabilizar a biologia.', cam: 'tank', pos: () => [TK_X - 0.16, TK_Y + 0.34, 0.18] },
     { id: 11, title: 'Cama de Cultivo 100L + Plantas', price: 'Grow Bed', desc: 'Caixa 30 cm preenchida até 25 cm (3–5 cm livres) com brita (100 L/kg), cacos de telha (150 L/kg) e argila expandida (400 L/kg). Alface & hortelã.', cam: 'growbed', pos: (ex) => [GB_X - 0.16, GB_Y + GB_H + 0.14 + ex*0.08, GB_Z] },
     { id: 12, title: 'Sifão Sino (Bell Siphon)', price: 'PVC 100/50/25', desc: 'Guarda Ø100 mm (35 cm) + sino Ø50 mm (27 cm) vedado c/ silicone e mangueira quebra-vácuo + standpipe Ø25 mm (22 cm). Ciclo maré ~5 min → retorno Sump.', cam: 'siphon', pos: (ex) => [SI_X, GB_Y + GB_H + 0.08 + ex*0.08, SI_Z] },
@@ -326,7 +326,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     { text: 'G2 • Filtro (-6 cm desnível)', cls: 'mid', pos: (ex) => [G2_X, G_H + 0.22 + ex*0.14, G2_Z] },
     { text: 'G3 Sump • Bomba 6000 + Boia', cls: 'ret', pos: (ex) => [G3_X, G_H + 0.16 + ex*0.14, G3_Z] },
     { text: '← Recalque 32 mm (T c/ registros)', cls: 'ret', pos: () => [0.22, 1.06, 0.24] },
-    { text: 'Venturi 25 mm (arruela 8 mm)', cls: 'air', pos: () => [TK_X + 0.30, TK_Y + 0.88, 0.30] },
+    { text: 'Venturi 25 mm (tangencial • 8 mm)', cls: 'air', pos: () => [TK_X - 0.30, TK_Y + 0.90, 0.44] },
     { text: 'Cama 100L • Alface / Hortelã', cls: 'ret', pos: (ex) => [GB_X - 0.16, GB_Y + GB_H + 0.26 + ex*0.08, GB_Z] },
     { text: 'Sifão Sino (ciclo ~5 min)', cls: 'clean', pos: (ex) => [SI_X, GB_Y + GB_H + 0.16 + ex*0.08, SI_Z] },
   ];
@@ -522,16 +522,31 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   M.brushes = makeMesh(bBrushes.P, bBrushes.N);
   const bFoam = createBuf(); addCyl(bFoam, 0.125, 0.125, 0.52, 0.56, 20, true, G1_X, 0, G1_Z); M.foam = makeMesh(bFoam.P, bFoam.N);
 
-  // G3 Submerged Pump (4.500-6.000 L/h) resting on a brick block + Float valve (20 mm)
+  // G3 Submerged Pump (4.500-6.000 L/h) resting on a brick block + Float valve (20 mm below waterline)
   const bPumpBlock = createBuf(); addBox(bPumpBlock, 0.19, 0.06, 0.16, G3_X, 0.04, G3_Z); M.pumpBlock = makeMesh(bPumpBlock.P, bPumpBlock.N);
   const bPump = createBuf();
   addBox(bPump, 0.14, 0.13, 0.11, G3_X, 0.135, G3_Z);
   addCyl(bPump, 0.024, 0.024, 0.20, 0.25, 12, true, G3_X, 0, G3_Z);
   M.pump = makeMesh(bPump.P, bPump.N);
   const bFloat = createBuf();
-  addTube(bFloat, [[G3_X+0.19, 0.50, G3_Z], [G3_X+0.07, 0.46, G3_Z]], 0.010, 8);
-  addSphere(bFloat, 0.036, 5, 8, G3_X+0.06, 0.46, G3_Z);
+  addTube(bFloat, [[G3_X+0.19, 0.44, G3_Z+0.02], [G3_X+0.08, 0.41, G3_Z+0.02]], 0.010, 8);
+  addSphere(bFloat, 0.036, 5, 8, G3_X+0.07, 0.41, G3_Z+0.02);
   M.floatValve = makeMesh(bFloat.P, bFloat.N);
+
+  // Structural supports holding overhead 32 mm return line + Tee 32 mm valves
+  const bSup = createBuf();
+  addBox(bSup, 0.028, 0.94, 0.028, 0.22, 0.47, 0.42);
+  addBox(bSup, 0.028, 0.94, 0.028, -0.34, 0.47, 0.42);
+  addBox(bSup, 0.08, 0.08, 0.08, G3_X, 0.94, G3_Z);
+  M.supports = makeMesh(bSup.P, bSup.N);
+  const bTeeValves = createBuf();
+  // Registro ramo Venturi (25 mm)
+  addBox(bTeeValves, 0.055, 0.055, 0.065, G3_X, 0.94, G3_Z+0.18);
+  addBox(bTeeValves, 0.095, 0.016, 0.020, G3_X, 0.985, G3_Z+0.18);
+  // Registro ramo Cama 100L (20 mm)
+  addBox(bTeeValves, 0.055, 0.055, 0.065, G3_X, 1.04, G3_Z-0.18);
+  addBox(bTeeValves, 0.095, 0.016, 0.020, G3_X, 1.085, G3_Z-0.18);
+  M.teeValves = makeMesh(bTeeValves.P, bTeeValves.N);
 
   // Grow Bed 100L elevated on wooden bench + anti-moisture blocks
   const bBench = createBuf();
@@ -555,7 +570,8 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   // Media layers inside Grow Bed: bottom tile shards + gravel/expanded clay (25 cm leaving 3-5 cm top margin)
   const bBedBase = createBuf(); addBox(bBedBase, GB_W-0.04, 0.06, GB_D-0.04, GB_X, GB_Y+0.052, GB_Z); M.bedBase = makeMesh(bBedBase.P, bBedBase.N);
   const bBedMedia = createBuf(); addBox(bBedMedia, GB_W-0.04, 0.145, GB_D-0.04, GB_X, GB_Y+0.155, GB_Z); M.bedMedia = makeMesh(bBedMedia.P, bBedMedia.N);
-  const bBedWater = createBuf(); addBox(bBedWater, GB_W-0.046, 0.19, GB_D-0.046, GB_X, 0.095, GB_Z); M.bedWater = makeMesh(bBedWater.P, bBedWater.N);
+  // Water locked below media top (standpipe 22 cm < media 25 cm)
+  const bBedWater = createBuf(); addBox(bBedWater, GB_W-0.052, 0.165, GB_D-0.052, GB_X, 0.0825, GB_Z); M.bedWater = makeMesh(bBedWater.P, bBedWater.N);
 
   // Bell Siphon (Sifão Sino): Ø100mm guard + Ø50mm bell w/ cap + Ø25mm standpipe
   const bGuard = createBuf(); addWallArc(bGuard, 0.068, 0.068, GB_Y+0.02, GB_Y+GB_H+0.05, 0.006, 0, Math.PI*2, 20, SI_X, SI_Z); M.siGuard = makeMesh(bGuard.P, bGuard.N);
@@ -579,12 +595,12 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   M.plants = makeMesh(bPlants.P, bPlants.N);
   M.plants2 = makeMesh(bPlants2.P, bPlants2.N);
 
-  // Water volumes (strict real gravity drop from elevated 1.000L tank -> G1 -> G2 -> G3)
+  // Water volumes (strict real gravity drop: 1.000L -> G1 0.58 -> G2 0.52 [-6 cm] -> G3 Sump 0.49 [above float])
   const bWMain=createBuf(); addCyl(bWMain,TK_RB-0.022,TK_RT-0.020,TK_Y+0.024,TK_Y+0.60,40,true,TK_X,0,TK_Z); M.waterMain=makeMesh(bWMain.P,bWMain.N);
   const bW1=createBuf(), bW2=createBuf(), bW3=createBuf();
-  addCyl(bW1, G_R-0.015, G_R-0.015, 0.08, 0.60, 28, true, G1_X, 0, G1_Z);
-  addCyl(bW2, G_R-0.015, G_R-0.015, 0.02, 0.56, 28, true, G2_X, 0, G2_Z);
-  addCyl(bW3, G_R-0.015, G_R-0.015, 0.02, 0.46, 28, true, G3_X, 0, G3_Z);
+  addCyl(bW1, G_R-0.015, G_R-0.015, 0.08, 0.58, 28, true, G1_X, 0, G1_Z);
+  addCyl(bW2, G_R-0.015, G_R-0.015, 0.02, 0.52, 28, true, G2_X, 0, G2_Z);
+  addCyl(bW3, G_R-0.015, G_R-0.015, 0.02, 0.49, 28, true, G3_X, 0, G3_Z);
   M.w1=makeMesh(bW1.P,bW1.N); M.w2=makeMesh(bW2.P,bW2.N); M.w3=makeMesh(bW3.P,bW3.N);
 
   // PVC Pipes (exact Chácara SV diameters & routing)
@@ -604,52 +620,53 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   addTube(bSafetyTee, [[TK_X+0.20, 0.58, -0.06], [TK_X+0.20, 0.72, -0.06]], 0.025, 10);
   M.safetyTee = makeMesh(bSafetyTee.P, bSafetyTee.N);
 
-  // G1 top (56 cm) -> G2 top (58 cm entry downflow) in 50 mm
+  // G1 top (56 cm) -> G2 top (50 cm = real -6 cm drop!) in 50 mm
   const ptsMid = catmull([
     [G1_X+0.18, 0.56, G1_Z],
-    [0.45, 0.56, -0.06],
-    [G2_X-0.10, 0.56, G2_Z],
-    [G2_X-0.10, 0.52, G2_Z]
+    [0.42, 0.55, G1_Z],
+    [G2_X-0.14, 0.50, G2_Z],
+    [G2_X-0.10, 0.47, G2_Z]
   ], 8);
 
-  // G2 bottom (12 cm) -> riser -> G3 Sump (48 cm) in 50 mm
+  // G2 bottom (12 cm) -> riser -> G3 Sump (46 cm, separated front side) in 50 mm
   const ptsClean = catmull([
     [G2_X+0.18, 0.12, G2_Z],
-    [0.98, 0.12, -0.06],
-    [0.98, 0.48, -0.06],
-    [G3_X-0.14, 0.48, G3_Z]
+    [0.98, 0.12, G2_Z+0.04],
+    [0.98, 0.46, G2_Z+0.04],
+    [G3_X-0.14, 0.46, G3_Z+0.04]
   ], 8);
 
-  // Return 25 mm pressurized: G3 pump -> through lid -> overhead -> tank upper wall -> Venturi (joelho 45°)
+  // Return 32 -> 25 mm pressurized: G3 pump -> Tee -> front-supported line -> opposite side of tank (tangential circular flow)
   const ptsRet = catmull([
-    [G3_X, 0.20, G3_Z],
+    [G3_X, 0.25, G3_Z],
     [G3_X, 0.94, G3_Z],
-    [G3_X, 0.94, 0.24],
-    [0.24, 0.94, 0.24],
-    [TK_X+0.26, 0.94, 0.24],
-    [TK_X+0.26, TK_Y+0.58, 0.24],
-    [TK_X+0.14, TK_Y+0.52, 0.20]
+    [G3_X, 0.94, 0.42],
+    [0.22, 0.94, 0.42],
+    [-0.34, 0.94, 0.42],
+    [TK_X-0.30, 0.94, 0.42],
+    [TK_X-0.30, TK_Y+0.58, 0.42],
+    [TK_X-0.10, TK_Y+0.52, 0.36]
   ], 8);
 
-  // Venturi air intake tee + snorkel tube rising above water surface
+  // Venturi air intake tee + snorkel tube rising above water surface (opposite overflow)
   const ptsAirV = catmull([
-    [TK_X+0.26, TK_Y+0.58, 0.24],
-    [TK_X+0.26, TK_Y+0.82, 0.24]
+    [TK_X-0.30, TK_Y+0.58, 0.42],
+    [TK_X-0.30, TK_Y+0.84, 0.42]
   ], 4);
 
   // Tee diversion 32 mm -> 20 mm feed line to Grow Bed (left top)
   const ptsBedFeed = catmull([
     [G3_X, 0.94, G3_Z],
-    [G3_X, 1.12, GB_Z+0.12],
+    [G3_X, 1.12, GB_Z+0.16],
     [GB_X-0.44, 1.12, GB_Z],
     [GB_X-0.44, GB_Y+0.28, GB_Z]
   ], 8);
-  // Bell Siphon gravity return 25 mm from Grow Bed bottom -> Sump G3
+  // Bell Siphon gravity return 25 mm from Grow Bed bottom -> Sump G3 (rear side, separated from G2 inlet)
   const ptsSiphonRet = catmull([
     [SI_X, GB_Y+0.01, SI_Z],
-    [SI_X, 0.64, GB_Z],
-    [G3_X-0.06, 0.62, G3_Z-0.14],
-    [G3_X-0.06, 0.46, G3_Z-0.06]
+    [SI_X, 0.64, GB_Z+0.04],
+    [G3_X+0.08, 0.62, G3_Z-0.14],
+    [G3_X+0.08, 0.46, G3_Z-0.12]
   ], 8);
 
   const mkPipe=(pts,r)=>{const b=createBuf();addTube(b,pts,r,10);return makeMesh(b.P,b.N);};
@@ -661,16 +678,16 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   M.pBedFeed  = mkPipe(ptsBedFeed, 0.014);    // 20 mm feed to Grow Bed
   M.pSiphRet  = mkPipe(ptsSiphonRet, 0.017);  // 25 mm gravity return from Bell Siphon
 
-  // Metallic 3/8" washer collar visible on the Venturi line
+  // Metallic 8 mm washer collar visible on the tangential Venturi line
   const bWasher = createBuf();
-  addCyl(bWasher, 0.030, 0.030, TK_Y+0.57, TK_Y+0.60, 18, true, TK_X+0.26, 0, 0.24);
+  addCyl(bWasher, 0.030, 0.030, TK_Y+0.57, TK_Y+0.60, 18, true, TK_X-0.30, 0, 0.42);
   M.washer = makeMesh(bWasher.P, bWasher.N);
 
   // 3D directional arrows
   M.arrDirty = buildCone(0.042, 0.085, -0.14, 0.62, -0.06, 1, 0, 0);
-  M.arrMid   = buildCone(0.042, 0.085, 0.45, 0.56, -0.06, 1, 0, 0);
-  M.arrClean = buildCone(0.040, 0.082, 0.98, 0.34, -0.06, 0, 1, 0);
-  M.arrRet   = buildCone(0.036, 0.082, 0.24, 0.94, 0.24, -1, 0, 0);
+  M.arrMid   = buildCone(0.042, 0.085, 0.43, 0.54, G1_Z, 1, -0.18, 0);
+  M.arrClean = buildCone(0.040, 0.082, 0.98, 0.34, G2_Z+0.04, 0, 1, 0);
+  M.arrRet   = buildCone(0.036, 0.082, 0.22, 0.94, 0.42, -1, 0, 0);
 
   // 10 visible swimming tilapias (representing 60 juveniles)
   M.fish = buildFishMesh();
@@ -720,7 +737,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     sump:{yaw:0.42,pitch:0.26,dist:1.62,target:[G3_X,0.34,-0.02],cut:true},
     growbed:{yaw:0.28,pitch:0.42,dist:1.85,target:[GB_X,GB_Y+0.18,GB_Z],cut:true},
     siphon:{yaw:0.52,pitch:0.34,dist:1.15,target:[SI_X,GB_Y+0.16,SI_Z],cut:true},
-    venturi:{yaw:-0.12,pitch:0.22,dist:1.30,target:[TK_X+0.26,TK_Y+0.64,0.24],cut:true},
+    venturi:{yaw:-0.52,pitch:0.24,dist:1.35,target:[TK_X-0.24,TK_Y+0.62,0.38],cut:true},
     top:{yaw:0.0,pitch:1.48,dist:3.65,target:[0.14,0.40,-0.16],cut:false},
   };
   const chkCut=document.getElementById('chk-cut'),chkLid=document.getElementById('chk-lid'),chkFlow=document.getElementById('chk-flow'),chkLabels=document.getElementById('chk-labels'),chkPins=document.getElementById('chk-pins'),chkGrid=document.getElementById('chk-grid'),chkSpin=document.getElementById('chk-spin');
@@ -843,7 +860,9 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
       draw(M.fish,mFish,i%2===0?C_FISH:C_FISH2,46,0.34);
     }
 
-    // PVC Pipes & Venturi hardware
+    // PVC Pipes, Structural Supports, Tee Valves & Venturi hardware
+    draw(M.supports,I,C_METAL,36,0.28);
+    draw(M.teeValves,I,C_VALVE,42,0.30);
     draw(M.pOverflow,I,C_DIRTY,36,0.25);
     draw(M.safetyTee,I,C_DIRTY,36,0.25);
     draw(M.pMid,I,C_MID,36,0.25);
@@ -874,10 +893,10 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     draw(state.cut?M.g2Cut:M.g2Full,mBar,C_B2,44,0.30,0,op+0.12);
     draw(state.cut?M.g3Cut:M.g3Full,mBar,C_B3,44,0.30,0,op+0.12);
     draw(M.g3Lid,mLid,C_B3,46,0.30,0,Math.min(0.85,op+0.28));
-    // Animated tide water inside Grow Bed (flood & drain ~5 min cycle)
-    const tide = 0.25 + 0.72 * (0.5 + 0.5 * Math.sin(t * 0.85));
-    mat4SetI(mBedWater); mBedWater[5] = tide; mBedWater[13] = GB_Y + 0.024;
-    draw(M.bedWater,mBedWater,C_W_G3,52,0.34,0.08,0.30,1);
+    // Animated tide water inside Grow Bed (flood & drain strictly below 25 cm media)
+    const tide = 0.22 + 0.72 * (0.5 + 0.5 * Math.sin(t * 0.85));
+    mat4SetI(mBedWater); mBedWater[5] = tide; mBedWater[13] = GB_Y + 0.022;
+    draw(M.bedWater,mBedWater,C_W_G3,52,0.34,0.08,0.24,1);
     draw(M.siGuard,I,C_JUG,40,0.28,0.04,0.32);
     if(!state.cut) draw(M.bedFront,I,C_BED,26,0.18,0,Math.min(0.95,op+0.30));
     if(state.lid)draw(M.tankLid,mLid,C_TANK_RIM,46,0.30,0,Math.min(0.9,op+0.30));
@@ -899,12 +918,12 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
         mat4SetT(mPart,G1_X+Math.cos(a)*0.11,0.18+(i%3)*0.05,G1_Z+Math.sin(a)*0.11);
         draw(M.bubble,mPart,C_DIRTY,24,0.2,0.75,0.78);
       }
-      // Venturi air-intake bubbles pulled down and jetted inside 1.000L tank
+      // Venturi air-intake bubbles pulled tangentially across 1.000L tank (opposite overflow)
       for(let i=0;i<12;i++){
         const u=((t*0.85)+i/12)%1;
-        const bx=TK_X+0.14 - u*0.32 + Math.sin(t*3+i)*0.03;
-        const by=TK_Y+0.52 - u*0.12 + Math.cos(t*2+i)*0.03;
-        const bz=0.20 - u*0.14;
+        const bx=TK_X-0.10 + u*0.36 + Math.sin(t*3+i)*0.03;
+        const by=TK_Y+0.52 - u*0.10 + Math.cos(t*2+i)*0.025;
+        const bz=0.36 - u*0.18;
         mat4SetT(mPart,bx,by,bz);
         draw(M.bubble,mPart,C_AIR,24,0.2,0.95,0.88);
       }
