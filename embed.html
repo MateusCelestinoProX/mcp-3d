@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP 3D — Notion Embed Interativo</title>
+  <meta name="description" content="Visualizador 3D interativo em WebGL puro otimizado para blocos /embed do Notion." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="MCP 3D — Visualizador Interativo" />
+  <meta property="og:description" content="Explore projetos em 3D diretamente dentro do Notion com specs, componentes sincronizados e controles de câmera." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="alternate" type="application/json+oembed" href="/api/oembed?url=https%3A%2F%2Fmcp-3d.vercel.app%2Fembed" title="MCP 3D Embed" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 50% 42%, #131926 0%, #070a10 72%, #05070b 100%);
+      --glass: rgba(12, 16, 26, 0.72);
+      --glass-strong: rgba(10, 14, 24, 0.84);
+      --border: rgba(255, 255, 255, 0.14);
+      --border-hi: rgba(255, 255, 255, 0.28);
+      --text: #f8fafc;
+      --sec: rgba(226, 232, 240, 0.78);
+      --muted: rgba(148, 163, 184, 0.82);
+      --accent: #a855f7;
+      --emerald: #34d399;
+      --amber: #f59e0b;
+      --cyan: #22d3ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    body.theme-transparent { background: transparent; }
+    body.theme-light {
+      --bg: radial-gradient(circle at 50% 42%, #f1f5f9 0%, #e2e8f0 100%);
+      --glass: rgba(255, 255, 255, 0.82);
+      --glass-strong: rgba(255, 255, 255, 0.92);
+      --border: rgba(15, 23, 42, 0.12);
+      --border-hi: rgba(15, 23, 42, 0.22);
+      --text: #0f172a;
+      --sec: rgba(30, 41, 59, 0.82);
+      --muted: rgba(71, 85, 105, 0.85);
+    }
+    body.theme-shader { background: #06060b; }
+
+    #bg-webgl-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      display: none;
+    }
+    body.theme-shader #bg-webgl-container { display: block; }
+
+    .embed-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 0px;
+      transition: grid-template-columns 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .embed-shell.drawer-open {
+      grid-template-columns: minmax(0, 1fr) min(360px, 42vw);
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+    #viewer {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: transparent;
+    }
+
+    /* Compact floating header */
+    .hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 14px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .pill::-webkit-scrollbar { display: none; }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #a855f7, #34d399);
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.8);
+    }
+    .cube .brand-dot { background: linear-gradient(135deg, #f59e0b, #22d3ee); box-shadow: 0 0 10px rgba(245, 158, 11, 0.8); }
+    .hydro .brand-dot { background: linear-gradient(135deg, #22d3ee, #10b981); box-shadow: 0 0 10px rgba(34, 211, 238, 0.8); }
+
+    .proj-name {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+    .notion-chip {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hi);
+      color: var(--sec);
+      background: rgba(255, 255, 255, 0.06);
+      white-space: nowrap;
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sec);
+      padding: 5px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.14); color: var(--text); border-color: var(--border-hi); }
+    .btn.active {
+      background: rgba(168, 85, 247, 0.28);
+      border-color: rgba(192, 132, 252, 0.65);
+      color: #fff;
+    }
+    .cube .btn.active { background: rgba(245, 158, 11, 0.30); border-color: rgba(251, 191, 36, 0.72); color: #fef3c7; }
+    .hydro .btn.active { background: rgba(34, 211, 238, 0.28); border-color: rgba(103, 232, 249, 0.72); color: #cffafe; }
+    .btn.primary {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--border-hi);
+      color: var(--text);
+    }
+
+    /* Bottom compact floating toolbar */
+    .hud-bottom {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .hint {
+      font-size: 10px;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      white-space: nowrap;
+    }
+    body.ui-minimal .hud-bottom .cams-pill,
+    body.ui-minimal .notion-chip,
+    body.ui-minimal .hint { display: none; }
+
+    /* Side Drawer (specs, BOM, checklist synchronized with 3D) */
+    .drawer {
+      background: var(--glass-strong);
+      border-left: 1px solid var(--border);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      overflow-y: auto;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.2) transparent;
+    }
+    .embed-shell.drawer-open .drawer { padding: 14px; }
+    .drawer-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .eyebrow {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--emerald);
+    }
+    .cube .eyebrow { color: #fcd34d; }
+    .hydro .eyebrow { color: #67e8f9; }
+    .drawer h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; margin-top: 2px; }
+    .drawer-sub { font-size: 11.5px; color: var(--sec); line-height: 1.45; margin-top: 4px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .kpi {
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+    .kpi-k { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+    .kpi-v { font-size: 11.5px; font-weight: 700; margin-top: 2px; line-height: 1.25; }
+    .sec-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .parts-list { display: flex; flex-direction: column; gap: 5px; }
+    .part-item {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 9px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .part-item:hover { background: rgba(255, 255, 255, 0.10); }
+    .part-item.active { background: rgba(168, 85, 247, 0.22); border-color: rgba(192, 132, 252, 0.65); }
+    .cube .part-item.active { background: rgba(245, 158, 11, 0.22); border-color: rgba(251, 191, 36, 0.68); }
+    .hydro .part-item.active { background: rgba(34, 211, 238, 0.22); border-color: rgba(103, 232, 249, 0.68); }
+    .part-num {
+      width: 20px; height: 20px; flex-shrink: 0; border-radius: 999px;
+      background: #fff; color: #0f172a; font-size: 10px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .part-meta { flex: 1; min-width: 0; }
+    .part-top { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+    .part-title { font-size: 11.5px; font-weight: 700; }
+    .part-price { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; color: var(--emerald); white-space: nowrap; }
+    .part-desc { font-size: 10.5px; color: var(--sec); line-height: 1.35; margin-top: 2px; }
+    .notes-list { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: var(--sec); line-height: 1.4; }
+    .notes-list li { padding: 7px 9px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
+    .total-bar {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+    }
+    .total-bar strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #6ee7b7; font-size: 13px; }
+    .flow-box {
+      padding: 9px;
+      border-radius: 11px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .flow-row { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .f-chip {
+      font-size: 9.5px; font-weight: 600; padding: 3px 6px; border-radius: 6px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); white-space: nowrap;
+    }
+    .f-chip.blue { background: rgba(59,130,246,0.22); border-color: rgba(96,165,250,0.45); color: #bfdbfe; }
+    .f-chip.green { background: rgba(16,185,129,0.22); border-color: rgba(52,211,153,0.45); color: #a7f3d0; }
+    .f-chip.purple { background: rgba(168,85,247,0.22); border-color: rgba(192,132,252,0.45); color: #e9d5ff; }
+    .f-chip.amber { background: rgba(245,158,11,0.22); border-color: rgba(251,191,36,0.45); color: #fde68a; }
+    .f-chip.cyan { background: rgba(6,182,212,0.22); border-color: rgba(34,211,238,0.45); color: #a5f3fc; }
+    .f-arrow { color: var(--muted); font-size: 10px; }
+
+    /* Mobile / narrow Notion block overlay drawer */
+    @media (max-width: 720px) {
+      .embed-shell.drawer-open { grid-template-columns: minmax(0, 1fr) 0px; }
+      .drawer {
+        position: fixed;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: min(340px, 88vw);
+        z-index: 30;
+        transform: translateX(100%);
+        transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .embed-shell.drawer-open .drawer {
+        transform: translateX(0);
+        padding: 14px;
+        box-shadow: -16px 0 48px rgba(0, 0, 0, 0.55);
+      }
+      .hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="bg-webgl-container"></div>
+
+  <div id="embed-shell" class="embed-shell">
+    <div class="stage-wrap">
+      <div class="hud-top">
+        <div class="pill" id="title-pill">
+          <span class="brand-dot"></span>
+          <span class="proj-name" id="proj-name">MCP 3D</span>
+          <span class="notion-chip">Notion 3D</span>
+          <div id="phase-row" style="display:inline-flex;gap:4px;"></div>
+        </div>
+
+        <div class="pill">
+          <button id="btn-spin" class="btn" title="Alternar rotação automática">Girar</button>
+          <button id="btn-pins" class="btn active" title="Mostrar/ocultar pins">Pins</button>
+          <button id="btn-reset" class="btn" title="Resetar vista">Reset</button>
+          <button id="btn-drawer" class="btn primary" title="Abrir ficha técnica e componentes">Specs &amp; Lista</button>
+          <a id="btn-open-hub" class="btn" target="_blank" rel="noopener" title="Abrir em tela cheia">↗</a>
+        </div>
+      </div>
+
+      <iframe id="viewer" title="Visualizador 3D Interativo" allow="fullscreen; xr-spatial-tracking"></iframe>
+
+      <div class="hud-bottom">
+        <div class="pill cams-pill" id="cam-row"></div>
+        <div class="hint">Arraste para girar • Scroll para zoom • Clique nos números</div>
+      </div>
+    </div>
+
+    <aside class="drawer" id="drawer"></aside>
+  </div>
+
+  <script type="module">
+    import { PROJECTS } from './js/projects-data.js';
+
+    const params = new URLSearchParams(window.location.search);
+
+    // Support both ?project=growbox and /embed/growbox clean route
+    const pathMatch = window.location.pathname.match(/\/embed\/([^/?#]+)/);
+    const rawKey = params.get('project') || (pathMatch ? pathMatch[1] : '') || 'growbox';
+    const projectKey = PROJECTS[rawKey] ? rawKey : 'growbox';
+    const project = PROJECTS[projectKey];
+
+    const theme = params.get('theme') || 'dark';
+    const shader = params.get('shader') || 'softaurora';
+    const uiMode = params.get('ui') || 'full';
+    const initialPanel = params.get('panel') === 'open';
+    const initialRotate = params.get('rotate') === '1';
+    const initialPins = params.get('pins') !== '0';
+    const initialCam = params.get('cam') || project.defaultCam || '';
+    const initialPhase = params.get('phase') || '';
+
+    document.body.classList.add(project.cls);
+    if (theme === 'transparent') document.body.classList.add('theme-transparent');
+    else if (theme === 'light') document.body.classList.add('theme-light');
+    else if (theme === 'shader') document.body.classList.add('theme-shader');
+    if (uiMode === 'minimal') document.body.classList.add('ui-minimal');
+
+    document.title = `${project.title} — MCP 3D (Notion Embed)`;
+    document.getElementById('proj-name').textContent = project.title;
+    document.getElementById('btn-open-hub').href = `./#${projectKey}`;
+
+    const shell = document.getElementById('embed-shell');
+    const viewer = document.getElementById('viewer');
+    const drawer = document.getElementById('drawer');
+    const btnDrawer = document.getElementById('btn-drawer');
+    const btnSpin = document.getElementById('btn-spin');
+    const btnPins = document.getElementById('btn-pins');
+    const btnReset = document.getElementById('btn-reset');
+    const camRow = document.getElementById('cam-row');
+    const phaseRow = document.getElementById('phase-row');
+
+    // Optional live shader background only when explicitly requested (?theme=shader)
+    if (theme === 'shader') {
+      const s = document.createElement('script');
+      s.type = 'module';
+      s.src = './js/webgl-backgrounds.js';
+      s.onload = () => {
+        const trySet = () => {
+          if (typeof window.setWebGLBackground === 'function') window.setWebGLBackground(shader);
+          else setTimeout(trySet, 100);
+        };
+        trySet();
+      };
+      document.body.appendChild(s);
+    }
+
+    // Build iframe URL
+    const iframeUrl = new URL(project.file, window.location.href);
+    iframeUrl.searchParams.set('mode', 'stage');
+    if (initialCam) iframeUrl.searchParams.set('cam', initialCam);
+    if (initialPhase) iframeUrl.searchParams.set('phase', initialPhase);
+    if (initialRotate) iframeUrl.searchParams.set('rotate', '1');
+    if (!initialPins) iframeUrl.searchParams.set('pins', '0');
+    viewer.src = iframeUrl.toString();
+
+    const postToViewer = (msg) => viewer.contentWindow?.postMessage({ project: projectKey, ...msg }, '*');
+
+    // Render camera presets
+    project.cameras.forEach((c) => {
+      const b = document.createElement('button');
+      b.className = `btn${c.id === initialCam ? ' active' : ''}`;
+      b.textContent = c.label;
+      b.addEventListener('click', () => {
+        camRow.querySelectorAll('.btn').forEach((el) => el.classList.remove('active'));
+        b.classList.add('active');
+        postToViewer({ type: 'MCP3D_PRESET', preset: c.id });
+      });
+      camRow.appendChild(b);
+    });
+
+    // Render phase buttons (Cubensis Box)
+    if (project.phases?.length) {
+      const activePhase = initialPhase || 'fruiting';
+      project.phases.forEach((ph) => {
+        const b = document.createElement('button');
+        b.className = `btn${ph.id === activePhase ? ' active' : ''}`;
+        b.textContent = ph.label;
+        b.addEventListener('click', () => {
+          phaseRow.querySelectorAll('.btn').forEach((el) => el.classList.remove('active'));
+          b.classList.add('active');
+          postToViewer({ type: 'MCP3D_PHASE', phase: ph.id });
+        });
+        phaseRow.appendChild(b);
+      });
+    }
+
+    // Controls state
+    let spin = initialRotate;
+    let pins = initialPins;
+    let drawerOpen = initialPanel;
+    btnSpin.classList.toggle('active', spin);
+    btnPins.classList.toggle('active', pins);
+    shell.classList.toggle('drawer-open', drawerOpen);
+    btnDrawer.classList.toggle('active', drawerOpen);
+
+    btnSpin.addEventListener('click', () => {
+      spin = !spin;
+      btnSpin.classList.toggle('active', spin);
+      postToViewer({ type: 'MCP3D_SET_SPIN', value: spin });
+    });
+    btnPins.addEventListener('click', () => {
+      pins = !pins;
+      btnPins.classList.toggle('active', pins);
+      postToViewer({ type: 'MCP3D_SET_PINS', value: pins });
+    });
+    btnReset.addEventListener('click', () => postToViewer({ type: 'MCP3D_RESET' }));
+    btnDrawer.addEventListener('click', () => {
+      drawerOpen = !drawerOpen;
+      shell.classList.toggle('drawer-open', drawerOpen);
+      btnDrawer.classList.toggle('active', drawerOpen);
+    });
+
+    // Render Drawer content
+    const kpiHtml = project.kpis.map(([k, v]) => `<div class="kpi"><div class="kpi-k">${k}</div><div class="kpi-v">${v}</div></div>`).join('');
+    const flowHtml = project.flows.map((row, ri) =>
+      `<div class="flow-row">${row.map((txt, ci) => `<span class="f-chip ${project.flowColors[ri][ci] || ''}">${txt}</span>`).join('<span class="f-arrow">→</span>')}</div>`
+    ).join('');
+    const partsHtml = project.parts.map(([id, title, price, desc]) => `
+      <button class="part-item" data-part-id="${id}">
+        <span class="part-num">${id}</span>
+        <span class="part-meta">
+          <span class="part-top"><span class="part-title">${title}</span><span class="part-price">${price}</span></span>
+          <span class="part-desc">${desc}</span>
+        </span>
+      </button>`).join('');
+    const notesHtml = project.notes.map((n) => `<li>${n}</li>`).join('');
+
+    drawer.innerHTML = `
+      <div class="drawer-head">
+        <div>
+          <span class="eyebrow">${project.eyebrow}</span>
+          <h2>${project.title}</h2>
+          <p class="drawer-sub">${project.subtitle}</p>
+        </div>
+        <button id="drawer-close" class="btn" title="Fechar painel">✕</button>
+      </div>
+      <div class="kpi-grid">${kpiHtml}</div>
+      <div>
+        <div class="sec-title"><span>${project.flowTitle}</span></div>
+        <div class="flow-box">${flowHtml}</div>
+      </div>
+      <div>
+        <div class="sec-title"><span>Componentes (sincronizado c/ 3D)</span><span>clique</span></div>
+        <div class="parts-list">${partsHtml}</div>
+      </div>
+      <div>
+        <div class="sec-title"><span>Checklist Técnico</span></div>
+        <ul class="notes-list">${notesHtml}</ul>
+      </div>
+      <div class="total-bar">
+        <span>Orçamento estimado</span>
+        <strong>${project.total}</strong>
+      </div>
+    `;
+
+    document.getElementById('drawer-close').addEventListener('click', () => {
+      drawerOpen = false;
+      shell.classList.remove('drawer-open');
+      btnDrawer.classList.remove('active');
+    });
+
+    const highlightPart = (id) => {
+      drawer.querySelectorAll('.part-item').forEach((el) => {
+        const match = Number(el.dataset.partId) === id;
+        el.classList.toggle('active', match);
+        if (match) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    };
+
+    drawer.querySelectorAll('.part-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.partId);
+        highlightPart(id);
+        postToViewer({ type: 'MCP3D_FOCUS', id });
+      });
+    });
+
+    window.addEventListener('message', (e) => {
+      const d = e.data;
+      if (d && d.type === 'MCP3D_SELECT' && d.project === projectKey) {
+        if (d.id != null) {
+          if (!drawerOpen) {
+            drawerOpen = true;
+            shell.classList.add('drawer-open');
+            btnDrawer.classList.add('active');
+          }
+          highlightPart(d.id);
+        }
+      }
+    });
+  </script>
+</body>
+</html>

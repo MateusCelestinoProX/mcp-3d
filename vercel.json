@@ -4,14 +4,26 @@
   "outputDirectory": ".",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    { "source": "/embed/:project", "destination": "/embed.html?project=:project" },
+    { "source": "/embed", "destination": "/embed.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'self' https://www.notion.so https://notion.so https://*.notion.so https://*.notion.site *" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" }
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
+        { "key": "Permissions-Policy", "value": "fullscreen=*, xr-spatial-tracking=*" }
+      ]
+    },
+    {
+      "source": "/api/oembed",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
       ]
     },
     {
@@ -21,7 +33,7 @@
       ]
     },
     {
-      "source": "/(index\\.html|projects/.*\\.html)",
+      "source": "/(index\\.html|embed\\.html|projects/.*\\.html)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]

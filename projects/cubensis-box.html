@@ -788,6 +788,10 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     if (d.type==='MCP3D_FOCUS') selectPart(d.id, true, true);
     if (d.type==='MCP3D_PRESET') applyPreset(d.preset, true);
     if (d.type==='MCP3D_PHASE' && PHASE_INFO[d.phase]) applyPhase(d.phase);
+    if (d.type==='MCP3D_SET_SPIN') { state.spin=!!d.value; chkSpin.checked=state.spin; }
+    if (d.type==='MCP3D_SET_PINS') { state.pins=!!d.value; chkPins.checked=state.pins; }
+    if (d.type==='MCP3D_SET_CUT') { state.cut=!!d.value; chkCut.checked=state.cut; }
+    if (d.type==='MCP3D_RESET') { state.explode=0; rngEx.value=0; exV.textContent='0%'; state.xray=0.30; rngXr.value=30; xrV.textContent='30%'; selectPart(null,false,true); applyPreset('iso34',true); }
   });
 
   let yaw=0.48, pitch=0.32, dist=1.18, target=[0.02, 0.17, 0];
@@ -847,6 +851,10 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   const resize=()=>{const dpr=Math.min(window.devicePixelRatio||1,MAX_DPR);viewW=Math.max(1,stage.clientWidth);viewH=Math.max(1,stage.clientHeight);const cw=Math.round(viewW*dpr),ch=Math.round(viewH*dpr);if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}gl.viewport(0,0,canvas.width,canvas.height);};
   resize();
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(stage); else window.addEventListener('resize',resize);
+  const urlCam=params.get('cam'); if(urlCam&&PRESETS[urlCam])applyPreset(urlCam,true);
+  const urlPhase=params.get('phase'); if(urlPhase&&PHASE_INFO[urlPhase])applyPhase(urlPhase);
+  if(params.get('rotate')==='1'){state.spin=true;chkSpin.checked=true;}
+  if(params.get('pins')==='0'){state.pins=false;chkPins.checked=false;}
 
   const t0=performance.now();
   function frame(now){

@@ -612,7 +612,15 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     else tip.classList.remove('show');
     if (!fromParent && window.parent && window.parent!==window) window.parent.postMessage({type:'MCP3D_SELECT',project:'hidroponic',id:state.activeId},'*');
   }
-  window.addEventListener('message',e=>{const d=e.data;if(!d||d.project!=='hidroponic')return;if(d.type==='MCP3D_FOCUS')selectPart(d.id,true,true);if(d.type==='MCP3D_PRESET')applyPreset(d.preset,true);});
+  window.addEventListener('message',e=>{
+    const d=e.data;if(!d||d.project!=='hidroponic')return;
+    if(d.type==='MCP3D_FOCUS')selectPart(d.id,true,true);
+    if(d.type==='MCP3D_PRESET')applyPreset(d.preset,true);
+    if(d.type==='MCP3D_SET_SPIN'){state.spin=!!d.value;chkSpin.checked=state.spin;}
+    if(d.type==='MCP3D_SET_PINS'){state.pins=!!d.value;chkPins.checked=state.pins;}
+    if(d.type==='MCP3D_SET_CUT'){state.cut=!!d.value;chkCut.checked=state.cut;}
+    if(d.type==='MCP3D_RESET'){state.explode=0;rngEx.value=0;exV.textContent='0%';state.xray=0.40;rngXr.value=40;xrV.textContent='40%';selectPart(null,false,true);applyPreset('overview',true);}
+  });
 
   let yaw=0.24,pitch=0.34,dist=3.35,target=[0.18,0.44,0.0],tYaw=yaw,tPitch=pitch,tDist=dist,tTarget=[...target];
   const PRESETS={
@@ -658,6 +666,9 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
   const resize=()=>{const dpr=Math.min(window.devicePixelRatio||1,MAX_DPR);viewW=Math.max(1,stage.clientWidth);viewH=Math.max(1,stage.clientHeight);const cw=Math.round(viewW*dpr),ch=Math.round(viewH*dpr);if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}gl.viewport(0,0,canvas.width,canvas.height);};
   resize();
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(stage); else window.addEventListener('resize',resize);
+  const urlCam=params.get('cam'); if(urlCam&&PRESETS[urlCam])applyPreset(urlCam,true);
+  if(params.get('rotate')==='1'){state.spin=true;chkSpin.checked=true;}
+  if(params.get('pins')==='0'){state.pins=false;chkPins.checked=false;}
 
   const t0=performance.now();
   function frame(now){

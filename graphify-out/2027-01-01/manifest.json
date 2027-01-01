@@ -1,0 +1,50 @@
+{
+  "js/ogl.js": {
+    "mtime": 1798646201.78537,
+    "seen": 1798646596.1926222,
+    "ast_hash": "2053a58c70590e81b8c60af3390458db",
+    "semantic_hash": ""
+  },
+  "js/webgl-backgrounds.js": {
+    "mtime": 1798646201.7879906,
+    "seen": 1798646596.1926248,
+    "ast_hash": "09ecb3eee85aa3b597a5da4444e0b9f2",
+    "semantic_hash": ""
+  },
+  "vercel.json": {
+    "mtime": 1798646544.4284241,
+    "seen": 1798646596.192627,
+    "ast_hash": "189b7a510531db3e9156af0a9baf89fe",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1798658297.165363,
+    "seen": 1798658347.652013,
+    "ast_hash": "3aa39183361a81a2690c644139223350",
+    "semantic_hash": ""
+  },
+  "index.html": {
+    "mtime": 1798667476.8583174,
+    "seen": 1798667485.194006,
+    "ast_hash": "46062b6ecc99cd22d6f408b8e028cd46",
+    "semantic_hash": ""
+  },
+  "projects/cubensis-box.html": {
+    "mtime": 1798667457.8347645,
+    "seen": 1798667485.1940072,
+    "ast_hash": "947502b161e80c029ab1e49b2ffc9631",
+    "semantic_hash": ""
+  },
+  "projects/growbox.html": {
+    "mtime": 1798647306.67834,
+    "seen": 1798647445.713801,
+    "ast_hash": "736ebd37f79b3e2a7a0e9c1d0e79e1c7",
+    "semantic_hash": ""
+  },
+  "projects/hidroponic.html": {
+    "mtime": 1798663325.18627,
+    "seen": 1798663345.451891,
+    "ast_hash": "4cd63f72c5324bf79669c9a0e72de465",
+    "semantic_hash": ""
+  }
+}

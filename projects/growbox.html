@@ -242,6 +242,7 @@ const IS_PREVIEW = VIEW_MODE === 'preview';
 if (IS_STAGE) document.body.classList.add('stage-mode');
 if (IS_PREVIEW) document.body.classList.add('preview-mode');
 if (window.self !== window.top && !IS_STAGE && !IS_PREVIEW) document.body.classList.add('stage-mode');
+const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
 const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
 (function() {
   const stage = document.getElementById('stage');
@@ -251,8 +252,27 @@ const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
   const tipTitle = document.getElementById('tip-title');
   const tipDesc = document.getElementById('tip-desc');
 
-  const gl = canvas.getContext('webgl', { antialias: true, alpha: USE_ALPHA, premultipliedAlpha: false, powerPreference: 'high-performance' });
-  if (!gl) return;
+  const gl = canvas.getContext('webgl', {
+    antialias: !IS_MOBILE,
+    alpha: USE_ALPHA,
+    premultipliedAlpha: USE_ALPHA,
+    powerPreference: IS_PREVIEW ? 'low-power' : 'high-performance',
+  });
+  if (!gl) {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e2e8f0;font-size:13px;padding:16px;text-align:center;';
+    box.textContent = 'WebGL indisponível neste dispositivo ou navegador.';
+    stage.appendChild(box);
+    return;
+  }
+  const MAX_DPR = IS_PREVIEW ? 1.25 : (IS_MOBILE ? 1.5 : 2.0);
+  let contextLost = false;
+  let isTabVisible = !document.hidden;
+  let rafId = 0;
+  let lastRenderMs = 0;
+  const MIN_FRAME_MS = IS_PREVIEW ? 34 : 0; // ~29fps em previews
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); contextLost = true; cancelAnimationFrame(rafId); });
+  canvas.addEventListener('webglcontextrestored', () => { contextLost = false; lastRenderMs = 0; rafId = requestAnimationFrame(frame); });
 
   const R_BOT=0.2725, R_TOP=0.2900, WALL_T=0.008, H_BODY=0.665, H_LID=0.690;
   const FAN_Y=0.560, FAN_X=0.286, CART_X1=0.312, CART_X2=0.398, CART_R=0.056;
@@ -481,6 +501,10 @@ const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
     if (!d || d.project !== 'growbox') return;
     if (d.type === 'MCP3D_FOCUS') selectPart(d.id, true, true);
     if (d.type === 'MCP3D_PRESET') applyPreset(d.preset, true);
+    if (d.type === 'MCP3D_SET_SPIN') { state.spin = !!d.value; chkSpin.checked = state.spin; }
+    if (d.type === 'MCP3D_SET_PINS') { state.pins = !!d.value; chkPins.checked = state.pins; }
+    if (d.type === 'MCP3D_SET_CUT') { state.cut = !!d.value; chkCut.checked = state.cut; }
+    if (d.type === 'MCP3D_RESET') { state.explode = 0; rngEx.value = 0; exV.textContent = '0%'; state.xray = 1; rngXr.value = 100; xrV.textContent = '100%'; selectPart(null, false, true); applyPreset('cut34', true); }
   });
 
   let yaw=0.42,pitch=0.24,dist=1.54,target=[0.07,0.35,0],tYaw=yaw,tPitch=pitch,tDist=dist,tTarget=[...target],vp=mat4I();
@@ -524,11 +548,23 @@ const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
     gl.bindBuffer(gl.ARRAY_BUFFER,mesh.nbo); gl.vertexAttribPointer(aNorm,3,gl.FLOAT,false,0,0); gl.enableVertexAttribArray(aNorm);
     gl.drawArrays(mesh.mode,0,mesh.count);
   }
-  const resize=()=>{ const dpr=Math.min(window.devicePixelRatio||1,2),w=stage.clientWidth,h=stage.clientHeight; if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);} gl.viewport(0,0,canvas.width,canvas.height); };
+  const resize=()=>{ const dpr=Math.min(window.devicePixelRatio||1,MAX_DPR),w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight); const cw=Math.round(w*dpr),ch=Math.round(h*dpr); if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;} gl.viewport(0,0,canvas.width,canvas.height); };
+  resize();
+  if(typeof ResizeObserver!=='undefined') new ResizeObserver(resize).observe(stage);
+  else window.addEventListener('resize',resize);
+
+  // URL params support for Notion/embed customization
+  const urlCam = params.get('cam');
+  if (urlCam && PRESETS[urlCam]) applyPreset(urlCam, true);
+  if (params.get('rotate') === '1') { state.spin = true; chkSpin.checked = true; }
+  if (params.get('pins') === '0') { state.pins = false; chkPins.checked = false; }
 
   const t0=performance.now();
   function frame(now){
-    const t=(now-t0)/1000; resize();
+    if (contextLost || !isTabVisible) return;
+    if (MIN_FRAME_MS && now - lastRenderMs < MIN_FRAME_MS) { rafId = requestAnimationFrame(frame); return; }
+    lastRenderMs = now;
+    const t=(now-t0)/1000;
     if(state.spin&&!drag)tYaw+=0.0045;
     yaw+=(tYaw-yaw)*0.14; pitch+=(tPitch-pitch)*0.14; dist+=(tDist-dist)*0.14;
     for(let i=0;i<3;i++)target[i]+=(tTarget[i]-target[i])*0.14;
@@ -539,7 +575,9 @@ const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
     if(USE_ALPHA){ gl.clearColor(0,0,0,0); } else { gl.clearColor(bg.clear[0],bg.clear[1],bg.clear[2],1); }
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.BLEND);
+    if(USE_ALPHA) gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    else gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform3fv(uEye,eye);
 
     const I=mat4I(),ex=state.explode,mLid=mat4T(0,ex*0.28,0),mQB=mat4T(0,ex*0.16,0),mFan=mat4T(ex*0.08,0,0),mCar=mat4T(ex*0.20,0,0),mInt=mat4T(-ex*0.08,0,0),mPln=mat4T(0,ex*0.04,0),ledOn=(state.lid||ex>0.1)?1:0;
@@ -648,9 +686,14 @@ const USE_ALPHA = IS_STAGE || IS_PREVIEW || (window.self !== window.top);
 
     const w=stage.clientWidth,h=stage.clientHeight;
     for(const{p,el}of pinEls){ const vis=state.pins&&(!p.show||p.show(state)); if(!vis){el.style.display='none';continue;} const pt=project(p.pos(state.explode),vp,w,h); if(!pt){el.style.display='none';continue;} el.style.display='flex'; el.style.left=pt[0]+'px'; el.style.top=pt[1]+'px'; }
-    requestAnimationFrame(frame);
+    rafId = requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', () => {
+    isTabVisible = !document.hidden;
+    if (isTabVisible && !contextLost) { lastRenderMs = 0; rafId = requestAnimationFrame(frame); }
+    else cancelAnimationFrame(rafId);
+  });
+  rafId = requestAnimationFrame(frame);
 })();
 </script>
 </body>

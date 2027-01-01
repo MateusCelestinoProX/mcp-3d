@@ -3,18 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MCP 3D — GrowBox &amp; Cubensis Box</title>
-  <meta name="description" content="Hub interativo 3D estilo Netflix com interface VisionOS glassmorphism e shaders WebGL reais do Binaural Pro." />
+  <title>MCP 3D — GrowBox, Cubensis Box &amp; Tilápia 1.000L</title>
+  <meta name="description" content="Hub interativo 3D com interface VisionOS glassmorphism, shaders WebGL reais, self-hosting simples e integração nativa com blocos /embed do Notion." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="MCP 3D — Plataforma Interativa 3D" />
+  <meta property="og:description" content="Visualize GrowBox, Cubensis Box e Tilápia 1.000L em WebGL puro — pronto para incorporar diretamente no Notion." />
+  <link rel="alternate" type="application/json+oembed" href="/api/oembed?url=https%3A%2F%2Fmcp-3d.vercel.app%2Fembed" title="MCP 3D" />
   <style>
     :root {
       --glass: rgba(14, 16, 26, 0.34);
-      --glass-strong: rgba(12, 14, 24, 0.48);
+      --glass-strong: rgba(12, 14, 24, 0.56);
       --glass-hover: rgba(255, 255, 255, 0.11);
       --border: rgba(255, 255, 255, 0.15);
       --border-hi: rgba(255, 255, 255, 0.28);
       --text: #ffffff;
-      --sec: rgba(255, 255, 255, 0.76);
-      --muted: rgba(255, 255, 255, 0.52);
+      --sec: rgba(255, 255, 255, 0.78);
+      --muted: rgba(255, 255, 255, 0.54);
       --shadow: 0 24px 64px rgba(0, 0, 0, 0.46);
       --inset: inset 0 1px 1px rgba(255, 255, 255, 0.22);
       --purple: #a855f7;
@@ -31,49 +35,24 @@
       overflow-x: hidden;
     }
 
-    /* ============ LAYER 0: ETERNAL BINAURAL PRO SHADER ============ */
-    #bg-webgl-container {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 0;
-      pointer-events: none;
-    }
+    #bg-webgl-container { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
     #bg-vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
       background: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.04) 0%, rgba(4, 6, 12, 0.46) 100%);
     }
 
-    /* ============ LAYER 2: APP SHELL ============ */
-    .app-shell {
-      position: relative;
-      z-index: 2;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
+    .app-shell { position: relative; z-index: 2; min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* Shared VisionOS Top Bar */
+    /* Topbar */
     .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin: 14px 16px 0;
-      padding: 10px 16px;
-      border-radius: 20px;
-      background: var(--glass);
-      border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin: 14px 16px 0; padding: 10px 16px; border-radius: 20px;
+      background: var(--glass); border: 1px solid var(--border);
       box-shadow: var(--shadow), var(--inset);
-      backdrop-filter: blur(22px) saturate(185%);
-      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      backdrop-filter: blur(22px) saturate(185%); -webkit-backdrop-filter: blur(22px) saturate(185%);
     }
-    .topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 100%; }
     .brand {
       display: inline-flex; align-items: center; gap: 9px;
       font-weight: 800; font-size: 15px; letter-spacing: -0.02em;
@@ -87,280 +66,143 @@
     .nav-btn {
       font-family: inherit; font-size: 12px; font-weight: 600;
       color: var(--sec); padding: 6px 12px; border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06);
       cursor: pointer; transition: all 0.16s ease; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 5px;
     }
     .nav-btn:hover { background: var(--glass-hover); color: #fff; border-color: var(--border-hi); }
-    .nav-btn.active {
-      background: rgba(255, 255, 255, 0.20);
-      border-color: rgba(255, 255, 255, 0.45);
+    .nav-btn.active { background: rgba(255, 255, 255, 0.20); border-color: rgba(255, 255, 255, 0.45); color: #fff; }
+    .nav-btn.notion-btn {
+      background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(168,85,247,0.22));
+      border-color: rgba(255, 255, 255, 0.34);
       color: #fff;
     }
-    .shader-bar {
-      display: flex; align-items: center; gap: 5px;
-      overflow-x: auto; white-space: nowrap; scrollbar-width: none;
+    .nav-btn.notion-btn:hover {
+      background: linear-gradient(135deg, rgba(255,255,255,0.24), rgba(168,85,247,0.36));
+      border-color: rgba(255, 255, 255, 0.52);
     }
+
+    .shader-bar { display: flex; align-items: center; gap: 5px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
     .shader-bar::-webkit-scrollbar { display: none; }
-    .shader-tag {
-      font-size: 10px; font-weight: 700; letter-spacing: 0.10em;
-      text-transform: uppercase; color: var(--muted); margin-right: 4px;
-    }
+    .shader-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
     .shader-btn {
       font-family: inherit; font-size: 11px; font-weight: 600;
       color: var(--sec); padding: 5px 10px; border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.11); background: rgba(255, 255, 255, 0.05);
       cursor: pointer; transition: all 0.15s ease;
     }
     .shader-btn:hover { background: var(--glass-hover); color: #fff; }
     .shader-btn.active {
-      background: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.48);
-      color: #fff;
-      box-shadow: 0 0 14px rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.48);
+      color: #fff; box-shadow: 0 0 14px rgba(255, 255, 255, 0.16);
     }
 
-    /* ============ HOME VIEW (NETFLIX 3-HERO SHOWCASE) ============ */
+    /* Home */
     #home-view {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 26px 20px 32px;
-      max-width: 1460px;
-      width: 100%;
-      margin: 0 auto;
-      gap: 24px;
+      flex: 1; display: flex; flex-direction: column; justify-content: center;
+      padding: 26px 20px 32px; max-width: 1460px; width: 100%; margin: 0 auto; gap: 24px;
     }
     .home-intro { text-align: center; }
     .home-intro h1 {
-      font-size: clamp(28px, 4.4vw, 46px);
-      font-weight: 800;
-      letter-spacing: -0.035em;
+      font-size: clamp(28px, 4.4vw, 46px); font-weight: 800; letter-spacing: -0.035em;
       background: linear-gradient(180deg, #ffffff 25%, rgba(255, 255, 255, 0.72) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .home-intro p {
-      color: var(--sec);
-      font-size: 14px;
-      margin-top: 8px;
-    }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 20px;
-    }
+    .home-intro p { color: var(--sec); font-size: 14px; margin-top: 8px; }
+
+    .hero-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
     .netflix-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      min-height: 490px;
-      border-radius: 30px;
-      overflow: hidden;
-      cursor: pointer;
-      border: 1px solid var(--border-hi);
-      background: var(--glass);
+      position: relative; display: flex; flex-direction: column; min-height: 495px;
+      border-radius: 30px; overflow: hidden; cursor: pointer;
+      border: 1px solid var(--border-hi); background: var(--glass);
       box-shadow: var(--shadow), var(--inset);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
       transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.28s ease;
     }
-    .netflix-card:hover {
-      transform: translateY(-6px) scale(1.012);
-      border-color: rgba(255, 255, 255, 0.45);
-      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55), var(--inset);
-    }
+    .netflix-card:hover { transform: translateY(-6px) scale(1.012); border-color: rgba(255, 255, 255, 0.45); }
     .netflix-card.grow:hover { box-shadow: 0 32px 80px rgba(147, 51, 234, 0.28), var(--inset); }
     .netflix-card.cube:hover { box-shadow: 0 32px 80px rgba(245, 158, 11, 0.24), var(--inset); }
-    .netflix-card.hydro:hover {
-      transform: translateY(-6px) scale(1.012);
-      border-color: rgba(255, 255, 255, 0.45);
-      box-shadow: 0 32px 80px rgba(34, 211, 238, 0.28), var(--inset);
-    }
-    .hydro .eyebrow {
-      border-color: rgba(34, 211, 238, 0.42);
-      background: rgba(34, 211, 238, 0.16);
-      color: #67e8f9;
-    }
-    .hydro .cta {
-      background: linear-gradient(135deg, rgba(6,182,212,0.92), rgba(16,185,129,0.88));
-      border-color: rgba(255,255,255,0.3);
-      color: #04161a;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
-    }
+    .netflix-card.hydro:hover { box-shadow: 0 32px 80px rgba(34, 211, 238, 0.28), var(--inset); }
 
-    .card-preview {
-      position: relative;
-      flex: 1;
-      min-height: 290px;
-      overflow: hidden;
+    .card-notion-quick {
+      position: absolute; top: 14px; right: 14px; z-index: 4;
+      font-family: inherit; font-size: 11px; font-weight: 700;
+      padding: 6px 10px; border-radius: 999px;
+      color: #fff; background: rgba(10, 12, 22, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      cursor: pointer; transition: all 0.16s ease;
     }
-    .card-preview iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      background: transparent;
-      pointer-events: none;
-    }
+    .card-notion-quick:hover { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.55); transform: scale(1.04); }
+
+    .card-preview { position: relative; flex: 1; min-height: 290px; overflow: hidden; }
+    .card-preview iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; pointer-events: none; }
     .card-body {
-      position: relative;
-      padding: 20px 24px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      position: relative; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.10);
       background: linear-gradient(180deg, rgba(10, 12, 20, 0.18) 0%, rgba(10, 12, 20, 0.62) 100%);
     }
     .eyebrow {
-      align-self: flex-start;
-      font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+      align-self: flex-start; font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
       padding: 4px 10px; border-radius: 999px;
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      background: rgba(52, 211, 153, 0.14);
-      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.14); color: var(--emerald);
     }
-    .cube .eyebrow {
-      border-color: rgba(245, 158, 11, 0.40);
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-    }
-    .card-title {
-      font-size: clamp(28px, 3vw, 38px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.05;
-    }
+    .cube .eyebrow { border-color: rgba(245, 158, 11, 0.40); background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .hydro .eyebrow { border-color: rgba(34, 211, 238, 0.42); background: rgba(34, 211, 238, 0.16); color: #67e8f9; }
+    .card-title { font-size: clamp(28px, 3vw, 38px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
     .card-desc { color: var(--sec); font-size: 13.5px; line-height: 1.45; }
-    .card-foot {
-      margin-top: 4px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .card-foot { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .card-meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--sec); }
     .cta {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 9px 16px; border-radius: 12px;
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 12px;
       font-size: 12.5px; font-weight: 700; color: #fff;
       background: linear-gradient(135deg, rgba(168,85,247,0.85), rgba(34,197,94,0.85));
-      border: 1px solid rgba(255,255,255,0.3);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 8px 24px rgba(0,0,0,0.28);
     }
-    .cube .cta {
-      background: linear-gradient(135deg, rgba(245,158,11,0.92), rgba(6,182,212,0.88));
-      color: #06141a;
-    }
+    .cube .cta { background: linear-gradient(135deg, rgba(245,158,11,0.92), rgba(6,182,212,0.88)); color: #06141a; }
+    .hydro .cta { background: linear-gradient(135deg, rgba(6,182,212,0.92), rgba(16,185,129,0.88)); color: #04161a; }
 
-    /* ============ PROJECT DETAIL VIEW (66% 3D / 34% GLASS BOX) ============ */
+    /* Detail view */
     @media (min-width: 961px) {
-      body.in-detail .app-shell {
-        height: 100vh;
-        overflow: hidden;
-      }
+      body.in-detail .app-shell { height: 100vh; overflow: hidden; }
     }
     #detail-view {
-      display: none;
-      flex: 1;
-      min-height: 0;
-      padding: 14px 16px 16px;
-      grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
-      gap: 16px;
+      display: none; flex: 1; min-height: 0; padding: 14px 16px 16px;
+      grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 16px;
     }
     #detail-view.active { display: grid; }
-
-    /* LEFT + CENTER (66.6%): Pure Floating 3D Stage over live Shader */
     .stage-pane {
-      position: relative;
-      border-radius: 26px;
-      overflow: hidden;
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      min-height: 0;
+      position: relative; border-radius: 26px; overflow: hidden;
+      background: transparent; border: 1px solid rgba(255, 255, 255, 0.10); min-height: 0;
     }
-    .stage-pane iframe {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      background: transparent;
-    }
+    .stage-pane iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
 
-    /* RIGHT (33.3%): Elegant VisionOS Glassmorphism Info Box */
     .glass-panel {
-      position: relative;
-      border-radius: 26px;
-      padding: 20px;
-      background: var(--glass-strong);
-      border: 1px solid var(--border-hi);
+      position: relative; border-radius: 26px; padding: 20px;
+      background: var(--glass-strong); border: 1px solid var(--border-hi);
       box-shadow: var(--shadow), var(--inset);
-      backdrop-filter: blur(28px) saturate(195%);
-      -webkit-backdrop-filter: blur(28px) saturate(195%);
-      min-height: 0;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255,255,255,0.22) transparent;
+      backdrop-filter: blur(28px) saturate(195%); -webkit-backdrop-filter: blur(28px) saturate(195%);
+      min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent;
     }
-    .glass-panel::-webkit-scrollbar { width: 6px; }
-    .glass-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 99px; }
-
-    .p-head h2 {
-      font-size: 30px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.05;
-      margin-top: 8px;
-    }
-    .p-head p {
-      color: var(--sec);
-      font-size: 13px;
-      line-height: 1.5;
-      margin-top: 8px;
-    }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .kpi {
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-    }
+    .p-head h2 { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin-top: 8px; }
+    .p-head p { color: var(--sec); font-size: 13px; line-height: 1.5; margin-top: 8px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .kpi { padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.11); }
     .kpi-k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
     .kpi-v { font-size: 13px; font-weight: 700; color: #fff; margin-top: 3px; line-height: 1.25; }
-
     .sec-title {
       font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.10em;
-      color: var(--muted); margin-bottom: 8px;
-      display: flex; align-items: center; justify-content: space-between;
+      color: var(--muted); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
     }
     .flow-box {
-      padding: 12px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      display: flex; flex-direction: column; gap: 7px;
-      font-size: 12px;
+      padding: 12px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.11);
+      display: flex; flex-direction: column; gap: 7px; font-size: 12px;
     }
-    .flow-row {
-      display: flex; align-items: center; gap: 5px; flex-wrap: nowrap;
-      overflow-x: auto; scrollbar-width: none;
-    }
-    .flow-row::-webkit-scrollbar { display: none; }
+    .flow-row { display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; }
     .f-chip {
-      padding: 4px 7px; border-radius: 8px; font-weight: 600; font-size: 10.5px;
-      white-space: nowrap; flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 4px 7px; border-radius: 8px; font-weight: 600; font-size: 10.5px; white-space: nowrap; flex-shrink: 0;
+      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.14);
     }
     .f-chip.blue { background: rgba(59,130,246,0.20); border-color: rgba(96,165,250,0.45); color: #bfdbfe; }
     .f-chip.green { background: rgba(16,185,129,0.20); border-color: rgba(52,211,153,0.45); color: #a7f3d0; }
@@ -368,74 +210,117 @@
     .f-chip.amber { background: rgba(245,158,11,0.20); border-color: rgba(251,191,36,0.45); color: #fde68a; }
     .f-chip.cyan { background: rgba(6,182,212,0.20); border-color: rgba(34,211,238,0.45); color: #a5f3fc; }
     .f-arrow { color: var(--muted); font-size: 12px; }
-
     .parts-list { display: flex; flex-direction: column; gap: 6px; }
     .part-item {
-      width: 100%;
-      display: flex; align-items: flex-start; gap: 9px;
-      padding: 9px 10px;
-      border-radius: 13px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.04);
-      color: #fff; font-family: inherit; text-align: left;
-      cursor: pointer; transition: all 0.15s ease;
+      width: 100%; display: flex; align-items: flex-start; gap: 9px; padding: 9px 10px;
+      border-radius: 13px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.04);
+      color: #fff; font-family: inherit; text-align: left; cursor: pointer; transition: all 0.15s ease;
     }
-    .part-item:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255,255,255,0.22); }
-    .part-item.active {
-      background: rgba(168, 85, 247, 0.20);
-      border-color: rgba(192, 132, 252, 0.62);
-      box-shadow: 0 0 18px rgba(168, 85, 247, 0.22);
-    }
-    .glass-panel.cube .part-item.active {
-      background: rgba(245, 158, 11, 0.20);
-      border-color: rgba(251, 191, 36, 0.62);
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.20);
-    }
-    .glass-panel.hydro .part-item.active {
-      background: rgba(34, 211, 238, 0.20);
-      border-color: rgba(103, 232, 249, 0.65);
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.22);
-    }
+    .part-item:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.22); }
+    .part-item.active { background: rgba(168,85,247,0.20); border-color: rgba(192,132,252,0.62); }
+    .glass-panel.cube .part-item.active { background: rgba(245,158,11,0.20); border-color: rgba(251,191,36,0.62); }
+    .glass-panel.hydro .part-item.active { background: rgba(34,211,238,0.20); border-color: rgba(103,232,249,0.65); }
     .part-num {
       width: 22px; height: 22px; flex-shrink: 0; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.92); color: #0f172a;
-      font-size: 11px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center;
-      margin-top: 1px;
+      background: rgba(255,255,255,0.92); color: #0f172a; font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; margin-top: 1px;
     }
     .part-meta { flex: 1; min-width: 0; }
     .part-top { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
     .part-title { font-size: 12.5px; font-weight: 700; }
     .part-price { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--emerald); white-space: nowrap; }
     .part-desc { font-size: 11.5px; color: var(--sec); line-height: 1.38; margin-top: 2px; }
-
     .notes-list { display: flex; flex-direction: column; gap: 6px; list-style: none; font-size: 12px; color: var(--sec); line-height: 1.45; }
-    .notes-list li {
-      padding: 8px 10px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
-    }
+    .notes-list li { padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
     .total-bar {
-      padding: 12px 14px; border-radius: 16px;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.40);
+      padding: 12px 14px; border-radius: 16px; background: rgba(16,185,129,0.16); border: 1px solid rgba(52,211,153,0.40);
       display: flex; align-items: center; justify-content: space-between;
     }
     .total-bar span { font-size: 12px; font-weight: 600; color: var(--sec); }
     .total-bar strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #6ee7b7; }
 
+    /* Notion Integration Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      display: none; align-items: center; justify-content: center;
+      padding: 18px;
+      background: rgba(4, 6, 12, 0.72);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(1040px, 100%); max-height: 92vh; overflow-y: auto;
+      border-radius: 26px; padding: 22px;
+      background: rgba(12, 16, 28, 0.94);
+      border: 1px solid var(--border-hi);
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.65), var(--inset);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .modal-head h3 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .modal-head p { color: var(--sec); font-size: 13px; margin-top: 4px; }
+    .modal-grid { display: grid; grid-template-columns: minmax(290px, 1fr) minmax(0, 1.35fr); gap: 18px; }
+    .field-group { display: flex; flex-direction: column; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .field select, .field input[type="text"] {
+      width: 100%; padding: 9px 11px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.06);
+      color: #fff; font-family: inherit; font-size: 13px; outline: none;
+    }
+    .field select option { background: #0f172a; color: #fff; }
+    .checks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .chk-pill {
+      display: flex; align-items: center; gap: 7px; padding: 8px 10px;
+      border-radius: 11px; border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+      font-size: 12px; color: var(--sec); cursor: pointer; user-select: none;
+    }
+    .chk-pill input { accent-color: #a855f7; }
+    .url-box {
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(0, 0, 0, 0.42); border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #a5f3fc;
+      word-break: break-all; line-height: 1.45;
+    }
+    .copy-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-primary {
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      padding: 9px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.3);
+      background: linear-gradient(135deg, #9333ea, #10b981); color: #fff; cursor: pointer;
+    }
+    .btn-secondary {
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      padding: 9px 13px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.07); color: #fff; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.14); }
+    .notion-preview-wrap {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 12px; border-radius: 18px;
+      background: #191919; border: 1px solid rgba(255,255,255,0.14);
+    }
+    .notion-preview-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; color: rgba(255,255,255,0.58);
+    }
+    #notion-preview-frame {
+      width: 100%; height: 360px; border: 0; border-radius: 12px;
+      background: #0b0e16;
+    }
+    .notion-steps {
+      font-size: 12px; color: var(--sec); line-height: 1.5;
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    }
+
     .hidden { display: none !important; }
 
-    /* Responsive Tablet / Mobile */
-    @media (max-width: 1120px) {
-      .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
+    @media (max-width: 1120px) { .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 960px) {
-      #detail-view {
-        height: auto;
-        grid-template-columns: 1fr;
-      }
+      #detail-view { height: auto; grid-template-columns: 1fr; }
       .stage-pane { height: 62vh; min-height: 420px; }
-      .glass-panel { max-height: none; }
+      .modal-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 760px) {
       .hero-grid { grid-template-columns: 1fr; }
@@ -444,12 +329,10 @@
   </style>
 </head>
 <body>
-  <!-- LAYER 0: ALWAYS-VISIBLE BINAURAL PRO SHADER -->
   <div id="bg-webgl-container"></div>
   <div id="bg-vignette"></div>
 
   <div class="app-shell">
-    <!-- VisionOS Glass Navbar -->
     <header class="topbar">
       <div class="topbar-left">
         <button id="btn-home" class="brand" title="Voltar à Home">
@@ -459,236 +342,121 @@
         <button id="nav-back" class="nav-btn hidden">← Home</button>
         <button id="nav-grow" class="nav-btn" data-open="growbox">GrowBox</button>
         <button id="nav-cube" class="nav-btn" data-open="cubensis-box">Cubensis Box</button>
-        <button id="nav-hydro" class="nav-btn" data-open="hidroponic">Hidroponic 500L</button>
+        <button id="nav-hydro" class="nav-btn" data-open="hidroponic">Tilápia 1.000L</button>
+        <button id="btn-open-notion" class="nav-btn notion-btn" title="Gerar bloco 3D para colar no Notion">Integrar Notion</button>
         <a id="nav-full" class="nav-btn hidden" target="_blank" rel="noopener">Tela Cheia ↗</a>
       </div>
 
-      <div class="shader-bar">
-        <span class="shader-tag">Shader</span>
-        <button class="shader-btn active" data-shader="softaurora">Soft Aurora</button>
-        <button class="shader-btn" data-shader="darkveil">Dark Veil</button>
-        <button class="shader-btn" data-shader="plasmawave">Plasma</button>
-        <button class="shader-btn" data-shader="silk">Silk</button>
-        <button class="shader-btn" data-shader="topography">Topography</button>
-        <button class="shader-btn" data-shader="webthreads">Threads</button>
-        <button class="shader-btn" data-shader="ferrofluid">Ferrofluid</button>
-        <button class="shader-btn" data-shader="particles">Particles</button>
+      <div class="topbar-right">
+        <div class="shader-bar" id="shader-bar">
+          <span class="shader-tag">Shader</span>
+        </div>
       </div>
     </header>
 
-    <!-- ============ HOME PAGE (NETFLIX STYLE — 2 HEROS) ============ -->
     <main id="home-view">
       <div class="home-intro">
         <h1>Escolha o Projeto 3D</h1>
-        <p>Modelos procedurais em WebGL puro flutuando sobre os shaders reais do Binaural Pro.</p>
+        <p>Modelos procedurais em WebGL puro com self-hosting simples e embed completo para Notion.</p>
       </div>
-
-      <div class="hero-grid">
-        <!-- HERO 01: GROWBOX -->
-        <article class="netflix-card grow" data-open="growbox">
-          <div class="card-preview">
-            <iframe src="projects/growbox.html?mode=preview" title="Preview 3D GrowBox" loading="eager"></iframe>
-          </div>
-          <div class="card-body">
-            <span class="eyebrow">01 • Micro-Grow Indoor</span>
-            <h2 class="card-title">GrowBox</h2>
-            <p class="card-desc">Cesto preto 100L com Quantum Board 65W roxa, driver externo, cooler 120 mm + carvão ativado, garrafa 500 mL interna e elétrica de 2 tomadas.</p>
-            <div class="card-foot">
-              <span class="card-meta">69 × Ø 58 cm • ~R$ 330–430</span>
-              <span class="cta">Explorar em 3D →</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- HERO 02: CUBENSIS BOX -->
-        <article class="netflix-card cube" data-open="cubensis-box">
-          <div class="card-preview">
-            <iframe data-src="projects/cubensis-box?mode=preview" src="projects/cubensis-box?mode=preview" title="Preview 3D Cubensis Box" loading="eager"></iframe>
-          </div>
-          <div class="card-body">
-            <span class="eyebrow">02 • Micologia / Monotub v3</span>
-            <h2 class="card-title">Cubensis Box</h2>
-            <p class="card-desc">Otimizado v3.1: 55L real (~14,8 L úteis no bulk 10,2 cm), receita Bucket Tek completa c/ água fervente, 6× Ø 4,5 cm (difusão + convecção), LED USB colorido externo (1–3 W) e 3 fases no 3D.</p>
-            <div class="card-foot">
-              <span class="card-meta">56 × 38 × 32 cm • ~R$ 183–302</span>
-              <span class="cta">Explorar em 3D →</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- HERO 03: TILÁPIA 1.000L — CHÁCARA SV (REAL) -->
-        <article class="netflix-card hydro" data-open="hidroponic">
-          <div class="card-preview">
-            <iframe data-src="projects/hidroponic?mode=preview" src="projects/hidroponic?mode=preview" title="Preview 3D Tilápia 1.000L Chácara SV" loading="eager"></iframe>
-          </div>
-          <div class="card-body">
-            <span class="eyebrow">03 • Piscicultura Real (Chácara SV)</span>
-            <h2 class="card-title">Tilápia 1.000L</h2>
-            <p class="card-desc">Baseado no vídeo real do canal Sobrevivencialismo: caixa 1.000L sobre base, overflow 50 mm c/ galão 20L, 3 bombonas 80L (decantador, tijolo/bidim/argila, sump JTB 3000) e Venturi 3/8".</p>
-            <div class="card-foot">
-              <span class="card-meta">1.000L + 3×80L • R$ 1.559,84</span>
-              <span class="cta">Explorar em 3D →</span>
-            </div>
-          </div>
-        </article>
-      </div>
+      <div class="hero-grid" id="hero-grid"></div>
     </main>
 
-    <!-- ============ DETAIL VIEW (66% 3D STAGE / 34% GLASS BOX) ============ -->
     <section id="detail-view">
-      <!-- LEFT + CENTER (66.6%): PURE 3D STAGE OVER SHADER -->
       <div class="stage-pane">
         <iframe id="stage-frame" title="Visualizador 3D Interativo"></iframe>
       </div>
-
-      <!-- RIGHT (33.3%): ELEGANT GLASSMORPHISM DATA PANEL -->
       <aside id="glass-panel" class="glass-panel"></aside>
     </section>
   </div>
 
-  <!-- Real Binaural Pro WebGL Shaders -->
+  <!-- Notion Embed Generator Modal -->
+  <div id="notion-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="notion-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="notion-modal-title">Integrar 3D no Notion (`/embed`)</h3>
+          <p>Gera um bloco interativo completo com 3D, controles de câmera, fases e drawer de especificações dentro da sua página Notion.</p>
+        </div>
+        <button id="btn-close-notion" class="btn-secondary">Fechar ✕</button>
+      </div>
+
+      <div class="modal-grid">
+        <div class="field-group">
+          <div class="field">
+            <label for="nt-project">Projeto 3D</label>
+            <select id="nt-project"></select>
+          </div>
+          <div class="field">
+            <label for="nt-base">URL Base (auto-detectada p/ Vercel ou Self-Host)</label>
+            <input id="nt-base" type="text" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="field">
+              <label for="nt-theme">Tema</label>
+              <select id="nt-theme">
+                <option value="dark">Dark Glass (leve)</option>
+                <option value="shader">Shader ao Vivo</option>
+                <option value="transparent">Transparente</option>
+                <option value="light">Claro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="nt-cam">Câmera inicial</label>
+              <select id="nt-cam"></select>
+            </div>
+          </div>
+          <div id="nt-shader-wrap" class="field hidden">
+            <label for="nt-shader">Shader Binaural</label>
+            <select id="nt-shader"></select>
+          </div>
+          <div id="nt-phase-wrap" class="field hidden">
+            <label for="nt-phase">Fase inicial (Cubensis)</label>
+            <select id="nt-phase"></select>
+          </div>
+
+          <div class="checks-grid">
+            <label class="chk-pill"><input id="nt-panel" type="checkbox" />Abrir Specs</label>
+            <label class="chk-pill"><input id="nt-rotate" type="checkbox" />Auto-rotação</label>
+            <label class="chk-pill"><input id="nt-pins" type="checkbox" checked />Pins 3D</label>
+            <label class="chk-pill"><input id="nt-minimal" type="checkbox" />UI minimal</label>
+          </div>
+
+          <div class="field">
+            <label>URL pronta para `/embed` no Notion</label>
+            <div id="nt-url" class="url-box"></div>
+          </div>
+
+          <div class="copy-row">
+            <button id="btn-copy-url" class="btn-primary">Copiar Link Notion</button>
+            <button id="btn-copy-iframe" class="btn-secondary">Copiar &lt;iframe&gt;</button>
+            <button id="btn-copy-md" class="btn-secondary">Copiar Markdown</button>
+            <a id="btn-open-embed" class="btn-secondary" target="_blank" rel="noopener">Testar ↗</a>
+          </div>
+
+          <div class="notion-steps">
+            No Notion: digite <strong>/embed</strong> → cole o link acima → clique em <strong>Embed link</strong>. O 3D completo abre interativo dentro da página.
+          </div>
+        </div>
+
+        <div class="notion-preview-wrap">
+          <div class="notion-preview-bar">
+            <span>Pré-visualização do Bloco Notion (iframe real)</span>
+            <button id="btn-refresh-preview" class="btn-secondary" style="padding:4px 9px;font-size:11px;">Recarregar</button>
+          </div>
+          <iframe id="notion-preview-frame" title="Preview Notion Embed"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="js/webgl-backgrounds.js"></script>
   <script type="module">
-    const PROJECTS = {
-      'growbox': {
-        cls: 'grow',
-        eyebrow: '01 • Micro-Grow Indoor',
-        title: 'GrowBox',
-        subtitle: 'Cesto organizador preto 100L convertido em estufa estanque e discreta com Quantum Board 65W Samsung LM281B (espectro roxo), carvão ativado externo e irrigação interna segura por capilaridade.',
-        src: 'projects/growbox.html?mode=stage',
-        fullUrl: 'projects/growbox.html',
-        total: '~R$ 330 – R$ 430',
-        kpis: [
-          ['Dimensões', '69 × Ø 58 cm (base 54,5)'],
-          ['Iluminação', 'QB 65W LM281B Roxa'],
-          ['Exaustão', '120 mm 12V + Carvão 2,2 cm'],
-          ['Ciclo de Luz', '18/6 Vega → 12/12 Flora'],
-        ],
-        flowTitle: 'Fluxo Elétrico & Ar',
-        flows: [
-          ['Tomada NBR', 'Filtro de Linha', 'T1: Timer', 'Driver QB 65W'],
-          ['Filtro de Linha', 'T2: Fonte 12V', 'Cooler 24h Direto'],
-          ['Entrada 9h (PVC 90°)', 'Copa LST', 'Carvão 3h (limpo)'],
-        ],
-        flowColors: [
-          ['', '', 'blue', 'purple'],
-          ['', 'green', 'green'],
-          ['cyan', 'green', 'amber'],
-        ],
-        parts: [
-          [1, 'Driver Bivolt (FORA)', 'incluso QB', 'Aletado de alumínio em cima da tampa — tira todo o calor do driver de dentro do cesto.'],
-          [2, 'Quantum Board 65W Roxa', 'R$ 176,70', 'Samsung LM281B + Deep Red 660nm fixa com espaçador de 2 cm (perde só ~4 cm de altura).'],
-          [3, '4 Parafusos + Espaçador', 'R$ 4–8', 'Inox nos 4 cantos atravessando a tampa até a placa com vão de ar de 2 cm.'],
-          [4, 'Cooler 120 mm (3h)', 'R$ 12–25', '12V sem LED, 7 pás girando 24h direto fora do timer (pressão negativa).'],
-          [5, 'Carvão Ativado (2,2 cm)', 'R$ 18–30', 'Cartucho PVC 100 mm externo + fita aluminizada + telas + grânulos de aquário.'],
-          [6, 'Entrada PVC 90° (9h)', 'R$ 5–10', 'Cotovelo passivo sem cooler: barra luz externa e obriga o ar a sair pelo filtro.'],
-          [7, 'Planta LST + Grade Ripada', 'Vaso R$ 20–35', '1 planta baixa, 8 topos radiais com clips laranjas e bandeja de runoff embaixo.'],
-          [8, 'Garrafa 500 mL (INTERNA)', 'Corda R$ 11,70', 'Dentro do cesto ao lado do vaso (sem furo na parede), tampa azul + furo de ar + 2 pavios 6 mm.'],
-          [9, 'T1: Timer → Driver QB', 'Timer ~R$ 25', 'Timer plugado entre o filtro de linha e o plugue do driver (18/6 → 12/12).'],
-          [10, 'T2: Fonte 12V → Cooler', 'R$ 0–20', 'Ligada 24h direto na tomada 2. A tomada T3 (esquerda) permanece livre.'],
-        ],
-        notes: [
-          'Interior forrado com manta SAMU ou spray branco fosco próprio para plástico PP (curar 48–72h).',
-          'Encharque as cordas de algodão 6 mm por 2 min antes de instalar e nunca use vitamina crua de liquidificador na água.',
-          'Mantenha a umidade abaixo de ~70–75% na floração para não saturar os poros do carvão ativado.',
-        ],
-      },
-      'cubensis-box': {
-        cls: 'cube',
-        eyebrow: '02 • Micologia / Monotub v3.1 (Otimizado)',
-        title: 'Cubensis Box',
-        subtitle: 'Monotub transparente 55L otimizado: volume real afunilado (~14,8 L no bulk), Bucket Tek completo (água fervente + pasteurização 12–24 h + squeeze test), 6× Ø 4,5 cm com troca passiva bidirecional e LED USB 5V colorido externo (1–3 W, sem calor interno).',
-        src: 'projects/cubensis-box?mode=stage',
-        fullUrl: 'projects/cubensis-box',
-        total: '~R$ 183 – R$ 302 (s/ casing: ~R$ 175–290)',
-        kpis: [
-          ['Bulk Real (10,2 cm)', '~14,8 L (caixa afunilada)'],
-          ['Furos FAE', '6 × Ø 4,5 cm (polyfill)'],
-          ['CO₂ / UR (Frut.)', '500–800 ppm • 95→85%'],
-          ['LED USB / Temp.', '1–3 W externo • 21–24,5°C'],
-        ],
-        flowTitle: 'Física Validada (Difusão + Convecção)',
-        flows: [
-          ['Colonização', 'Fita não respirável', '24–27°C • 80–90% UR'],
-          ['Frutificação', 'Polyfill / filtro sintético', 'O₂ ⇄ CO₂ nos 6 furos'],
-          ['Umidade', '90–95% → 88–92% → 85–90%', 'Evaporação superficial'],
-          ['Liner (rente)', 'Aparado ao topo', 'Sem gap / microclima'],
-        ],
-        flowColors: [
-          ['', '', 'blue'],
-          ['green', 'cyan', 'cyan'],
-          ['', 'amber', 'green'],
-          ['', 'green', 'green'],
-        ],
-        parts: [
-          [1, 'Caixa PP Transparente 55L', 'R$ 60–90', 'Transparente (não leitosa) para leitura visual da condensação. Topo 56 × 38 × 32 cm (68,1 L retangular → 55 L úteis pelo afunilamento, base est. ~44,4 × 30,2 cm). Tampa fechada sem vedação hermética.'],
-          [2, 'Tampa + LED USB 5V (externo, 12/12)', 'R$ 15–35', 'Fita/mini-barra LED USB fraca (1–3 W) por FORA sobre a tampa: estética colorida sem aquecer o ar interno. Azul (~470 nm) ou branco 6500K dão melhor guia vertical; cores quentes são estéticas. Desligado na colonização.'],
-          [3, '6 Furos Ø 4,5 cm (Polyfill / Filtro)', 'R$ 12–22', '4 baixos (centro y=16,5 cm; borda inf. 14,25 cm → vão 2,45 cm acima de 11,8 cm c/ base 0,8 cm, ou 3,25 cm s/ casing) + 2 altos (y=24,8 cm; 4,95 cm da tampa). Rebarbar bordas. Fita não respirável na colonização; polyfill firme embaixo / solto em cima na frutificação.'],
-          [4, 'Liner Preto (aparar rente)', 'R$ 0–5', 'Aparar RENTE ao topo do substrato/casing (11,8 cm c/ casing ou 11,0 cm s/ casing) para não reter condensação na borda. Encolhe junto com o bolo (anti-side-pin).'],
-          [5, 'Substrato Bulk CVG 10,2 cm (~14,8 L reais)', 'R$ 35–55', 'Volume real est. ~14,8 L (21,7 L seria só retangular): ~4,9 L spawn + ~9,9 L CVG (1:2) ou 3,7 + 11,1 L (1:3). Bucket Tek (1 lote ≈ 7,6–9,5 L): 650 g coco baixo sal + ~1,9 L vermiculita + 1 xíc. gesso + 3,8–4,3 L água fervente. Fechar balde 12–24 h até esfriar.'],
-          [6, 'Casing Fino 0,8 cm (opcional)', 'R$ 8–12', 'Camada fina (0,6–1,3 cm) opcional para microgotas homogêneas sem amolecer os corpos.'],
-          [7, 'Psilocybe cubensis (morfologia)', 'Inóculo R$ 35–55', 'Estipes creme com anel, lamelas marrom-arroxeadas e chapéus dourado-âmbar. Colha logo antes/no rasgar do véu. (Preço ref. de seringa/cultura para preparo caseiro de ~3,7–4,9 L de spawn.)'],
-          [8, 'Termo-Higrômetro (altura do bolo)', 'R$ 18–28', 'Posicionado a ~14,8 cm (evita viés quente/úmido do topo). Calibrar pelo teste do sal (75% UR / 6 h) e combinar com condensação nas paredes e morfologia.'],
-        ],
-        notes: [
-          'Higiene e preparo (Bucket Tek): higienize caixa/utensílios com álcool 70%, adicione 3,8–4,3 L de água fervente no balde fechado por 12–24 h (até esfriar) e valide field capacity no squeeze test (1–3 gotas ao apertar forte).',
-          'Troca gasosa passiva real: difusão molecular e convecção térmica nos 6 furos — o sentido líquido varia conforme a temperatura interna vs. ambiente.',
-          'Colonização: 6 furos vedados com fita não respirável (24–27 °C, UR 80–90%, LED desligado); consolide 3–7 dias após 100%.',
-          'Frutificação e pós-colheita: polyfill firme embaixo / solto em cima; CO₂ 500–800 ppm (<1.000; pin inicial pode tolerar 1.200–1.500 em algumas var.); LED USB 1–3 W externo em 12/12. Colha antes/no romper do véu e reidrate 6–12 h (escorrendo bem). Secagem diverge nas fontes: 35–46 °C (<49 °C) vs. ~55–57 °C.',
-        ],
-      },
-      'hidroponic': {
-        cls: 'hydro',
-        eyebrow: '03 • Piscicultura Real (Chácara SV • Sobrevivencialismo)',
-        title: 'Tilápia 1.000L',
-        subtitle: 'Projeto adaptado fielmente ao vídeo real (youtu.be/kO1466GX1FE): caixa 1.000L elevada em base de madeira, overflow 50 mm dentro de galão 20L, 3 bombonas 80L (decantador turbilhão, filtro tijolo/bidim/argila e sump c/ bomba JTB 3000) e retorno Venturi 25 mm.',
-        src: 'projects/hidroponic?mode=stage',
-        fullUrl: 'projects/hidroponic',
-        total: 'R$ 1.559,84 (ref. fev/2021)',
-        kpis: [
-          ['Volume Real', '1.000L + 3×80L (1.240L)'],
-          ['Bomba / Vazão', 'JTB 3000 (submersa)'],
-          ['Lotação (Vídeo)', '60 juvenis (meta 100)'],
-          ['Oxigenação', 'Venturi 25 mm (arruela 3/8")'],
-        ],
-        flowTitle: 'Circuito Hidráulico Real (PVC Soldável)',
-        flows: [
-          ['1.000L (base)', 'Overflow 50 mm + Galão 20L', 'G1 Decantador (fundo)'],
-          ['G1 (turbilhão)', 'PVC 50 mm (topo)', 'G2 Filtro (descendente)'],
-          ['G2 (camadas)', 'PVC 50 mm (fundo)', 'G3 Sump (tampa)'],
-          ['G3 JTB 3000', 'Retorno 25 mm rígido', 'Venturi 3/8" + Joelho 45°'],
-          ['Drenos (purga)', '50 mm (caixa) • 32 mm (G1)', 'Registros soldáveis'],
-        ],
-        flowColors: [
-          ['cyan', 'amber', 'amber'],
-          ['amber', '', 'cyan'],
-          ['cyan', '', 'green'],
-          ['green', 'green', 'cyan'],
-          ['purple', '', 'purple'],
-        ],
-        parts: [
-          [1, "Caixa d'Água 1.000L + Base", 'R$ 394,56', 'Caixa plástica 1.000L sobre base baixa de madeira/tábuas para ganhar altura gravitacional sobre as bombonas de 80L.'],
-          [2, 'Dreno Fundo 50 mm + Registro', 'R$ 24,93+', 'Flange 50 mm + registro soldável na base da caixa 1.000L para limpeza e esvaziamento.'],
-          [3, 'Overflow 50 mm + Galão 20L', 'PVC 50 mm', 'Tubo 50 mm dentro de galão 20L cortado (fresta inferior suga dejetos sem sugar peixes), tee 50 mm de segurança no topo e curvas 90°.'],
-          [4, 'G1 (80L) — Decantador Turbilhão', 'R$ 60,00', 'Bombona de parede reta (veda melhor os flanges): entrada 50 mm perto do fundo com joelho 90° interno gerando turbilhão.'],
-          [5, 'Dreno de Lodo 32 mm + Registro', 'R$ 43,45', 'Flange 32 mm (R$ 23,25) + registro 32 mm (R$ 20,20) na base do decantador G1.'],
-          [6, 'G2 (80L) — Tijolo / Bidim / Argila', 'R$ 132,53', 'Fluxo descendente: tijolo no fundo → manta bidim geotêxtil (3 m, R$ 32,53) → tijolo → 20 kg argila expandida (R$ 40,00) + tijolos de peso.'],
-          [7, 'G3 (80L) — Sump com Tampa', 'R$ 60,00', 'Recebe água limpa do fundo do G2 (50 mm). Tampa protege o retorno vertical de 25 mm.'],
-          [8, 'Bomba Submersa JTB 3000', 'R$ 429,00', 'Fica submersa no Sump (G3) com adaptador 25 mm × 3/4" e 10 m de fio paralelo 1,5 mm (R$ 36,30).'],
-          [9, 'Retorno 25 mm + Venturi 3/8"', 'R$ 66,35', 'Sem compressor nem choveiro: flange/registro 25 mm, luva com arruela 3/8" (R$ 0,45), tee de ar acima da água e joelho 45°.'],
-          [10, '60 Tilápias (Juvenis 50 dias)', 'R$ 45,00', 'Estocagem real mostrada no vídeo (meta inicial 100 alevinos), aclimatação de 10–15 min e ração 2 mm (24% proteína).'],
-        ],
-        notes: [
-          'Referência real: vídeo "Criação de TILÁPIA em caixa d’água? Vamos fazer juntos! - Chácara SV" (Sobrevivencialismo, fev/2021).',
-          'Furação dos flanges de 50 mm feita com serra copo de 64 mm em bombonas de parede reta para vedação sem curva.',
-          'Sistema fechado sem injeção contínua de torneira: se encher com água da rede pública, use desclorificador antes dos peixes.',
-          'Total exato das peças da lista do vídeo: R$ 1.559,84 (inclui 4 m cano 50 mm, 1 m 32 mm, 6 m 25 mm, 7 flanges 50 mm, curvas, registros e conexões; peixes à parte).',
-        ],
-      },
-    };
+    import { PROJECTS, SHADERS, buildNotionEmbedUrl } from './js/projects-data.js';
 
     const homeView = document.getElementById('home-view');
     const detailView = document.getElementById('detail-view');
+    const heroGrid = document.getElementById('hero-grid');
     const stageFrame = document.getElementById('stage-frame');
     const glassPanel = document.getElementById('glass-panel');
     const navBack = document.getElementById('nav-back');
@@ -698,6 +466,53 @@
     const navFull = document.getElementById('nav-full');
 
     let activeProject = null;
+
+    // Build Home Cards dynamically from unified catalog
+    Object.values(PROJECTS).forEach((p) => {
+      const card = document.createElement('article');
+      card.className = `netflix-card ${p.cls}`;
+      card.dataset.open = p.id;
+      card.innerHTML = `
+        <button class="card-notion-quick" data-notion="${p.id}" title="Gerar embed 3D para Notion">Notion ↗</button>
+        <div class="card-preview">
+          <iframe data-src="${p.file}?mode=preview" src="${p.file}?mode=preview" title="Preview 3D ${p.title}" loading="eager"></iframe>
+        </div>
+        <div class="card-body">
+          <span class="eyebrow">${p.eyebrow.split('•').slice(0, 2).join('•').trim()}</span>
+          <h2 class="card-title">${p.title}</h2>
+          <p class="card-desc">${p.cardDesc}</p>
+          <div class="card-foot">
+            <span class="card-meta">${p.cardMeta}</span>
+            <span class="cta">Explorar em 3D →</span>
+          </div>
+        </div>
+      `;
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('[data-notion]')) return;
+        openProject(p.id);
+      });
+      card.querySelector('[data-notion]').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openNotionModal(p.id);
+      });
+      heroGrid.appendChild(card);
+    });
+
+    const previewFrames = [...document.querySelectorAll('.card-preview iframe')];
+    function setPreviewsActive(active) {
+      previewFrames.forEach((f) => {
+        if (active) {
+          if (f.getAttribute('src') !== f.dataset.src) f.setAttribute('src', f.dataset.src);
+        } else {
+          f.setAttribute('src', 'about:blank');
+        }
+      });
+    }
+
+    // Pause idle home WebGL previews when tab is hidden
+    document.addEventListener('visibilitychange', () => {
+      if (!activeProject) setPreviewsActive(!document.hidden);
+    });
 
     function renderGlassPanel(key) {
       const p = PROJECTS[key];
@@ -758,21 +573,6 @@
       });
     }
 
-    const previewFrames = [...document.querySelectorAll('.card-preview iframe')];
-    previewFrames.forEach((f) => {
-      if (!f.dataset.src) f.dataset.src = f.getAttribute('src') || '';
-    });
-
-    function setPreviewsActive(active) {
-      previewFrames.forEach((f) => {
-        if (active) {
-          if (f.getAttribute('src') !== f.dataset.src) f.setAttribute('src', f.dataset.src);
-        } else {
-          f.setAttribute('src', 'about:blank');
-        }
-      });
-    }
-
     function openHome() {
       activeProject = null;
       document.body.classList.remove('in-detail');
@@ -781,9 +581,7 @@
       detailView.classList.remove('active');
       navBack.classList.add('hidden');
       navFull.classList.add('hidden');
-      navGrow.classList.remove('active');
-      navCube.classList.remove('active');
-      navHydro.classList.remove('active');
+      [navGrow, navCube, navHydro].forEach((b) => b.classList.remove('active'));
       stageFrame.src = 'about:blank';
       setPreviewsActive(true);
     }
@@ -798,55 +596,174 @@
       detailView.classList.add('active');
       navBack.classList.remove('hidden');
       navFull.classList.remove('hidden');
-      navFull.href = PROJECTS[key].fullUrl;
+      navFull.href = PROJECTS[key].file;
       navGrow.classList.toggle('active', key === 'growbox');
       navCube.classList.toggle('active', key === 'cubensis-box');
       navHydro.classList.toggle('active', key === 'hidroponic');
-      stageFrame.src = PROJECTS[key].src;
+      stageFrame.src = `${PROJECTS[key].file}?mode=stage`;
       renderGlassPanel(key);
     }
 
-    // Receive pin clicks from inside 3D iframe!
     window.addEventListener('message', (e) => {
       const d = e.data;
-      if (d && d.type === 'MCP3D_SELECT' && d.project === activeProject) {
-        highlightPart(d.id);
-      }
+      if (d && d.type === 'MCP3D_SELECT' && d.project === activeProject) highlightPart(d.id);
     });
 
     document.getElementById('btn-home').addEventListener('click', openHome);
     navBack.addEventListener('click', openHome);
-    document.querySelectorAll('[data-open]').forEach((el) => {
-      el.addEventListener('click', () => openProject(el.dataset.open));
+    [navGrow, navCube, navHydro].forEach((el) => el.addEventListener('click', () => openProject(el.dataset.open)));
+
+    // Shader switcher with persistence
+    const shaderBar = document.getElementById('shader-bar');
+    const savedShader = localStorage.getItem('mcp3d-shader') || 'softaurora';
+    SHADERS.forEach((s) => {
+      const b = document.createElement('button');
+      b.className = `shader-btn${s.id === savedShader ? ' active' : ''}`;
+      b.dataset.shader = s.id;
+      b.textContent = s.label;
+      b.addEventListener('click', () => {
+        shaderBar.querySelectorAll('.shader-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        localStorage.setItem('mcp3d-shader', s.id);
+        startShader(s.id);
+      });
+      shaderBar.appendChild(b);
     });
 
-    // Always open Home by default unless URL explicitly hashes a project
-    const h = window.location.hash.replace('#', '');
-    if (PROJECTS[h]) openProject(h);
-    else openHome();
-
-    // Real Binaural Pro Shader Engine
-    const shaderBtns = document.querySelectorAll('.shader-btn');
-    let desiredShader = 'softaurora';
+    let desiredShader = savedShader;
     let shaderTimer = null;
     const startShader = (name) => {
       desiredShader = name;
       clearTimeout(shaderTimer);
       shaderTimer = null;
-      if (typeof window.setWebGLBackground === 'function') {
-        window.setWebGLBackground(desiredShader);
-      } else {
-        shaderTimer = setTimeout(() => startShader(desiredShader), 120);
-      }
+      if (typeof window.setWebGLBackground === 'function') window.setWebGLBackground(desiredShader);
+      else shaderTimer = setTimeout(() => startShader(desiredShader), 120);
     };
-    startShader('softaurora');
-    shaderBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        shaderBtns.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        startShader(btn.dataset.shader);
-      });
+    startShader(savedShader);
+
+    // ============ NOTION INTEGRATION MODAL ============
+    const modal = document.getElementById('notion-modal');
+    const ntProject = document.getElementById('nt-project');
+    const ntBase = document.getElementById('nt-base');
+    const ntTheme = document.getElementById('nt-theme');
+    const ntCam = document.getElementById('nt-cam');
+    const ntShader = document.getElementById('nt-shader');
+    const ntShaderWrap = document.getElementById('nt-shader-wrap');
+    const ntPhase = document.getElementById('nt-phase');
+    const ntPhaseWrap = document.getElementById('nt-phase-wrap');
+    const ntPanel = document.getElementById('nt-panel');
+    const ntRotate = document.getElementById('nt-rotate');
+    const ntPins = document.getElementById('nt-pins');
+    const ntMinimal = document.getElementById('nt-minimal');
+    const ntUrl = document.getElementById('nt-url');
+    const previewFrame = document.getElementById('notion-preview-frame');
+    const btnOpenEmbed = document.getElementById('btn-open-embed');
+
+    Object.values(PROJECTS).forEach((p) => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.title;
+      ntProject.appendChild(opt);
     });
+    SHADERS.forEach((s) => {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = s.label;
+      ntShader.appendChild(opt);
+    });
+    ntBase.value = window.location.origin;
+
+    function syncProjectOptions() {
+      const p = PROJECTS[ntProject.value];
+      ntCam.innerHTML = p.cameras.map((c) => `<option value="${c.id}">${c.label}</option>`).join('');
+      ntCam.value = p.defaultCam;
+      if (p.phases?.length) {
+        ntPhaseWrap.classList.remove('hidden');
+        ntPhase.innerHTML = p.phases.map((ph) => `<option value="${ph.id}">${ph.label}</option>`).join('');
+        ntPhase.value = 'fruiting';
+      } else {
+        ntPhaseWrap.classList.add('hidden');
+      }
+      ntShaderWrap.classList.toggle('hidden', ntTheme.value !== 'shader');
+    }
+
+    function currentEmbedUrl() {
+      const p = PROJECTS[ntProject.value];
+      return buildNotionEmbedUrl(ntBase.value || window.location.origin, p.id, {
+        theme: ntTheme.value,
+        shader: ntShader.value,
+        panel: ntPanel.checked ? 'open' : 'closed',
+        cam: ntCam.value,
+        phase: p.phases?.length ? ntPhase.value : '',
+        rotate: ntRotate.checked,
+        pins: ntPins.checked,
+        ui: ntMinimal.checked ? 'minimal' : 'full',
+      });
+    }
+
+    function updateNotionModal(reloadPreview = true) {
+      ntShaderWrap.classList.toggle('hidden', ntTheme.value !== 'shader');
+      const url = currentEmbedUrl();
+      ntUrl.textContent = url;
+      btnOpenEmbed.href = url;
+      if (reloadPreview) {
+        // Preview always uses local origin so it works even if user edits base URL
+        const localPreview = new URL(url);
+        const previewPath = `./embed.html${localPreview.search}`;
+        previewFrame.src = previewPath;
+      }
+    }
+
+    function openNotionModal(key) {
+      ntProject.value = PROJECTS[key] ? key : (activeProject || 'growbox');
+      ntShader.value = desiredShader;
+      syncProjectOptions();
+      modal.classList.add('open');
+      updateNotionModal(true);
+    }
+
+    function closeNotionModal() {
+      modal.classList.remove('open');
+      previewFrame.src = 'about:blank';
+    }
+
+    document.getElementById('btn-open-notion').addEventListener('click', () => openNotionModal(activeProject || 'growbox'));
+    document.getElementById('btn-close-notion').addEventListener('click', closeNotionModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeNotionModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open')) closeNotionModal(); });
+
+    ntProject.addEventListener('change', () => { syncProjectOptions(); updateNotionModal(true); });
+    [ntTheme, ntCam, ntShader, ntPhase, ntPanel, ntRotate, ntPins, ntMinimal].forEach((el) => {
+      el.addEventListener('change', () => updateNotionModal(true));
+    });
+    ntBase.addEventListener('input', () => updateNotionModal(false));
+    document.getElementById('btn-refresh-preview').addEventListener('click', () => updateNotionModal(true));
+
+    const flashCopied = (btn, label) => {
+      const prev = btn.textContent;
+      btn.textContent = label;
+      setTimeout(() => (btn.textContent = prev), 1400);
+    };
+    document.getElementById('btn-copy-url').addEventListener('click', (e) => {
+      navigator.clipboard?.writeText(currentEmbedUrl());
+      flashCopied(e.currentTarget, 'Link copiado!');
+    });
+    document.getElementById('btn-copy-iframe').addEventListener('click', (e) => {
+      const url = currentEmbedUrl();
+      const snippet = `<iframe src="${url}" width="100%" height="560" style="border:0;border-radius:16px;overflow:hidden;" allow="fullscreen; xr-spatial-tracking" loading="lazy"></iframe>`;
+      navigator.clipboard?.writeText(snippet);
+      flashCopied(e.currentTarget, '<iframe> copiado!');
+    });
+    document.getElementById('btn-copy-md').addEventListener('click', (e) => {
+      const p = PROJECTS[ntProject.value];
+      navigator.clipboard?.writeText(`[Abrir ${p.title} em 3D](${currentEmbedUrl()})`);
+      flashCopied(e.currentTarget, 'Markdown copiado!');
+    });
+
+    // Initial route
+    const h = window.location.hash.replace('#', '');
+    if (PROJECTS[h]) openProject(h);
+    else openHome();
   </script>
 </body>
 </html>

@@ -1,0 +1,13 @@
+{
+  "name": "mcp-3d",
+  "version": "2.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Plataforma 3D WebGL pura com self-hosting instantaneo e embed nativo para Notion.",
+  "scripts": {
+    "start": "./serve.sh",
+    "dev": "python3 -m http.server 8080",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down"
+  }
+}
