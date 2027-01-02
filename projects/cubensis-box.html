@@ -148,6 +148,7 @@
       z-index: 4;
     }
     .pin-badge:hover, .pin-badge.active { transform: translate(-50%, -50%) scale(1.25); background: #f59e0b; color: #0f172a; }
+    .pin-badge::after { content: ""; position: absolute; inset: -11px; }
     .tip {
       position: absolute; top: 68px; left: 10px; max-width: min(330px, calc(100% - 265px));
       padding: 8px 12px; border-radius: 11px; font-size: 11.5px; line-height: 1.36;
@@ -327,7 +328,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
 
   let contextLost = false, isTabVisible = !document.hidden, rafId = 0, lastRenderMs = 0;
   const TARGET_INTERVAL = IS_PREVIEW ? 1000 / 30 : 1000 / 60;
-  const MAX_DPR = IS_PREVIEW ? 1.25 : (IS_MOBILE ? 1.5 : 2.0);
+  const MAX_DPR = IS_PREVIEW ? 1.25 : (IS_MOBILE ? 1.35 : 2.0);
 
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault(); contextLost = true; cancelAnimationFrame(rafId);
@@ -800,6 +801,7 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     if (d.type==='MCP3D_SET_PINS') { state.pins=!!d.value; chkPins.checked=state.pins; }
     if (d.type==='MCP3D_SET_CUT') { state.cut=!!d.value; chkCut.checked=state.cut; }
     if (d.type==='MCP3D_RESET') { state.explode=0; rngEx.value=0; exV.textContent='0%'; state.xray=0.30; rngXr.value=30; xrV.textContent='30%'; selectPart(null,false,true); applyPreset('iso34',true); }
+    if (d.type==='MCP3D_ZOOM') tDist = d.dir === 'in' ? Math.max(0.42, tDist * 0.82) : Math.min(2.8, tDist * 1.22);
   });
 
   let yaw=0.48, pitch=0.32, dist=1.18, target=[0.02, 0.17, 0];

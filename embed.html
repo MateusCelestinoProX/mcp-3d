@@ -318,14 +318,33 @@
     .f-chip.cyan { background: rgba(6,182,212,0.22); border-color: rgba(34,211,238,0.45); color: #a5f3fc; }
     .f-arrow { color: var(--muted); font-size: 10px; }
 
+    @media (pointer: coarse) {
+      .btn { min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 12px; }
+    }
+    .btn:active { transform: scale(0.95); }
+    :where(a, button):focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+    .drawer-scrim {
+      display: none; position: fixed; inset: 0; z-index: 25;
+      background: rgba(0, 0, 0, 0.54); opacity: 0; pointer-events: none;
+      transition: opacity 200ms ease;
+    }
+    .drawer-scrim.visible { opacity: 1; pointer-events: auto; }
+    .drawer-handle {
+      display: none; width: 100%; border: 0; background: transparent;
+      padding: 8px 0 6px; cursor: grab; touch-action: none;
+      align-items: center; justify-content: center;
+    }
+    .drawer-handle span { width: 38px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.4); }
     /* Mobile / narrow Notion block: Bottom Sheet Drawer + touch pills */
     @media (max-width: 720px) {
       .embed-shell.drawer-open { grid-template-columns: minmax(0, 1fr) 0px; }
       .hud-top { top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); flex-wrap: nowrap; }
       .hud-bottom { bottom: max(8px, env(safe-area-inset-bottom)); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); }
-      .pill { padding: 5px 8px; gap: 5px; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
-      .btn { min-height: 36px; padding: 6px 10px; font-size: 11.5px; scroll-snap-align: start; }
+      .pill { padding: 5px 8px; gap: 5px; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+      .btn { scroll-snap-align: start; }
       .notion-chip, .hint { display: none; }
+      .drawer-scrim { display: block; }
+      .drawer-handle { display: flex; }
       .drawer {
         position: fixed;
         left: 0;
@@ -333,17 +352,20 @@
         bottom: 0;
         top: auto;
         width: 100%;
-        height: min(72dvh, 520px);
+        height: min(74dvh, 540px);
         border-left: 0;
         border-top: 1px solid var(--border-hi);
-        border-radius: 24px 24px 0 0;
+        border-radius: 26px 26px 0 0;
         z-index: 30;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(12, 16, 26, 0.96);
         transform: translateY(104%);
-        transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+        transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
       }
       .embed-shell.drawer-open .drawer {
         transform: translateY(0);
-        padding: 14px 14px max(16px, env(safe-area-inset-bottom));
+        padding: 4px 14px max(16px, env(safe-area-inset-bottom));
         box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.62);
       }
     }
@@ -375,11 +397,16 @@
 
       <div class="hud-bottom">
         <div class="pill cams-pill" id="cam-row"></div>
+        <div class="pill" style="flex-shrink:0;">
+          <button id="btn-zoom-out" class="btn" aria-label="Afastar zoom">−</button>
+          <button id="btn-zoom-in" class="btn" aria-label="Aproximar zoom">+</button>
+        </div>
         <div class="hint">Arraste para girar • Scroll para zoom • Clique nos números</div>
       </div>
     </div>
 
-    <aside class="drawer" id="drawer"></aside>
+    <div id="drawer-scrim" class="drawer-scrim" aria-hidden="true"></div>
+    <aside class="drawer" id="drawer" aria-label="Ficha técnica e componentes"></aside>
   </div>
 
   <script type="module">
@@ -416,12 +443,17 @@
     const shell = document.getElementById('embed-shell');
     const viewer = document.getElementById('viewer');
     const drawer = document.getElementById('drawer');
+    const drawerScrim = document.getElementById('drawer-scrim');
     const btnDrawer = document.getElementById('btn-drawer');
     const btnSpin = document.getElementById('btn-spin');
     const btnPins = document.getElementById('btn-pins');
     const btnReset = document.getElementById('btn-reset');
+    const btnZoomIn = document.getElementById('btn-zoom-in');
+    const btnZoomOut = document.getElementById('btn-zoom-out');
     const camRow = document.getElementById('cam-row');
     const phaseRow = document.getElementById('phase-row');
+    const isNarrow = () => window.matchMedia('(max-width: 720px)').matches;
+    const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch {} };
 
     // Optional live shader background only when explicitly requested (?theme=shader)
     if (theme === 'shader') {
@@ -483,27 +515,35 @@
     let spin = initialRotate;
     let pins = initialPins;
     let drawerOpen = initialPanel;
+    const setDrawer = (open) => {
+      drawerOpen = !!open;
+      drawer.style.transform = '';
+      shell.classList.toggle('drawer-open', drawerOpen);
+      btnDrawer.classList.toggle('active', drawerOpen);
+      drawerScrim.classList.toggle('visible', drawerOpen && isNarrow());
+    };
     btnSpin.classList.toggle('active', spin);
     btnPins.classList.toggle('active', pins);
-    shell.classList.toggle('drawer-open', drawerOpen);
-    btnDrawer.classList.toggle('active', drawerOpen);
+    setDrawer(drawerOpen);
 
     btnSpin.addEventListener('click', () => {
+      haptic(6);
       spin = !spin;
       btnSpin.classList.toggle('active', spin);
       postToViewer({ type: 'MCP3D_SET_SPIN', value: spin });
     });
     btnPins.addEventListener('click', () => {
+      haptic(6);
       pins = !pins;
       btnPins.classList.toggle('active', pins);
       postToViewer({ type: 'MCP3D_SET_PINS', value: pins });
     });
-    btnReset.addEventListener('click', () => postToViewer({ type: 'MCP3D_RESET' }));
-    btnDrawer.addEventListener('click', () => {
-      drawerOpen = !drawerOpen;
-      shell.classList.toggle('drawer-open', drawerOpen);
-      btnDrawer.classList.toggle('active', drawerOpen);
-    });
+    btnReset.addEventListener('click', () => { haptic(8); postToViewer({ type: 'MCP3D_RESET' }); });
+    btnZoomIn.addEventListener('click', () => { haptic(6); postToViewer({ type: 'MCP3D_ZOOM', dir: 'in' }); });
+    btnZoomOut.addEventListener('click', () => { haptic(6); postToViewer({ type: 'MCP3D_ZOOM', dir: 'out' }); });
+    btnDrawer.addEventListener('click', () => { haptic(8); setDrawer(!drawerOpen); });
+    drawerScrim.addEventListener('click', () => setDrawer(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawerOpen && isNarrow()) setDrawer(false); });
 
     // Render Drawer content
     const kpiHtml = project.kpis.map(([k, v]) => `<div class="kpi"><div class="kpi-k">${k}</div><div class="kpi-v">${v}</div></div>`).join('');
@@ -521,6 +561,7 @@
     const notesHtml = project.notes.map((n) => `<li>${n}</li>`).join('');
 
     drawer.innerHTML = `
+      <button id="drawer-handle" class="drawer-handle" type="button" aria-label="Arrastar para fechar ficha"><span aria-hidden="true"></span></button>
       <div class="drawer-head">
         <div>
           <span class="eyebrow">${project.eyebrow}</span>
@@ -548,11 +589,15 @@
       </div>
     `;
 
-    document.getElementById('drawer-close').addEventListener('click', () => {
-      drawerOpen = false;
-      shell.classList.remove('drawer-open');
-      btnDrawer.classList.remove('active');
-    });
+    document.getElementById('drawer-close').addEventListener('click', () => setDrawer(false));
+    (() => {
+      const h = document.getElementById('drawer-handle');
+      let sy = 0, ly = 0, dr = false;
+      h.addEventListener('pointerdown', (e) => { if (!isNarrow()) return; dr = true; sy = ly = e.clientY; drawer.style.transition = 'none'; try { h.setPointerCapture(e.pointerId); } catch {} });
+      h.addEventListener('pointermove', (e) => { if (!dr) return; ly = e.clientY; drawer.style.transform = `translateY(${Math.max(0, ly - sy)}px)`; });
+      const end = () => { if (!dr) return; dr = false; drawer.style.transition = ''; setDrawer(ly - sy <= 80); };
+      h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+    })();
 
     const highlightPart = (id) => {
       drawer.querySelectorAll('.part-item').forEach((el) => {
@@ -567,11 +612,7 @@
         const id = Number(btn.dataset.partId);
         highlightPart(id);
         postToViewer({ type: 'MCP3D_FOCUS', id });
-        if (window.matchMedia('(max-width: 720px)').matches) {
-          drawerOpen = false;
-          shell.classList.remove('drawer-open');
-          btnDrawer.classList.remove('active');
-        }
+        if (isNarrow()) setDrawer(false);
       });
     });
 
@@ -580,11 +621,8 @@
       const d = e.data;
       if (d && d.type === 'MCP3D_SELECT' && d.project === projectKey) {
         if (d.id != null) {
-          if (!drawerOpen) {
-            drawerOpen = true;
-            shell.classList.add('drawer-open');
-            btnDrawer.classList.add('active');
-          }
+          haptic(8);
+          if (!drawerOpen) setDrawer(true);
           highlightPart(d.id);
         }
       }

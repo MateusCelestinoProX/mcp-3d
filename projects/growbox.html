@@ -120,6 +120,7 @@
       box-shadow: 0 2px 10px rgba(0,0,0,0.45);
       transition: transform 0.12s ease, background 0.12s ease;
     }
+    .pin-badge::after { content: ""; position: absolute; inset: -11px; }
     .pin-badge:hover, .pin-badge.active { transform: translate(-50%, -50%) scale(1.25); background: #a855f7; }
     .tip {
       position: absolute; top: 10px; left: 10px; max-width: min(320px, calc(100% - 20px));
@@ -272,7 +273,7 @@ const USE_ALPHA = IS_STAGE || IS_PREVIEW || IS_EMBED || (window.self !== window.
     stage.appendChild(box);
     return;
   }
-  const MAX_DPR = IS_PREVIEW ? 1.25 : (IS_MOBILE ? 1.5 : 2.0);
+  const MAX_DPR = IS_PREVIEW ? 1.25 : (IS_MOBILE ? 1.35 : 2.0);
   let contextLost = false;
   let isTabVisible = !document.hidden;
   let rafId = 0;
@@ -513,6 +514,7 @@ const USE_ALPHA = IS_STAGE || IS_PREVIEW || IS_EMBED || (window.self !== window.
     if (d.type === 'MCP3D_SET_PINS') { state.pins = !!d.value; chkPins.checked = state.pins; }
     if (d.type === 'MCP3D_SET_CUT') { state.cut = !!d.value; chkCut.checked = state.cut; }
     if (d.type === 'MCP3D_RESET') { state.explode = 0; rngEx.value = 0; exV.textContent = '0%'; state.xray = 1; rngXr.value = 100; xrV.textContent = '100%'; selectPart(null, false, true); applyPreset('cut34', true); }
+    if (d.type === 'MCP3D_ZOOM') tDist = d.dir === 'in' ? Math.max(0.45, tDist * 0.82) : Math.min(3.4, tDist * 1.22);
   });
 
   let yaw=0.42,pitch=0.24,dist=1.54,target=[0.07,0.35,0],tYaw=yaw,tPitch=pitch,tDist=dist,tTarget=[...target],vp=mat4I();
