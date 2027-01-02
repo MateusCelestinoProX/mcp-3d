@@ -448,6 +448,48 @@
     }
     .sheet-fab:active { transform: scale(0.95); }
 
+    /* Secure Embed Copy UI + Android Snackbar */
+    .copy-embed-card {
+      padding: 12px 14px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .copy-embed-url {
+      font-family: "Roboto Mono", ui-monospace, monospace; font-size: 11px; color: #a5f3fc;
+      background: rgba(0, 0, 0, 0.36); border: 1px solid rgba(255,255,255,0.10);
+      padding: 8px 10px; border-radius: 10px; word-break: break-all; line-height: 1.4;
+    }
+    .copy-embed-btn {
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      min-height: var(--target-size); padding: 0 14px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(255, 255, 255, 0.12); color: #fff;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 120ms var(--ease-out), background 140ms ease;
+    }
+    .copy-embed-btn:active { transform: scale(0.96); background: rgba(52, 211, 153, 0.28); }
+    .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; justify-content: flex-end; }
+    .card-copy-btn {
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      min-height: var(--target-size); padding: 0 12px; border-radius: 12px;
+      border: 1px solid var(--border-hi); background: rgba(255, 255, 255, 0.08); color: #e2e8f0;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .card-copy-btn:active { transform: scale(0.95); }
+    .snackbar {
+      position: fixed; left: 50%; bottom: calc(var(--dock-h) + 18px + var(--sab));
+      transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 90;
+      padding: 11px 18px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #ecfdf5; font-size: 13px; font-weight: 600; white-space: nowrap;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58);
+      transition: transform 180ms var(--ease-out), opacity 180ms ease;
+    }
+    .snackbar.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (min-width: 961px) {
+      .snackbar { bottom: 24px; }
+    }
+
     .hidden { display: none !important; }
 
     /* ============ TABLET / ANDROID PHONE ADAPTATION ============ */
@@ -535,6 +577,7 @@
           <button id="nav-cube" class="nav-btn" data-open="cubensis-box">Cubensis Box</button>
           <button id="nav-hydro" class="nav-btn" data-open="hidroponic">Aquaponia 1.000L</button>
         </div>
+        <button id="nav-copy-embed" class="nav-btn hidden" type="button" aria-label="Copiar link seguro de embed para Notion">Copiar Embed</button>
         <a id="nav-full" class="nav-btn hidden" target="_blank" rel="noopener noreferrer" aria-label="Abrir modelo em tela cheia">↗</a>
       </div>
 
@@ -588,6 +631,8 @@
     </button>
   </nav>
 
+  <div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+
   <script type="module" src="js/webgl-backgrounds.js"></script>
   <script type="module">
     const urlToken = new URLSearchParams(window.location.search).get('k') || '';
@@ -606,12 +651,40 @@
     const navCube = document.getElementById('nav-cube');
     const navHydro = document.getElementById('nav-hydro');
     const navFull = document.getElementById('nav-full');
+    const navCopyEmbed = document.getElementById('nav-copy-embed');
+    const snackbar = document.getElementById('snackbar');
     const dockBtns = [...document.querySelectorAll('.dock-btn')];
 
     const withToken = (url) => {
       if (!urlToken) return url;
       const sep = url.includes('?') ? '&' : '?';
       return `${url}${sep}k=${encodeURIComponent(urlToken)}`;
+    };
+    const secureEmbedUrl = (key) => {
+      const base = `${window.location.origin}/embed/${encodeURIComponent(key)}`;
+      return urlToken ? `${base}?k=${encodeURIComponent(urlToken)}` : base;
+    };
+    let snackTimer = null;
+    const showToast = (msg) => {
+      snackbar.textContent = msg;
+      snackbar.classList.add('show');
+      clearTimeout(snackTimer);
+      snackTimer = setTimeout(() => snackbar.classList.remove('show'), 2200);
+    };
+    const copyText = async (text) => {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      haptic(12);
+      showToast('Embed seguro copiado!');
     };
     const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch {} };
     const isMobile = () => window.matchMedia('(max-width: 960px)').matches;
@@ -642,11 +715,21 @@
           <p class="card-desc">${p.cardDesc}</p>
           <div class="card-foot">
             <span class="card-meta">${p.cardMeta}</span>
-            <span class="cta">Explorar em 3D →</span>
+            <div class="card-actions">
+              <button class="card-copy-btn" type="button" data-copy-embed="${p.id}" aria-label="Copiar link de embed seguro de ${p.title}">Copiar Embed</button>
+              <span class="cta">Explorar em 3D →</span>
+            </div>
           </div>
         </div>
       `;
-      card.addEventListener('click', () => { haptic(10); openProject(p.id); });
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('[data-copy-embed]')) return;
+        haptic(10); openProject(p.id);
+      });
+      card.querySelector('[data-copy-embed]').addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(secureEmbedUrl(p.id));
+      });
       const previewWrap = card.querySelector('.card-preview');
       const previewIframe = card.querySelector('iframe');
       previewIframe.addEventListener('load', () => {
@@ -799,8 +882,15 @@
             <span>Orçamento estimado</span>
             <strong>${p.total}</strong>
           </div>
+          <div class="copy-embed-card">
+            <div class="sec-title" style="margin-bottom:0;"><span>Embed Seguro (Notion /embed)</span></div>
+            <div class="copy-embed-url">${secureEmbedUrl(key)}</div>
+            <button id="panel-copy-embed" class="copy-embed-btn" type="button">Copiar Link Seguro</button>
+          </div>
         </div>
       `;
+
+      document.getElementById('panel-copy-embed').addEventListener('click', () => copyText(secureEmbedUrl(key)));
 
       const head = document.getElementById('sheet-head');
       head.addEventListener('click', () => { if (isMobile()) setSheetOpen(false); });
@@ -834,6 +924,7 @@
       detailView.classList.remove('active');
       navBack.classList.add('hidden');
       navFull.classList.add('hidden');
+      navCopyEmbed.classList.add('hidden');
       [navGrow, navCube, navHydro].forEach((b) => b.classList.remove('active'));
       setDockActive('home');
       stageFrame.src = 'about:blank';
@@ -852,6 +943,7 @@
       detailView.classList.add('active');
       navBack.classList.remove('hidden');
       navFull.classList.remove('hidden');
+      navCopyEmbed.classList.remove('hidden');
       navFull.href = withToken(PROJECTS[key].file);
       navGrow.classList.toggle('active', key === 'growbox');
       navCube.classList.toggle('active', key === 'cubensis-box');
@@ -883,6 +975,7 @@
 
     document.getElementById('btn-home').addEventListener('click', () => { haptic(8); openHome(); });
     navBack.addEventListener('click', () => { haptic(8); openHome(); });
+    navCopyEmbed.addEventListener('click', () => { if (activeProject) copyText(secureEmbedUrl(activeProject)); });
     [navGrow, navCube, navHydro].forEach((el) => el.addEventListener('click', () => { haptic(8); openProject(el.dataset.open); }));
     dockBtns.forEach((btn) => btn.addEventListener('click', () => {
       haptic(10);
