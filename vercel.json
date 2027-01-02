@@ -13,7 +13,8 @@
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'self' https://www.notion.so https://notion.so https://*.notion.so https://*.notion.site; object-src 'none'; base-uri 'self'" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
         { "key": "Permissions-Policy", "value": "fullscreen=*, xr-spatial-tracking=*" }
       ]
@@ -22,19 +23,20 @@
       "source": "/api/oembed",
       "headers": [
         { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        { "key": "Cache-Control", "value": "private, no-store" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
       ]
     },
     {
-      "source": "/js/(.*)\\.js",
+      "source": "/js/(ogl|webgl-backgrounds)\\.js",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
       ]
     },
     {
-      "source": "/(index\\.html|embed\\.html|projects/.*\\.html)",
+      "source": "/(js/projects-data\\.js|index\\.html|embed\\.html|projects/.*\\.html)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        { "key": "Cache-Control", "value": "private, no-store" }
       ]
     }
   ]

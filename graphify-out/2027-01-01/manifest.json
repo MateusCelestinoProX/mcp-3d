@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1798838299.5041578,
-    "seen": 1798838316.7999208,
-    "ast_hash": "455847cba70f1504196007036d034737",
+    "mtime": 1798838796.4620087,
+    "seen": 1798838803.1784608,
+    "ast_hash": "bb3f05ce3324d9e419f87148dbde49a7",
     "semantic_hash": ""
   },
   "projects/cubensis-box.html": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "api/oembed.js": {
-    "mtime": 1798838299.4106386,
-    "seen": 1798838316.799891,
-    "ast_hash": "dce00b55f79972eed65a981b32954447",
+    "mtime": 1798838786.9956264,
+    "seen": 1798838803.1784089,
+    "ast_hash": "9472ea5ef52d0e1dcea9ab70b9cf9026",
     "semantic_hash": ""
   },
   "js/projects-data.js": {
@@ -72,9 +72,15 @@
     "semantic_hash": ""
   },
   "embed.html": {
-    "mtime": 1798838299.6219907,
-    "seen": 1798838316.7999191,
-    "ast_hash": "e784f24ad69a3d1ec12849ffeb3908fc",
+    "mtime": 1798838786.9709253,
+    "seen": 1798838803.178459,
+    "ast_hash": "4f4e1bd40ce89c703bde41b416570981",
+    "semantic_hash": ""
+  },
+  "middleware.js": {
+    "mtime": 1798838786.8400478,
+    "seen": 1798838803.1784399,
+    "ast_hash": "2bed0161b348f34a0761c95648f02855",
     "semantic_hash": ""
   }
 }

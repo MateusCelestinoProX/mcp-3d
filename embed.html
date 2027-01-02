@@ -373,9 +373,10 @@
   </div>
 
   <script type="module">
-    import { PROJECTS } from '/js/projects-data.js';
-
     const params = new URLSearchParams(window.location.search);
+    const embedToken = params.get('k') || '';
+    const dataUrl = embedToken ? `/js/projects-data.js?k=${encodeURIComponent(embedToken)}` : '/js/projects-data.js';
+    const { PROJECTS } = await import(dataUrl);
 
     // Support both ?project=growbox and /embed/growbox clean route
     const pathMatch = window.location.pathname.match(/\/embed\/([^/?#]+)/);
@@ -391,7 +392,6 @@
     const initialPins = params.get('pins') !== '0';
     const initialCam = params.get('cam') || project.defaultCam || '';
     const initialPhase = params.get('phase') || '';
-    const embedToken = params.get('k') || '';
 
     document.body.classList.add(project.cls);
     if (theme === 'transparent') document.body.classList.add('theme-transparent');

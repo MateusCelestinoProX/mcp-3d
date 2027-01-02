@@ -1,16 +1,16 @@
 # Graph Report - mcp-3d  (2027-01-01)
 
 ## Corpus Check
-- 8 files · ~68,684 words
+- 9 files · ~68,923 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 658 nodes · 1284 edges · 37 communities (20 shown, 17 thin omitted)
+- 662 nodes · 1288 edges · 39 communities (28 shown, 10 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 33 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5854d049`
+- Built from commit: `1f39ddfc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -18,7 +18,7 @@
 - webgl-backgrounds.js
 - _
 - it
-- zt
+- K
 - U
 - ar
 - pt
@@ -29,7 +29,7 @@
 - W
 - .intersectMeshes
 - ke
-- .scale
+- .sub
 - le
 - sr
 - .addAttribute
@@ -38,20 +38,21 @@
 - vercel.json
 - zs
 - vt
-- .constructor
+- j
 - MCP 3D
 - oe
 - ue
-- De
-- .sub
+- q
+- zt
 - package.json
-- .copy
+- .update
 - projects-data.js
 - oembed.js
-- .multiply
-- ji
+- rr
+- Fs
 - serve.sh
-- qi
+- .draw
+- middleware.js
 
 ## God Nodes (most connected - your core abstractions)
 1. `_` - 208 edges
@@ -67,7 +68,7 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `he()` --calls--> `_`  [EXTRACTED]
-  js/ogl.js → js/ogl.js  _Bridges community 1 → community 14_
+  js/ogl.js → js/ogl.js  _Bridges community 1 → community 18_
 - `ke` --calls--> `_`  [EXTRACTED]
   js/ogl.js → js/ogl.js  _Bridges community 1 → community 13_
 - `sr()` --calls--> `_`  [EXTRACTED]
@@ -80,7 +81,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (37 total, 17 thin omitted)
+## Communities (39 total, 10 thin omitted)
 
 ### Community 0 - "webgl-backgrounds.js"
 Cohesion: 0.06
@@ -94,45 +95,61 @@ Nodes (41): _, ae(), at, bs(), ce(), dt, Ei, Et (+33 more)
 Cohesion: 0.17
 Nodes (3): Ds(), it, St
 
-### Community 3 - "zt"
-Cohesion: 0.11
-Nodes (12): be(), gt, Ie(), Ne(), nn(), or, rn, l() (+4 more)
+### Community 3 - "K"
+Cohesion: 0.08
+Nodes (12): be(), br, gt, K, kr, nn(), nr, rn (+4 more)
 
 ### Community 4 - "U"
 Cohesion: 0.05
-Nodes (16): ai(), di(), gi(), hi(), ii(), li(), mi(), ni() (+8 more)
+Nodes (17): ai(), ci(), di(), _e(), gi(), hi(), ii(), li() (+9 more)
 
 ### Community 5 - "ar"
-Cohesion: 0.09
-Nodes (7): ar, dr(), kt(), mr, pr(), Ut(), yr
+Cohesion: 0.08
+Nodes (8): ar, dr(), kt(), mr, Ot, pr(), Ut(), yr
 
 ### Community 6 - "pt"
-Cohesion: 0.07
-Nodes (10): bi(), en, _i(), pt, Se(), Si(), sn, Ti() (+2 more)
+Cohesion: 0.11
+Nodes (8): bi(), _i(), pt, Se(), Si(), Ti(), vi(), zi()
 
 ### Community 7 - "ks"
-Cohesion: 0.06
-Nodes (8): br, ci(), ge(), K, kr, ks, me(), nr
+Cohesion: 0.10
+Nodes (3): ge(), ks, me()
+
+### Community 8 - "V"
+Cohesion: 0.11
+Nodes (3): De(), qi(), V
 
 ### Community 9 - "tn"
-Cohesion: 0.07
-Nodes (12): As(), fr(), A(), E(), m(), p(), gr, ns() (+4 more)
+Cohesion: 0.15
+Nodes (6): fr(), A(), E(), m(), ns(), tn
 
 ### Community 10 - ".z"
 Cohesion: 0.08
 Nodes (4): Gs(), Hs(), qs(), Xs()
 
 ### Community 11 - "W"
-Cohesion: 0.07
-Nodes (10): cs, Fs(), is, on, pn, rr, un, W (+2 more)
+Cohesion: 0.22
+Nodes (3): on, un, W
 
-### Community 14 - ".scale"
-Cohesion: 0.31
-Nodes (3): he(), Lt, ur()
+### Community 12 - ".intersectMeshes"
+Cohesion: 0.16
+Nodes (3): cr, Ee(), ki()
+
+### Community 13 - "ke"
+Cohesion: 0.16
+Nodes (4): ji(), ke, we(), xe()
+
+### Community 14 - ".sub"
+Cohesion: 0.24
+Nodes (3): er, Lt, ur()
 
 ### Community 16 - "sr"
+Cohesion: 0.21
+Nodes (7): sr(), C(), et(), L(), N(), tt(), xs()
+
+### Community 18 - ".copy"
 Cohesion: 0.17
-Nodes (9): v(), sr(), C(), et(), j(), L(), N(), tt() (+1 more)
+Nodes (4): he(), ri(), ui(), ye()
 
 ### Community 19 - "ct"
 Cohesion: 0.29
@@ -150,9 +167,21 @@ Nodes (3): bt(), Tt(), zs
 Cohesion: 0.33
 Nodes (3): Es(), Ms(), vt()
 
+### Community 23 - "j"
+Cohesion: 0.33
+Nodes (4): v(), j(), tr, R()
+
 ### Community 24 - "MCP 3D"
 Cohesion: 0.33
 Nodes (5): Estrutura, Execução local / interna, Integração direta com Notion (`/embed`), MCP 3D, Projetos incluídos
+
+### Community 27 - "q"
+Cohesion: 0.09
+Nodes (8): As(), en, p(), gr, q, sn, Vr(), ze
+
+### Community 28 - "zt"
+Cohesion: 0.24
+Nodes (4): Ie(), Ne(), or, zt
 
 ### Community 29 - "package.json"
 Cohesion: 0.22
@@ -162,25 +191,29 @@ Nodes (8): description, name, private, scripts, dev, start, type, version
 Cohesion: 0.40
 Nodes (5): ALLOWED_HOSTS, ALLOWED_PARAMS, escapeAttr(), handler(), TITLES
 
+### Community 38 - "middleware.js"
+Cohesion: 0.67
+Nodes (3): config, middleware(), timingSafeEqual()
+
 ## Knowledge Gaps
-- **55 isolated node(s):** `ALLOWED_HOSTS`, `ALLOWED_PARAMS`, `TITLES`, `fe`, `pe` (+50 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 182 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **56 isolated node(s):** `ALLOWED_HOSTS`, `ALLOWED_PARAMS`, `TITLES`, `fe`, `pe` (+51 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 183 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `_` connect `_` to `webgl-backgrounds.js`, `it`, `zt`, `U`, `ar`, `pt`, `ks`, `V`, `tn`, `.z`, `W`, `.intersectMeshes`, `ke`, `.scale`, `le`, `sr`, `.addAttribute`, `.copy`, `ct`, `zs`, `vt`, `.constructor`, `oe`, `ue`, `De`, `.sub`, `.copy`, `.multiply`, `ji`, `qi`?**
-  _High betweenness centrality (0.733) - this node is a cross-community bridge._
-- **Why does `V` connect `V` to `webgl-backgrounds.js`, `_`, `ji`, `zt`, `qi`, `W`, `.intersectMeshes`, `.scale`, `sr`, `.copy`, `De`, `.sub`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
-- **Why does `ks` connect `ks` to `webgl-backgrounds.js`, `_`, `tn`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+- **Why does `_` connect `_` to `webgl-backgrounds.js`, `it`, `K`, `U`, `ar`, `pt`, `ks`, `V`, `tn`, `.z`, `W`, `.intersectMeshes`, `ke`, `.sub`, `le`, `sr`, `.addAttribute`, `.copy`, `ct`, `zs`, `vt`, `j`, `oe`, `ue`, `q`, `zt`, `.update`, `rr`, `Fs`, `.draw`, `.computeBoundingSphere`?**
+  _High betweenness centrality (0.724) - this node is a cross-community bridge._
+- **Why does `V` connect `V` to `webgl-backgrounds.js`, `_`, `K`, `.computeBoundingSphere`, `.intersectMeshes`, `ke`, `.sub`, `sr`, `.copy`, `zt`, `.update`?**
+  _High betweenness centrality (0.067) - this node is a cross-community bridge._
+- **Why does `ks` connect `ks` to `K`, `_`, `q`, `webgl-backgrounds.js`?**
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **What connects `ALLOWED_HOSTS`, `ALLOWED_PARAMS`, `TITLES` to the rest of the system?**
-  _55 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _56 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `webgl-backgrounds.js` be split into smaller, more focused modules?**
   _Cohesion score 0.06265389876880985 - nodes in this community are weakly interconnected._
 - **Should `_` be split into smaller, more focused modules?**
   _Cohesion score 0.041742286751361164 - nodes in this community are weakly interconnected._
-- **Should `zt` be split into smaller, more focused modules?**
-  _Cohesion score 0.10507246376811594 - nodes in this community are weakly interconnected._
+- **Should `K` be split into smaller, more focused modules?**
+  _Cohesion score 0.07765151515151515 - nodes in this community are weakly interconnected._

@@ -4,6 +4,11 @@ const ALLOWED_HOSTS = new Set([
   '127.0.0.1',
 ]);
 
+if (process.env.VERCEL_URL) ALLOWED_HOSTS.add(process.env.VERCEL_URL);
+if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+  ALLOWED_HOSTS.add(process.env.VERCEL_PROJECT_PRODUCTION_URL);
+}
+
 const ALLOWED_PARAMS = new Set([
   'project', 'theme', 'shader', 'panel', 'cam', 'phase', 'rotate', 'pins', 'ui', 'k',
 ]);
@@ -30,17 +35,25 @@ export default function handler(req, res) {
     return res.status(400).json({ error: 'Invalid URL' });
   }
 
-  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+  if (parsed.username || parsed.password) {
+    return res.status(400).json({ error: 'Credentials in URL not allowed' });
+  }
+
+  const isLocal = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+  if (parsed.protocol !== 'https:' && !(isLocal && parsed.protocol === 'http:')) {
     return res.status(400).json({ error: 'Unsupported URL protocol' });
   }
 
-  const hostOk = ALLOWED_HOSTS.has(parsed.hostname) || parsed.hostname.endsWith('.vercel.app');
-  if (!hostOk) {
+  if (!ALLOWED_HOSTS.has(parsed.hostname)) {
     return res.status(403).json({ error: 'Host not allowed' });
   }
 
-  const pathMatch = parsed.pathname.match(/\/embed\/([^/?#]+)/);
-  const rawProject = parsed.searchParams.get('project') || (pathMatch ? pathMatch[1] : 'growbox');
+  const pathMatch = parsed.pathname.match(/^\/embed(?:\/([a-z0-9-]+))?\/?$/);
+  if (!pathMatch) {
+    return res.status(400).json({ error: 'Invalid embed path' });
+  }
+
+  const rawProject = parsed.searchParams.get('project') || pathMatch[1] || 'growbox';
   const project = Object.prototype.hasOwnProperty.call(TITLES, rawProject) ? rawProject : 'growbox';
   const title = TITLES[project];
 
@@ -49,18 +62,20 @@ export default function handler(req, res) {
 
   const safeParams = new URLSearchParams();
   for (const [k, v] of parsed.searchParams.entries()) {
-    if (ALLOWED_PARAMS.has(k) && v.length <= 64) {
+    if (ALLOWED_PARAMS.has(k) && v.length <= 128) {
       safeParams.set(k, v);
     }
   }
   safeParams.set('project', project);
 
-  const safeOrigin = hostOk ? parsed.origin : defaultBase;
+  const safeOrigin = parsed.origin;
   const safeEmbed = `${safeOrigin}/embed?${safeParams.toString()}`;
 
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Cache-Control', 'private, no-store');
   return res.status(200).json({
     version: '1.0',
     type: 'rich',

@@ -371,7 +371,9 @@
 
   <script type="module" src="js/webgl-backgrounds.js"></script>
   <script type="module">
-    import { PROJECTS, SHADERS } from './js/projects-data.js';
+    const urlToken = new URLSearchParams(window.location.search).get('k') || '';
+    const dataUrl = urlToken ? `/js/projects-data.js?k=${encodeURIComponent(urlToken)}` : '/js/projects-data.js';
+    const { PROJECTS, SHADERS } = await import(dataUrl);
 
     const homeView = document.getElementById('home-view');
     const detailView = document.getElementById('detail-view');
@@ -383,7 +385,6 @@
     const navCube = document.getElementById('nav-cube');
     const navHydro = document.getElementById('nav-hydro');
     const navFull = document.getElementById('nav-full');
-    const urlToken = new URLSearchParams(window.location.search).get('k') || '';
     const withToken = (url) => {
       if (!urlToken) return url;
       const sep = url.includes('?') ? '&' : '?';
@@ -493,7 +494,7 @@
     function openHome() {
       activeProject = null;
       document.body.classList.remove('in-detail');
-      history.replaceState(null, '', window.location.pathname);
+      history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
       homeView.classList.remove('hidden');
       detailView.classList.remove('active');
       navBack.classList.add('hidden');
@@ -507,7 +508,7 @@
       if (!PROJECTS[key]) return openHome();
       activeProject = key;
       document.body.classList.add('in-detail');
-      history.replaceState(null, '', `#${key}`);
+      history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${key}`);
       setPreviewsActive(false);
       homeView.classList.add('hidden');
       detailView.classList.add('active');
