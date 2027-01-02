@@ -1,0 +1,8 @@
+graphify-out
+graphify-out/**
+serve.sh
+README.md
+package.json
+.git
+.gitignore
+.DS_Store

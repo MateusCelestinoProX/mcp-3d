@@ -4920,7 +4920,7 @@
       "file_type": "code",
       "norm_label": "escapeattr()",
       "source_file": "api/oembed.js",
-      "source_location": "L17"
+      "source_location": "L22"
     },
     {
       "id": "api_oembed_handler",
@@ -4932,7 +4932,7 @@
       "file_type": "code",
       "norm_label": "handler()",
       "source_file": "api/oembed.js",
-      "source_location": "L23"
+      "source_location": "L28"
     },
     {
       "id": "js_ogl_is_constructor",
@@ -5160,7 +5160,7 @@
       "file_type": "code",
       "norm_label": "middleware()",
       "source_file": "middleware.js",
-      "source_location": "L15"
+      "source_location": "L26"
     },
     {
       "id": "middleware_timingsafeequal",
@@ -5172,7 +5172,7 @@
       "file_type": "code",
       "norm_label": "timingsafeequal()",
       "source_file": "middleware.js",
-      "source_location": "L5"
+      "source_location": "L14"
     },
     {
       "id": "js_ogl_ai",
@@ -7877,7 +7877,7 @@
       "file_type": "code",
       "norm_label": "allowed_params",
       "source_file": "api/oembed.js",
-      "source_location": "L7"
+      "source_location": "L12"
     },
     {
       "id": "api_oembed_titles",
@@ -7888,7 +7888,7 @@
       "file_type": "code",
       "norm_label": "titles",
       "source_file": "api/oembed.js",
-      "source_location": "L11"
+      "source_location": "L16"
     },
     {
       "id": "serve",
@@ -7953,7 +7953,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "api/oembed.js",
-      "source_location": "L72",
+      "source_location": "L87",
       "weight": 1.0
     },
     {
@@ -14985,7 +14985,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "middleware.js",
-      "source_location": "L38",
+      "source_location": "L49",
       "weight": 1.0
     },
     {
@@ -15601,13 +15601,24 @@
     },
     {
       "source": "api_oembed",
+      "target": "api_oembed_allowed_params",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "api/oembed.js",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "api_oembed",
       "target": "api_oembed_titles",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "api/oembed.js",
-      "source_location": "L11",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
@@ -15618,7 +15629,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "api/oembed.js",
-      "source_location": "L17",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -15629,18 +15640,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "api/oembed.js",
-      "source_location": "L23",
-      "weight": 1.0
-    },
-    {
-      "source": "api_oembed",
-      "target": "api_oembed_allowed_params",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "api/oembed.js",
-      "source_location": "L7",
+      "source_location": "L28",
       "weight": 1.0
     },
     {
@@ -18142,24 +18142,24 @@
     },
     {
       "source": "middleware",
-      "target": "middleware_middleware",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "middleware.js",
-      "source_location": "L15",
-      "weight": 1.0
-    },
-    {
-      "source": "middleware",
       "target": "middleware_timingsafeequal",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "middleware.js",
-      "source_location": "L5",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "middleware",
+      "target": "middleware_middleware",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "middleware.js",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -22784,5 +22784,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "1f39ddfcc3a87c08c38ebf2e1fca3596374d678a"
+  "built_at_commit": "c55def95a5b06530f60ce34f1c5c044abb91755c"
 }

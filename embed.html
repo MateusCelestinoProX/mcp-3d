@@ -418,7 +418,7 @@
     // Support both ?project=growbox and /embed/growbox clean route
     const pathMatch = window.location.pathname.match(/\/embed\/([^/?#]+)/);
     const rawKey = params.get('project') || (pathMatch ? pathMatch[1] : '') || 'growbox';
-    const projectKey = PROJECTS[rawKey] ? rawKey : 'growbox';
+    const projectKey = Object.prototype.hasOwnProperty.call(PROJECTS, rawKey) ? rawKey : 'growbox';
     const project = PROJECTS[projectKey];
 
     const theme = params.get('theme') || 'dark';

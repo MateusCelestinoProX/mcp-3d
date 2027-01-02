@@ -334,7 +334,12 @@ const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini
     e.preventDefault(); contextLost = true; cancelAnimationFrame(rafId);
   });
   canvas.addEventListener('webglcontextrestored', () => {
-    contextLost = false; window.location.reload();
+    contextLost = false;
+    try {
+      const k = 'mcp3d_gl_retry_cube';
+      if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); window.location.reload(); }
+      else showStageError('Contexto WebGL perdido repetidamente. Recarregue manualmente.');
+    } catch { showStageError('Contexto WebGL perdido. Recarregue a página.'); }
   });
 
   // =========================================================

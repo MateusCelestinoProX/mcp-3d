@@ -1,7 +1,7 @@
 # Graph Report - mcp-3d  (2027-01-01)
 
 ## Corpus Check
-- 9 files · ~69,021 words
+- 9 files · ~70,757 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c55def95`
+- Built from commit: `d86cff7f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
