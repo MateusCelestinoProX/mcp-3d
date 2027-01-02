@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>GrowBox — Cesto Preto 100L (3D Interativo)</title>
   <style>
     :root {
@@ -22,6 +22,7 @@
       background: #080a10;
       color: var(--text);
       overflow-x: hidden;
+      overscroll-behavior: none;
     }
     body.stage-mode { background: transparent; overflow: hidden; }
     body.stage-mode .app { height: 100vh; padding: 14px; gap: 10px; justify-content: space-between; }
@@ -47,7 +48,7 @@
     body.preview-mode .bar, body.preview-mode .controls-bottom, body.preview-mode .legend, body.preview-mode .hud, body.preview-mode .pins-layer, body.preview-mode .tip { display: none !important; }
     body.preview-mode .stage { flex: 1; height: 100%; border: 0; border-radius: 0; background: transparent !important; }
     body.embed-mode { background: transparent; overflow: hidden; }
-    body.embed-mode .app { height: 100vh; padding: 0; gap: 0; }
+    body.embed-mode .app { height: 100dvh; padding: 0; gap: 0; }
     body.embed-mode .bar, body.embed-mode .controls-bottom, body.embed-mode .legend, body.embed-mode .hud, body.embed-mode .tip { display: none !important; }
     body.embed-mode .stage { flex: 1; height: 100%; border: 0; border-radius: 0; background: transparent !important; }
     .app {

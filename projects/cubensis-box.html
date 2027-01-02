@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>Cubensis Box v3 — Monotub 55L (Cientificamente Validado)</title>
   <style>
     :root {
@@ -20,6 +20,7 @@
       background: #080a10;
       color: var(--text);
       overflow-x: hidden;
+      overscroll-behavior: none;
     }
     html.stage-mode, body.stage-mode { background: transparent !important; overflow: hidden; }
     body.stage-mode .app { height: 100vh; padding: 12px 14px; gap: 8px; justify-content: space-between; }
@@ -43,7 +44,7 @@
     body.preview-mode .flow-legend, body.preview-mode .phase-badge, body.preview-mode .tip { display: none !important; }
     body.preview-mode .stage { flex: 1; height: 100%; border: 0; border-radius: 0; background: transparent !important; }
     html.embed-mode, body.embed-mode { background: transparent !important; overflow: hidden; }
-    body.embed-mode .app { height: 100vh; padding: 0; gap: 0; }
+    body.embed-mode .app { height: 100dvh; padding: 0; gap: 0; }
     body.embed-mode .bar, body.embed-mode .controls-bottom, body.embed-mode .legend, body.embed-mode .hud, body.embed-mode .flow-legend, body.embed-mode .phase-badge, body.embed-mode .tip { display: none !important; }
     body.embed-mode .stage { flex: 1; height: 100%; border: 0; border-radius: 0; background: transparent !important; }
     .app { display: flex; flex-direction: column; min-height: 100%; padding: 10px; gap: 8px; }
